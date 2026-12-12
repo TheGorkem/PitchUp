@@ -8,8 +8,9 @@
   "scripts": {
     "test:app": "cd app && npm test --silent",
     "test:db": "supabase test db && bash supabase/tests/concurrency.sh",
-    "test:fn": "deno test --allow-all --permit-no-files supabase/functions",
-    "test": "npm run test:app && npm run test:db && npm run test:fn"
+    "test:fn": "deno test --allow-all --node-modules-dir=none --permit-no-files supabase/functions",
+    "test": "npm run test:app && npm run test:db && npm run test:fn",
+    "test:e2e": "bash supabase/tests/finalize.sh"
   },
   "author": "",
   "license": "ISC",

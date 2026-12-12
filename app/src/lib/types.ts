@@ -344,17 +344,32 @@ isOneToOne: false
             "_after_leave":
 { Args: { "p_had_team": boolean,"p_match": string }; Returns: undefined
                            },
+"_auto_end_matches":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"_call_function":
+{ Args: { "p_name": string }; Returns: undefined
+                           },
 "_can_edit_goals":
 { Args: { "p_match": string }; Returns: boolean
                            },
 "_check_player":
 { Args: { "p_match": string,"p_participant": string }; Returns: undefined
                            },
+"_due_matches":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "_end_match":
 { Args: { "p_match": string }; Returns: undefined
                            },
+"_finalize_match":
+{ Args: { "p_counts": boolean,"p_match": string,"p_mvp": string,"p_scores": Json }; Returns: undefined
+                           },
 "_going_count":
 { Args: { "p_match": string }; Returns: number
+                           },
+"_group_rating_mean":
+{ Args: { "p_group": string }; Returns: number
                            },
 "_in_review_window":
 { Args: { "p_match": string }; Returns: boolean
@@ -364,6 +379,12 @@ isOneToOne: false
                            },
 "_notify":
 { Args: { "p_kind": string,"p_payload": Json,"p_user": string }; Returns: undefined
+                           },
+"_rating_inputs":
+{ Args: { "p_match": string }; Returns: Json
+                           },
+"_recompute_player_stats":
+{ Args: { "p_group": string,"p_user": string }; Returns: undefined
                            },
 "_require_member":
 { Args: { "g": string }; Returns: undefined
@@ -461,6 +482,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"link_guest":
+{ Args: { "p_participant": string,"p_user": string }; Returns: undefined
+                           },
 "my_rating_status":
 { Args: { "p_match": string }; Returns: {
               "rated": boolean,"ratee_participant_id": string
