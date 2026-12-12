@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"matches": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"ended_at": string | null,"ends_at": string,"fee_note": string | null,"formation_a": string | null,"formation_b": string | null,"group_id": string,"id": string,"map_url": string | null,"players_per_team": number,"scorekeeper_id": string | null,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"teams_locked": boolean,"venue_address": string | null,"venue_name": string
+                    "created_at": string,"created_by": string | null,"ended_at": string | null,"ends_at": string,"fee_note": string | null,"formation_a": string | null,"formation_b": string | null,"group_id": string,"id": string,"map_url": string | null,"players_per_team": number,"reminder_sent_at": string | null,"scorekeeper_id": string | null,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"teams_locked": boolean,"venue_address": string | null,"venue_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at": string,"fee_note"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id": string,"id"?: string,"map_url"?: string | null,"players_per_team": number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name": string
+                    "created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at": string,"fee_note"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id": string,"id"?: string,"map_url"?: string | null,"players_per_team": number,"reminder_sent_at"?: string | null,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at"?: string,"fee_note"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id"?: string,"id"?: string,"map_url"?: string | null,"players_per_team"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name"?: string
+                    "created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at"?: string,"fee_note"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id"?: string,"id"?: string,"map_url"?: string | null,"players_per_team"?: number,"reminder_sent_at"?: string | null,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name"?: string
                   }
                   Relationships: [
                     {
@@ -356,6 +356,9 @@ isOneToOne: false
 "_check_player":
 { Args: { "p_match": string,"p_participant": string }; Returns: undefined
                            },
+"_delete_push_tokens":
+{ Args: { "p_tokens": (string)[] }; Returns: undefined
+                           },
 "_due_matches":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
@@ -374,11 +377,20 @@ isOneToOne: false
 "_in_review_window":
 { Args: { "p_match": string }; Returns: boolean
                            },
+"_mark_notifications_sent":
+{ Args: { "p_ids": (number)[] }; Returns: undefined
+                           },
 "_new_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "_notify":
 { Args: { "p_kind": string,"p_payload": Json,"p_user": string }; Returns: undefined
+                           },
+"_pending_notifications":
+{ Args: { "p_limit": number }; Returns: Json[]
+                           },
+"_queue_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "_rating_inputs":
 { Args: { "p_match": string }; Returns: Json
@@ -441,6 +453,7 @@ isOneToOne: false
 "id": string,
 "map_url": string | null,
 "players_per_team": number,
+"reminder_sent_at": string | null,
 "scorekeeper_id": string | null,
 "started_at": string | null,
 "starts_at": string,
@@ -526,6 +539,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"register_push_token":
+{ Args: { "p_platform": string,"p_token": string }; Returns: undefined
+                           },
 "remove_participant":
 { Args: { "p_participant": string }; Returns: undefined
                            },
@@ -581,6 +597,7 @@ isOneToOne: false
 "id": string,
 "map_url": string | null,
 "players_per_team": number,
+"reminder_sent_at": string | null,
 "scorekeeper_id": string | null,
 "started_at": string | null,
 "starts_at": string,
