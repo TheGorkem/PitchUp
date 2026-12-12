@@ -52,7 +52,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest",
+    "test": "jest && tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
   "private": true
