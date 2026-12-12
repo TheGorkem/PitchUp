@@ -1,0 +1,21 @@
+{
+  "name": "halisaha",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test:app": "cd app && npm test --silent",
+    "test:db": "supabase test db && bash supabase/tests/concurrency.sh",
+    "test:fn": "deno test --allow-all --node-modules-dir=none --permit-no-files supabase/functions",
+    "test": "npm run test:app && npm run test:db && npm run test:fn",
+    "test:e2e": "bash supabase/tests/finalize.sh"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  },
+  "private": true
+}
