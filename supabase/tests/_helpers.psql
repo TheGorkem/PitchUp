@@ -17,3 +17,22 @@ begin
 end $$;
 grant usage on schema tests to authenticated;
 grant execute on all functions in schema tests to authenticated;
+-- n kullanıcı oluşturur: ...0001..000n, adları U1..Un
+create or replace function tests.make_users(n int) returns void language plpgsql as $$
+begin
+  for i in 1..n loop
+    perform tests.make_user(('00000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, 'U' || i);
+  end loop;
+end $$;
+create or replace function tests.uid(i int) returns uuid language sql immutable as $$
+  select ('00000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid;
+$$;
+-- U1'in kurduğu, U1..Un'nin üye olduğu grup
+create or replace function tests.make_group(n int) returns uuid language plpgsql as $$
+declare g uuid := gen_random_uuid();
+begin
+  insert into public.groups (id, name, invite_code, created_by) values (g, 'Test', upper(substr(md5(g::text), 1, 8)), tests.uid(1));
+  insert into public.group_members (group_id, user_id, role) select g, tests.uid(i), case when i = 1 then 'admin'::public.group_role else 'member' end from generate_series(1, n) i;
+  return g;
+end $$;
+grant execute on all functions in schema tests to authenticated;

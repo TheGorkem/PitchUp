@@ -341,9 +341,39 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "_new_invite_code":
+            "_after_leave":
+{ Args: { "p_had_team": boolean,"p_match": string }; Returns: undefined
+                           },
+"_going_count":
+{ Args: { "p_match": string }; Returns: number
+                           },
+"_new_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"_notify":
+{ Args: { "p_kind": string,"p_payload": Json,"p_user": string }; Returns: undefined
+                           },
+"_require_member":
+{ Args: { "g": string }; Returns: undefined
+                           },
+"add_guest":
+{ Args: { "p_match": string,"p_name": string }; Returns: {
+              "attendance": Database["public"]['Enums']["attendance"],
+"guest_name": string | null,
+"id": string,
+"match_id": string,
+"responded_at": string,
+"role": Database["public"]['Enums']["participant_role"],
+"slot": string | null,
+"team": Database["public"]['Enums']["team_side"] | null,
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "match_participants"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "can_manage_match":
 { Args: { "m": string }; Returns: boolean
                            },
@@ -359,6 +389,33 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "groups"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_match":
+{ Args: { "p_ends_at": string,"p_fee_note": string,"p_group": string,"p_map_url": string,"p_players_per_team": number,"p_starts_at": string,"p_venue_address": string,"p_venue_name": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"ended_at": string | null,
+"ends_at": string,
+"fee_note": string | null,
+"formation_a": string | null,
+"formation_b": string | null,
+"group_id": string,
+"id": string,
+"map_url": string | null,
+"players_per_team": number,
+"scorekeeper_id": string | null,
+"started_at": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["match_status"],
+"teams_locked": boolean,
+"venue_address": string | null,
+"venue_name": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "matches"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -383,12 +440,60 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"remove_participant":
+{ Args: { "p_participant": string }; Returns: undefined
+                           },
+"set_attendance":
+{ Args: { "p_choice": string,"p_match": string }; Returns: {
+              "attendance": Database["public"]['Enums']["attendance"],
+"guest_name": string | null,
+"id": string,
+"match_id": string,
+"responded_at": string,
+"role": Database["public"]['Enums']["participant_role"],
+"slot": string | null,
+"team": Database["public"]['Enums']["team_side"] | null,
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "match_participants"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_member_role":
 { Args: { "p_group": string,"p_role": Database["public"]['Enums']["group_role"],"p_user": string }; Returns: undefined
                            },
 "shares_group_with":
 { Args: { "u": string }; Returns: boolean
-                           }
+                           },
+"update_match":
+{ Args: { "p_ends_at": string,"p_fee_note": string,"p_map_url": string,"p_match": string,"p_players_per_team": number,"p_starts_at": string,"p_venue_address": string,"p_venue_name": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"ended_at": string | null,
+"ends_at": string,
+"fee_note": string | null,
+"formation_a": string | null,
+"formation_b": string | null,
+"group_id": string,
+"id": string,
+"map_url": string | null,
+"players_per_team": number,
+"scorekeeper_id": string | null,
+"started_at": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["match_status"],
+"teams_locked": boolean,
+"venue_address": string | null,
+"venue_name": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "matches"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "attendance": "going"|"not_going"|"waitlist","dispute_status": "open"|"resolved"|"dismissed"|"expired","group_role": "admin"|"member","group_visibility": "closed"|"open","match_status": "planned"|"live"|"ended"|"finalized","participant_role": "player"|"guest"|"spectator","position": "gk"|"def"|"mid"|"fwd","team_side": "A"|"B"
