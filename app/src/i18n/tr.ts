@@ -123,5 +123,23 @@ export const tr = {
     notAllowed: 'Sadece bu maçta oynayanlar puan verebilir.',
     skipHint: 'İstemediğin oyuncuyu boş bırakabilirsin.',
   },
+  results: {
+    title: 'Maç puanları',
+    revealAt: (when: string) => `Puanlar ${when} itibarıyla açıklanır.`,
+    mvp: 'MVP',
+    notEnough: 'Bu maçta yeterli kişi puan vermedi; puanlar oyuncu puanına sayılmadı.',
+  },
+  stats: {
+    rating: 'Oyuncu puanı',
+    matches: 'Maç',
+    goals: 'Gol',
+    assists: 'Asist',
+    keyPasses: 'Kilit pas',
+    mvps: 'MVP',
+    last5: 'Son maçlar',
+    newPlayer: 'Yeni',
+    leaderboard: 'Sıralama',
+    noGroup: 'İstatistikler bir gruba katılıp maç oynayınca görünür.',
+  },
   tabs: { groups: 'Gruplar', profile: 'Profil' },
 } as const;

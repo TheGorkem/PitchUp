@@ -1,17 +1,20 @@
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { inviteUrl, setMemberRole } from '@/api/groups';
 import { useGroup } from '@/hooks/useGroups';
 import { useSession } from '@/hooks/useSession';
 import { formatDateTime } from '@/lib/format';
+import { fetchLeaderboard } from '@/api/stats';
+import { Leaderboard } from '@/components/Stats';
 
 export default function GroupScreen() {
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { session } = useSession();
   const q = useGroup(groupId);
   const qc = useQueryClient();
+  const board = useQuery({ queryKey: ['leaderboard', groupId], queryFn: () => fetchLeaderboard(groupId) });
   const promote = useMutation({
     mutationFn: (userId: string) => setMemberRole(groupId, userId, 'admin'),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['group', groupId] }),
@@ -43,6 +46,13 @@ export default function GroupScreen() {
           <Text>{m.venue_name}</Text>
         </Pressable>
       ))}
+
+      {board.data && board.data.length > 0 ? (
+        <>
+          <Text style={styles.h}>{tr.groups.leaderboard}</Text>
+          <Leaderboard rows={board.data} />
+        </>
+      ) : null}
 
       <Text style={styles.h}>{tr.groups.members}</Text>
       {members.map((m) => (
