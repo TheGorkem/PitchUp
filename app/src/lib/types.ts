@@ -344,6 +344,15 @@ isOneToOne: false
             "_after_leave":
 { Args: { "p_had_team": boolean,"p_match": string }; Returns: undefined
                            },
+"_can_edit_goals":
+{ Args: { "p_match": string }; Returns: boolean
+                           },
+"_check_player":
+{ Args: { "p_match": string,"p_participant": string }; Returns: undefined
+                           },
+"_end_match":
+{ Args: { "p_match": string }; Returns: undefined
+                           },
 "_going_count":
 { Args: { "p_match": string }; Returns: number
                            },
@@ -355,6 +364,9 @@ isOneToOne: false
                            },
 "_require_member":
 { Args: { "g": string }; Returns: undefined
+                           },
+"_require_scorekeeper":
+{ Args: { "p_scorekeeper": string }; Returns: undefined
                            },
 "add_guest":
 { Args: { "p_match": string,"p_name": string }; Returns: {
@@ -419,6 +431,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"delete_goal":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"end_match":
+{ Args: { "p_match": string }; Returns: undefined
+                           },
 "is_group_admin":
 { Args: { "g": string }; Returns: boolean
                            },
@@ -437,6 +455,26 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "groups"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"record_goal":
+{ Args: { "p_assist": string,"p_id": string,"p_key_pass": string,"p_match": string,"p_minute": number,"p_own_goal": boolean,"p_scorer": string,"p_team": Database["public"]['Enums']["team_side"] }; Returns: {
+              "assist_id": string | null,
+"created_at": string,
+"created_by": string | null,
+"deleted_at": string | null,
+"id": string,
+"key_pass_id": string | null,
+"match_id": string,
+"minute": number | null,
+"own_goal": boolean,
+"scorer_id": string,
+"team": Database["public"]['Enums']["team_side"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "goal_events"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -469,6 +507,12 @@ isOneToOne: false
                            },
 "shares_group_with":
 { Args: { "u": string }; Returns: boolean
+                           },
+"start_match":
+{ Args: { "p_match": string }; Returns: undefined
+                           },
+"transfer_scorekeeper":
+{ Args: { "p_match": string,"p_to_user": string }; Returns: undefined
                            },
 "update_match":
 { Args: { "p_ends_at": string,"p_fee_note": string,"p_map_url": string,"p_match": string,"p_players_per_team": number,"p_starts_at": string,"p_venue_address": string,"p_venue_name": string }; Returns: {
