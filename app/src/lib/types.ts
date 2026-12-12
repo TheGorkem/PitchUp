@@ -341,7 +341,54 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "_new_invite_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"can_manage_match":
+{ Args: { "m": string }; Returns: boolean
+                           },
+"create_group":
+{ Args: { "p_name": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"id": string,
+"invite_code": string,
+"name": string,
+"visibility": Database["public"]['Enums']["group_visibility"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "groups"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"is_group_admin":
+{ Args: { "g": string }; Returns: boolean
+                           },
+"is_group_member":
+{ Args: { "g": string }; Returns: boolean
+                           },
+"join_group_by_code":
+{ Args: { "p_code": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"id": string,
+"invite_code": string,
+"name": string,
+"visibility": Database["public"]['Enums']["group_visibility"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "groups"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_member_role":
+{ Args: { "p_group": string,"p_role": Database["public"]['Enums']["group_role"],"p_user": string }; Returns: undefined
+                           },
+"shares_group_with":
+{ Args: { "u": string }; Returns: boolean
+                           }
           }
           Enums: {
             "attendance": "going"|"not_going"|"waitlist","dispute_status": "open"|"resolved"|"dismissed"|"expired","group_role": "admin"|"member","group_visibility": "closed"|"open","match_status": "planned"|"live"|"ended"|"finalized","participant_role": "player"|"guest"|"spectator","position": "gk"|"def"|"mid"|"fwd","team_side": "A"|"B"
