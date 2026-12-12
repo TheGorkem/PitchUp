@@ -15,7 +15,7 @@ export const formatScore = (n: number) => one(n);
 export async function fetchMatchScores(matchId: string) {
   const { data, error } = await supabase
     .from('match_player_scores')
-    .select('participant_id, score, rater_count, counts_for_rating, is_mvp')
+    .select('participant_id, score, counts_for_rating, is_mvp')
     .eq('match_id', matchId);
   if (error) throw error;
   return data;

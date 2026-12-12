@@ -27,7 +27,9 @@ export async function finalizeMatch(db: FinalizeDb, matchId: string) {
   const history = new Map(Object.entries(inputs.history));
   const { scores, countsForRating } = computeMatchScores(ratings, history, groupScale(inputs.all));
   const rows = [...scores].map(([participant_id, s]) => ({ participant_id, score: s.score, rater_count: s.raterCount }));
-  await db.finalize(matchId, rows, countsForRating, pickMvp(scores));
+  // 4ten az puancı: puanlar puancıyı ele verebilir, hiç saklanmaz
+  if (!countsForRating) return void (await db.finalize(matchId, [], false, null));
+  await db.finalize(matchId, rows, true, pickMvp(scores));
 }
 
 /** Süresi dolan canlı maçları bitirir, puanlama süresi dolan maçları kesinleştirir. */

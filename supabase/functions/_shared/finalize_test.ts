@@ -47,3 +47,16 @@ Deno.test('bir maç hata verirse diğerleri devam eder', async () => {
   assertEquals(r, { finalized: 1, failed: ['m1'] });
   assertEquals(calls.finalize, [['m2']]);
 });
+
+Deno.test('4ten az puancılı maçta tek tek puan ve MVP gönderilmez (anonimlik)', async () => {
+  const { db, calls } = fakeDb({
+    dueMatches: async () => ['m3'],
+    ratingInputs: async () => ({
+      match: [{ rater: 'u1', ratee: 'pA', score: 9 }, { rater: 'u1', ratee: 'pB', score: 4 }],
+      history: {},
+      all: [9, 4],
+    }),
+  });
+  await finalizeDueMatches(db);
+  assertEquals(calls.finalize[0], ['m3', [], false, null]);
+});

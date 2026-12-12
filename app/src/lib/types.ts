@@ -471,6 +471,9 @@ isOneToOne: false
 "delete_goal":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "end_match":
 { Args: { "p_match": string }; Returns: undefined
                            },

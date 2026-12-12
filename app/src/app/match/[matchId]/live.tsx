@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import NetInfo from '@react-native-community/netinfo';
 import * as Crypto from 'expo-crypto';
 import { tr } from '@/i18n/tr';
 import { participantName } from '@/api/matches';
-import { endMatch, PermanentError, sendDelete, sendGoal, startMatch, transferScorekeeper } from '@/api/live';
+import { startMatch, transferScorekeeper } from '@/api/live';
 import { useMatch } from '@/hooks/useMatch';
 import { useGoals } from '@/hooks/useGoals';
 import { useDisputes } from '@/hooks/useMatchGoals';
 import { useSession } from '@/hooks/useSession';
-import { asyncStorageStore, createOutbox, type PendingGoal } from '@/live/outbox';
+import type { PendingGoal } from '@/live/outbox';
+import { endMatchSafely, liveOutbox } from '@/live/liveOutbox';
 import { LiveScorer, type NewGoal } from '@/components/LiveScorer';
 import type { ScoreGoal } from '@/domain/score';
 
@@ -28,28 +29,7 @@ export default function LiveScreen() {
   const [showTransfer, setShowTransfer] = useState(false);
   const disputes = useDisputes(matchId, (goals.data ?? []).map((g) => g.id));
 
-  const outbox = useMemo(
-    () =>
-      createOutbox(
-        asyncStorageStore,
-        async (g) => {
-          try {
-            await sendGoal(g);
-          } catch (e) {
-            if (e instanceof PermanentError) Alert.alert(e.message); // kalıcı hata: kuyruktan düşür
-            else throw e;
-          }
-        },
-        async (id) => {
-          try {
-            await sendDelete(id);
-          } catch (e) {
-            if (!(e instanceof PermanentError)) throw e;
-          }
-        },
-      ),
-    [],
-  );
+  const outbox = liveOutbox;
 
   const sync = useCallback(async () => {
     await outbox.flush();
@@ -151,7 +131,7 @@ export default function LiveScreen() {
             onPress={() =>
               Alert.alert(tr.live.end, tr.live.endConfirm, [
                 { text: tr.common.cancel, style: 'cancel' },
-                { text: tr.live.end, style: 'destructive', onPress: act(async () => { await outbox.flush(); await endMatch(matchId); }) },
+                { text: tr.live.end, style: 'destructive', onPress: act(() => endMatchSafely(matchId)) },
               ])
             }>
             <Text style={styles.primaryText}>{tr.live.end}</Text>

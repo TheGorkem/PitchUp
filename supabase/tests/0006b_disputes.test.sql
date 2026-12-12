@@ -10,8 +10,9 @@ insert into public.match_participants (match_id, user_id, role, attendance) sele
 update public.matches set status = 'ended', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour', teams_locked = true where id = (select m from ctx);
 insert into public.goal_events (id, match_id, team, scorer_id) select '60000000-0000-0000-0000-000000000001', m, 'A', tests.pid(3) from ctx;
 
+select tests.as_user(tests.uid(2));
+select throws_ok($$select public.delete_goal('60000000-0000-0000-0000-000000000001')$$, '42501', null, 'skoru tutmayan bitmiş maçta gol silemez');
 select tests.as_user(tests.uid(1));
-select throws_ok($$select public.delete_goal('60000000-0000-0000-0000-000000000001')$$, 'P0001', 'match_not_live', 'itiraz yokken bitmiş maçta gol silinemez');
 
 select tests.as_user(tests.uid(9));
 select throws_ok($$select public.raise_dispute('60000000-0000-0000-0000-000000000001', 'x')$$, '42501', null, 'seyirci itiraz edemez');

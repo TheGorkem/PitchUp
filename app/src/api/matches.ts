@@ -10,7 +10,7 @@ export type Participant = Database['public']['Tables']['match_participants']['Ro
 };
 export type AttendanceChoice = 'going' | 'not_going' | 'spectator';
 
-const errors = { match_not_open: tr.match.notOpen, forbidden: tr.common.error };
+const errors = { match_not_open: tr.match.notOpen, forbidden: tr.common.error, capacity_below_going: tr.match.capacityBelowGoing };
 
 export async function createMatch(groupId: string, m: MatchInput): Promise<Match> {
   const { data, error } = await supabase.rpc('create_match', {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { tr } from '@/i18n/tr';
+import { endFromPickedTime } from '@/domain/matchTime';
 import { formatDateTime, formatTime } from '@/lib/format';
 
 export type MatchInput = {
@@ -80,7 +81,7 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
           <Text style={styles.label}>{tr.match.start}</Text>
           <Text>{formatDateTime(startsAt.toISOString())}</Text>
         </Pressable>
-        <Pressable style={styles.time} onPress={() => (Platform.OS === 'ios' ? setIosPicker('end') : pick(endsAt, 'time', setEndsAt))}>
+        <Pressable style={styles.time} onPress={() => (Platform.OS === 'ios' ? setIosPicker('end') : pick(endsAt, 'time', (d) => setEndsAt(endFromPickedTime(startsAt, d))))}>
           <Text style={styles.label}>{tr.match.end}</Text>
           <Text>{formatTime(endsAt.toISOString())}</Text>
         </Pressable>
@@ -96,7 +97,7 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
           mode={iosPicker === 'start' ? 'datetime' : 'time'}
           display="inline"
           locale="tr-TR"
-          onChange={(_e, d) => d && (iosPicker === 'start' ? moveStart(d) : setEndsAt(d))}
+          onChange={(_e, d) => d && (iosPicker === 'start' ? moveStart(d) : setEndsAt(endFromPickedTime(startsAt, d)))}
         />
       ) : null}
 

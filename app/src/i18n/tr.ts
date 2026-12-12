@@ -12,6 +12,8 @@ export const tr = {
     google: 'Google ile devam et',
     failed: 'Giriş yapılamadı. Tekrar dene.',
     signOut: 'Çıkış yap',
+    deleteAccount: 'Hesabımı sil',
+    deleteConfirm: 'Hesabın ve profilin silinecek. Oynadığın maçlarda adın "Silinmiş oyuncu" olarak kalır. Emin misin?',
   },
   profile: {
     setupTitle: 'Profilini oluştur',
@@ -34,6 +36,7 @@ export const tr = {
     members: 'Üyeler',
     upcoming: 'Yaklaşan maçlar',
     noUpcoming: 'Planlanmış maç yok.',
+    past: 'Geçmiş maçlar',
     leaderboard: 'Sıralama',
     admin: 'Yönetici',
     makeAdmin: 'Yönetici yap',
@@ -71,6 +74,7 @@ export const tr = {
     rate: 'Puan ver',
     summary: 'Maç özeti',
     notOpen: 'Bu maç artık katılıma açık değil.',
+    capacityBelowGoing: 'Gelen oyuncu sayısı bu kadronun üstünde. Önce birkaç kişinin çekilmesi gerekir.',
     myStatus: { going: 'Kadrodasın', waitlist: 'Yedektesin', not_going: 'Gelmiyorsun', spectator: 'Seyirci olarak geliyorsun' },
   },
   teams: {
@@ -102,6 +106,7 @@ export const tr = {
     pending: (n: number) => `Gönderilmeyi bekliyor: ${n}`,
     notLive: 'Maç canlı değil.',
     onlyScorekeeper: 'Skoru sadece skoru tutan kişi girebilir.',
+    pendingBeforeEnd: (n: number) => `${n} gol henüz gönderilmedi. İnternet gelince tekrar dene; goller kaybolmaz.`,
     minute: (m: number) => `${m}'`,
   },
   disputes: {

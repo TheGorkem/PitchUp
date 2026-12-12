@@ -12,6 +12,12 @@ const errors = {
   forbidden: tr.live.onlyScorekeeper,
 };
 
+const BUSINESS = new Set(['match_not_live', 'match_not_open', 'assist_is_scorer', 'key_pass_duplicate', 'not_a_player', 'forbidden']);
+
+/** Yalnızca bilinen iş kuralı redleri kalıcıdır; oturum süresi, sunucu ve kilit hataları yeniden denenir. */
+export const isPermanent = (e: { code?: string; message?: string }) =>
+  e.code === '42501' || (e.code === 'P0001' && BUSINESS.has(e.message ?? ''));
+
 /** Kalıcı hatalar (yetki, maç bitti) kuyrukta sonsuza kadar beklememeli; ağ hataları yeniden denenir. */
 export class PermanentError extends Error {}
 
@@ -19,8 +25,7 @@ const rpc = async (fn: string, args: Record<string, unknown>) => {
   const { error } = await supabase.rpc(fn as never, args as never);
   if (error) {
     const e = toAppError(error, errors);
-    // PostgREST bir yanıt döndürdüyse sunucu isteği reddetmiştir: tekrar denemek işe yaramaz.
-    if ((error as { code?: string }).code) throw new PermanentError(e.message);
+    if (isPermanent(error as { code?: string; message?: string })) throw new PermanentError(e.message);
     throw e;
   }
 };

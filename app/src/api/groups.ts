@@ -34,7 +34,7 @@ export async function fetchMyGroups(): Promise<Group[]> {
 }
 
 export async function fetchGroup(groupId: string) {
-  const [group, members, matches] = await Promise.all([
+  const [group, members, matches, past] = await Promise.all([
     supabase.from('groups').select('*').eq('id', groupId).single(),
     supabase.from('group_members').select('role, user_id, profiles(display_name, preferred_position)').eq('group_id', groupId),
     supabase
@@ -43,7 +43,14 @@ export async function fetchGroup(groupId: string) {
       .eq('group_id', groupId)
       .in('status', ['planned', 'live'])
       .order('starts_at'),
+    supabase
+      .from('matches')
+      .select('*')
+      .eq('group_id', groupId)
+      .in('status', ['ended', 'finalized'])
+      .order('starts_at', { ascending: false })
+      .limit(10),
   ]);
-  for (const r of [group, members, matches]) if (r.error) throw r.error;
-  return { group: group.data!, members: members.data!, matches: matches.data! };
+  for (const r of [group, members, matches, past]) if (r.error) throw r.error;
+  return { group: group.data!, members: members.data!, matches: matches.data!, pastMatches: past.data! };
 }

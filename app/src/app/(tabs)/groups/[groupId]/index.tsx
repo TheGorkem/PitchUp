@@ -21,7 +21,7 @@ export default function GroupScreen() {
     onError: (e: Error) => Alert.alert(e.message),
   });
   if (!q.data) return <Stack.Screen options={{ title: '' }} />;
-  const { group, members, matches } = q.data;
+  const { group, members, matches, pastMatches } = q.data;
   const iAmAdmin = members.some((m) => m.user_id === session?.user.id && m.role === 'admin');
 
   return (
@@ -41,6 +41,14 @@ export default function GroupScreen() {
       <Text style={styles.h}>{tr.groups.upcoming}</Text>
       {matches.length === 0 ? <Text style={styles.muted}>{tr.groups.noUpcoming}</Text> : null}
       {matches.map((m) => (
+        <Pressable key={m.id} style={styles.row} onPress={() => router.push(`/match/${m.id}`)}>
+          <Text style={styles.bold}>{formatDateTime(m.starts_at)}</Text>
+          <Text>{m.venue_name}</Text>
+        </Pressable>
+      ))}
+
+      {pastMatches.length > 0 ? <Text style={styles.h}>{tr.groups.past}</Text> : null}
+      {pastMatches.map((m) => (
         <Pressable key={m.id} style={styles.row} onPress={() => router.push(`/match/${m.id}`)}>
           <Text style={styles.bold}>{formatDateTime(m.starts_at)}</Text>
           <Text>{m.venue_name}</Text>
