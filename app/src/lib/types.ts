@@ -356,6 +356,9 @@ isOneToOne: false
 "_going_count":
 { Args: { "p_match": string }; Returns: number
                            },
+"_in_review_window":
+{ Args: { "p_match": string }; Returns: boolean
+                           },
 "_new_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -458,6 +461,22 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"raise_dispute":
+{ Args: { "p_goal": string,"p_note": string }; Returns: {
+              "closed_at": string | null,
+"created_at": string,
+"goal_event_id": string,
+"id": string,
+"note": string | null,
+"raised_by": string | null,
+"status": Database["public"]['Enums']["dispute_status"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "event_disputes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "record_goal":
 { Args: { "p_assist": string,"p_id": string,"p_key_pass": string,"p_match": string,"p_minute": number,"p_own_goal": boolean,"p_scorer": string,"p_team": Database["public"]['Enums']["team_side"] }; Returns: {
               "assist_id": string | null,
@@ -480,6 +499,9 @@ isOneToOne: false
       } },
 "remove_participant":
 { Args: { "p_participant": string }; Returns: undefined
+                           },
+"resolve_dispute":
+{ Args: { "p_action": string,"p_dispute": string }; Returns: undefined
                            },
 "save_teams":
 { Args: { "p_assignments": Json,"p_formation_a": string,"p_formation_b": string,"p_match": string }; Returns: undefined

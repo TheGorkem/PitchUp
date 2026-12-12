@@ -104,5 +104,15 @@ export const tr = {
     onlyScorekeeper: 'Skoru sadece skoru tutan kişi girebilir.',
     minute: (m: number) => `${m}'`,
   },
+  disputes: {
+    raise: 'İtiraz et',
+    notePlaceholder: 'Ne yanlış? (ör. golü Mert attı)',
+    open: 'Açık itiraz',
+    resolve: 'Düzelttim',
+    dismiss: 'Kayıt doğru',
+    sent: 'İtirazın skoru tutan kişiye iletildi.',
+    windowClosed: 'İtiraz süresi doldu.',
+    fixHint: 'Golü düzeltmek için canlı maç ekranından geri al ve doğrusunu gir.',
+  },
   tabs: { groups: 'Gruplar', profile: 'Profil' },
 } as const;

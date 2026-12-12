@@ -8,6 +8,7 @@ import { participantName } from '@/api/matches';
 import { endMatch, PermanentError, sendDelete, sendGoal, startMatch, transferScorekeeper } from '@/api/live';
 import { useMatch } from '@/hooks/useMatch';
 import { useGoals } from '@/hooks/useGoals';
+import { useDisputes } from '@/hooks/useMatchGoals';
 import { useSession } from '@/hooks/useSession';
 import { asyncStorageStore, createOutbox, type PendingGoal } from '@/live/outbox';
 import { LiveScorer, type NewGoal } from '@/components/LiveScorer';
@@ -25,6 +26,7 @@ export default function LiveScreen() {
   const [pendingDeletes, setPendingDeletes] = useState<string[]>([]);
   const [minute, setMinute] = useState(0);
   const [showTransfer, setShowTransfer] = useState(false);
+  const disputes = useDisputes(matchId, (goals.data ?? []).map((g) => g.id));
 
   const outbox = useMemo(
     () =>
@@ -123,7 +125,7 @@ export default function LiveScreen() {
         goals={allGoals}
         pendingCount={pending.length + pendingDeletes.length}
         minute={minute}
-        editable={m.status === 'live' && iKeepScore}
+        editable={iKeepScore && (m.status === 'live' || (m.status === 'ended' && (disputes.data ?? []).some((d) => d.status === 'open')))}
         onGoal={onGoal}
         onUndo={onUndo}
       />
