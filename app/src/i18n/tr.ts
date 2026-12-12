@@ -73,5 +73,17 @@ export const tr = {
     notOpen: 'Bu maç artık katılıma açık değil.',
     myStatus: { going: 'Kadrodasın', waitlist: 'Yedektesin', not_going: 'Gelmiyorsun', spectator: 'Seyirci olarak geliyorsun' },
   },
+  teams: {
+    title: 'Takımları kur',
+    balance: 'Dengele',
+    shuffle: 'Karıştır',
+    teamName: { A: 'Yeşiller', B: 'Turuncular' } as Record<'A' | 'B', string>,
+    moveTo: (t: 'A' | 'B') => `${t === 'A' ? 'Yeşiller' : 'Turuncular'} takımına al`,
+    unassign: 'Takımdan çıkar',
+    formation: 'Diziliş',
+    hint: 'Bir oyuncuya dokun, sonra sahada bir yere ya da takıma dokun.',
+    saved: 'Takımlar kaydedildi.',
+    locked: 'Maç başladı, takımlar artık değiştirilemez.',
+  },
   tabs: { groups: 'Gruplar', profile: 'Profil' },
 } as const;

@@ -443,6 +443,9 @@ isOneToOne: false
 "remove_participant":
 { Args: { "p_participant": string }; Returns: undefined
                            },
+"save_teams":
+{ Args: { "p_assignments": Json,"p_formation_a": string,"p_formation_b": string,"p_match": string }; Returns: undefined
+                           },
 "set_attendance":
 { Args: { "p_choice": string,"p_match": string }; Returns: {
               "attendance": Database["public"]['Enums']["attendance"],

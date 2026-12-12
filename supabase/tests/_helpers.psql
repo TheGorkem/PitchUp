@@ -36,3 +36,18 @@ begin
   return g;
 end $$;
 grant execute on all functions in schema tests to authenticated;
+-- U1'in grubunda U1'in kurduğu, U1..Un'nin geldiği 4'er kişilik planlı maç
+create or replace function tests.make_match(g uuid, n int) returns uuid language plpgsql as $$
+declare m uuid := gen_random_uuid();
+begin
+  insert into public.matches (id, group_id, created_by, venue_name, starts_at, ends_at, players_per_team, scorekeeper_id)
+    values (m, g, tests.uid(1), 'Saha', now() + interval '1 day', now() + interval '1 day 1 hour', 4, tests.uid(1));
+  insert into public.match_participants (id, match_id, user_id, role, attendance)
+    select ('40000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, m, tests.uid(i), 'player', 'going' from generate_series(1, n) i;
+  return m;
+end $$;
+-- i. kullanıcının katılımcı id'si (make_match ile)
+create or replace function tests.pid(i int) returns uuid language sql immutable as $$
+  select ('40000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid;
+$$;
+grant execute on all functions in schema tests to authenticated;

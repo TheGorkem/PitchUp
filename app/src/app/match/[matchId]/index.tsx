@@ -8,6 +8,8 @@ import { useMatch } from '@/hooks/useMatch';
 import { useSession } from '@/hooks/useSession';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { Pitch } from '@/components/Pitch';
+import { TEAM_COLORS } from '@/components/TeamBuilder';
+import { defaultFormation } from '@/domain/formations';
 
 export default function MatchDetail() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
@@ -75,7 +77,21 @@ export default function MatchDetail() {
       {hasTeams ? (
         <>
           <Text style={styles.h}>{tr.match.teams}</Text>
-          <Pitch match={match} participants={playing} />
+          {(['A', 'B'] as const).map((t) => (
+            <View key={t} style={{ gap: 4 }}>
+              <Text style={{ fontWeight: '700', color: TEAM_COLORS[t] }}>{tr.teams.teamName[t]}</Text>
+              <Pitch
+                formation={(t === 'A' ? match.formation_a : match.formation_b) ?? defaultFormation(match.players_per_team)}
+                color={TEAM_COLORS[t]}
+                players={playing.filter((p) => p.team === t).map((p) => ({ id: p.id, name: participantName(p), slot: p.slot }))}
+              />
+            </View>
+          ))}
+          {playing.some((p) => !p.team) ? (
+            <Text>
+              {tr.match.unassigned}: {playing.filter((p) => !p.team).map(participantName).join(', ')}
+            </Text>
+          ) : null}
         </>
       ) : null}
 
