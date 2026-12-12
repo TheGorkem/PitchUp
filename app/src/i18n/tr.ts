@@ -114,5 +114,14 @@ export const tr = {
     windowClosed: 'İtiraz süresi doldu.',
     fixHint: 'Golü düzeltmek için canlı maç ekranından geri al ve doğrusunu gir.',
   },
+  rate: {
+    title: 'Puan ver',
+    intro: 'Bu maçta herkes nasıl oynadı? 1 en kötü, 10 en iyi. Puanlar anonim; kimse kimin ne verdiğini görmez.',
+    submit: 'Puanları gönder',
+    afterSubmit: 'Puanların kaydedildi. Sonuçlar maç bitiminden 24 saat sonra açıklanır. O zamana kadar değiştirebilirsin.',
+    closed: 'Puanlama süresi doldu.',
+    notAllowed: 'Sadece bu maçta oynayanlar puan verebilir.',
+    skipHint: 'İstemediğin oyuncuyu boş bırakabilirsin.',
+  },
   tabs: { groups: 'Gruplar', profile: 'Profil' },
 } as const;

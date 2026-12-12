@@ -461,6 +461,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"my_rating_status":
+{ Args: { "p_match": string }; Returns: {
+              "rated": boolean,"ratee_participant_id": string
+            }[]
+                           },
 "raise_dispute":
 { Args: { "p_goal": string,"p_note": string }; Returns: {
               "closed_at": string | null,
@@ -532,6 +537,9 @@ isOneToOne: false
                            },
 "start_match":
 { Args: { "p_match": string }; Returns: undefined
+                           },
+"submit_ratings":
+{ Args: { "p_match": string,"p_scores": Json }; Returns: number
                            },
 "transfer_scorekeeper":
 { Args: { "p_match": string,"p_to_user": string }; Returns: undefined

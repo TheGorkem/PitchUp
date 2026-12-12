@@ -1,0 +1,31 @@
+import { useState } from 'react';
+import { Alert, ScrollView } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { tr } from '@/i18n/tr';
+import { participantName } from '@/api/matches';
+import { fetchMyRatingStatus, submitRatings } from '@/api/ratings';
+import { useMatch } from '@/hooks/useMatch';
+import { RatingForm, type RatingInput } from '@/components/RatingForm';
+
+export default function RateScreen() {
+  const { matchId } = useLocalSearchParams<{ matchId: string }>();
+  const match = useMatch(matchId);
+  const status = useQuery({ queryKey: ['rating-status', matchId], queryFn: () => fetchMyRatingStatus(matchId) });
+  const [submitted, setSubmitted] = useState(false);
+  const submit = useMutation({
+    mutationFn: (s: RatingInput[]) => submitRatings(matchId, s),
+    onSuccess: () => setSubmitted(true),
+    onError: (e: Error) => Alert.alert(e.message),
+  });
+  if (!match.data || !status.data) return <Stack.Screen options={{ title: tr.rate.title }} />;
+  const rateable = new Set(status.data.map((s) => s.ratee_participant_id));
+  const ratees = match.data.participants.filter((p) => rateable.has(p.id)).map((p) => ({ id: p.id, name: participantName(p) }));
+  const alreadyRated = status.data.some((s) => s.rated);
+  return (
+    <ScrollView>
+      <Stack.Screen options={{ title: tr.rate.title }} />
+      <RatingForm ratees={ratees} onSubmit={(s) => submit.mutate(s)} submitted={submitted || alreadyRated} saving={submit.isPending} />
+    </ScrollView>
+  );
+}
