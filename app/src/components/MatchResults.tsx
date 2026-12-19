@@ -8,7 +8,17 @@ import { formatDateTime } from '@/lib/format';
 export type ResultRow = { id: string; name: string; score: number; isMvp: boolean };
 const DAY = 24 * 3600_000;
 
-export function ResultsView({ status, endedAt, rows }: { status: string; endedAt: string | null; rows: ResultRow[] }) {
+export function ResultsView({
+  status,
+  endedAt,
+  rows,
+  mvpName,
+}: {
+  status: string;
+  endedAt: string | null;
+  rows: ResultRow[];
+  mvpName?: string;
+}) {
   if (status !== 'finalized') {
     if (!endedAt) return null;
     return <Text style={styles.muted}>{tr.results.revealAt(formatDateTime(new Date(Date.parse(endedAt) + DAY).toISOString()))}</Text>;
@@ -16,6 +26,7 @@ export function ResultsView({ status, endedAt, rows }: { status: string; endedAt
   if (!rows.length) return <Text style={styles.muted}>{tr.results.notEnough}</Text>;
   return (
     <View style={styles.list}>
+      {mvpName ? <Text style={styles.mvpHeadline}>{tr.results.mvpOfMatch(mvpName)}</Text> : null}
       <Text style={styles.h}>{tr.results.title}</Text>
       {[...rows]
         .sort((a, b) => b.score - a.score)
@@ -38,13 +49,17 @@ export function MatchResults({ match, participants }: { match: Match; participan
     queryFn: () => fetchMatchScores(match.id),
     enabled: match.status === 'finalized',
   });
+  const name = (id: string) => {
+    const p = participants.find((x) => x.id === id);
+    return p ? participantName(p) : '?';
+  };
+  const mvp = (scores.data ?? []).find((s) => s.is_mvp);
   const rows: ResultRow[] = (scores.data ?? [])
     .filter((s) => s.score !== null)
     .map((s) => {
-      const p = participants.find((x) => x.id === s.participant_id);
-      return { id: s.participant_id, name: p ? participantName(p) : '?', score: Number(s.score), isMvp: s.is_mvp };
+      return { id: s.participant_id, name: name(s.participant_id), score: Number(s.score), isMvp: s.is_mvp };
     });
-  return <ResultsView status={match.status} endedAt={match.ended_at} rows={rows} />;
+  return <ResultsView status={match.status} endedAt={match.ended_at} rows={rows} mvpName={mvp ? name(mvp.participant_id) : undefined} />;
 }
 
 const styles = StyleSheet.create({
@@ -55,4 +70,5 @@ const styles = StyleSheet.create({
   mvp: { backgroundColor: '#f1c40f', borderRadius: 8, paddingHorizontal: 6, fontWeight: '700', overflow: 'hidden' },
   score: { fontWeight: '700', minWidth: 36, textAlign: 'right' },
   muted: { color: '#555' },
+  mvpHeadline: { fontSize: 18, fontWeight: '700', backgroundColor: '#fef5d4', borderRadius: 8, padding: 10, overflow: 'hidden' },
 });

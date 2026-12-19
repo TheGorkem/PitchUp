@@ -38,3 +38,15 @@ test('az puancılı kesinleşmiş maçta not düşülür', async () => {
   await render(<ResultsView status="finalized" endedAt="2026-12-18T19:00:00.000Z" rows={[]} />);
   expect(screen.getByText(tr.results.notEnough)).toBeTruthy();
 });
+
+test('maçın oyuncusu listenin üstünde öne çıkar, puanı olmasa da', async () => {
+  await render(
+    <ResultsView
+      status="finalized"
+      endedAt="2026-12-18T19:00:00.000Z"
+      rows={[{ id: 'a', name: 'Ali', score: 6.5, isMvp: false }]}
+      mvpName="Can"
+    />,
+  );
+  expect(screen.getByText(tr.results.mvpOfMatch('Can'))).toBeTruthy();
+});

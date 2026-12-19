@@ -127,11 +127,15 @@ export const tr = {
     closed: 'Puanlama süresi doldu.',
     notAllowed: 'Sadece bu maçta oynayanlar puan verebilir.',
     skipHint: 'İstemediğin oyuncuyu boş bırakabilirsin.',
+    mvpTitle: 'Maçın oyuncusu',
+    mvpHint: 'Bu maçta en iyi kim oynadı? Kendine oy veremezsin. En çok oyu alan maçın oyuncusu olur.',
+    mvpPick: (name: string) => `Maçın oyuncusu: ${name}`,
   },
   results: {
     title: 'Maç puanları',
     revealAt: (when: string) => `Puanlar ${when} itibarıyla açıklanır.`,
     mvp: 'MVP',
+    mvpOfMatch: (name: string) => `Maçın oyuncusu: ${name}`,
     notEnough: 'Bu maçta yeterli kişi puan vermedi; puanlar oyuncu puanına sayılmadı.',
   },
   stats: {

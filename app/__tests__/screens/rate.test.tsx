@@ -10,7 +10,7 @@ const ratees = [
 
 test('listede yalnız verilen oyuncular var, her biri için 1–10 seçici', async () => {
   await render(<RatingForm ratees={ratees} onSubmit={jest.fn()} />);
-  expect(screen.getByText('Can')).toBeTruthy();
+  expect(screen.getAllByText('Can').length).toBeGreaterThan(0);
   expect(screen.getByLabelText('Can: 10')).toBeTruthy();
   expect(screen.getByLabelText('Can: 1')).toBeTruthy();
   expect(screen.queryByLabelText('Can: 11')).toBeNull();
@@ -25,7 +25,7 @@ test('atlanan oyuncular gönderilmez', async () => {
   expect(onSubmit).toHaveBeenCalledWith([
     { ratee_participant_id: 'p2', score: 8 },
     { ratee_participant_id: 'g1', score: 6 },
-  ]);
+  ], null);
 });
 
 test('hiç puan seçilmeden gönderilemez', async () => {
@@ -38,4 +38,22 @@ test('hiç puan seçilmeden gönderilemez', async () => {
 test('gönderildikten sonra sonuçların ne zaman açıklanacağı yazar', async () => {
   await render(<RatingForm ratees={ratees} onSubmit={jest.fn()} submitted />);
   expect(screen.getByText(tr.rate.afterSubmit)).toBeTruthy();
+});
+
+test('maçın oyuncusu seçilip puanlarla birlikte gönderilir', async () => {
+  const onSubmit = jest.fn();
+  await render(<RatingForm ratees={ratees} onSubmit={onSubmit} />);
+  expect(screen.getByText(tr.rate.mvpTitle)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Can: 8'));
+  await fireEvent.press(screen.getByLabelText(tr.rate.mvpPick('Berk')));
+  await fireEvent.press(screen.getByText(tr.rate.submit));
+  expect(onSubmit).toHaveBeenCalledWith([{ ratee_participant_id: 'p2', score: 8 }], 'p3');
+});
+
+test('sadece maçın oyuncusu seçilerek de gönderilebilir', async () => {
+  const onSubmit = jest.fn();
+  await render(<RatingForm ratees={ratees} onSubmit={onSubmit} />);
+  await fireEvent.press(screen.getByLabelText(tr.rate.mvpPick('Misafir Ahmet')));
+  await fireEvent.press(screen.getByText(tr.rate.submit));
+  expect(onSubmit).toHaveBeenCalledWith([], 'g1');
 });

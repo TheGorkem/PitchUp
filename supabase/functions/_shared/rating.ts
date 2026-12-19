@@ -59,7 +59,20 @@ export function bayesianPlayerRating(matchScores: number[], groupMean: number, p
   return (prior * groupMean + matchScores.reduce((s, x) => s + x, 0)) / (prior + matchScores.length);
 }
 
-export function pickMvp(scores: Map<string, { score: number; raterCount?: number }>): string | null {
+/**
+ * Maçın oyuncusu: oy varsa en çok oyu alan (eşitlikte maç puanı yüksek olan, sonra id);
+ * oy yoksa en yüksek maç puanı (eşitlikte daha çok puancı, sonra id).
+ */
+export function pickMvp(
+  scores: Map<string, { score: number; raterCount?: number }>,
+  votes: Record<string, number> = {},
+): string | null {
+  const voted = Object.entries(votes).filter(([, n]) => n > 0);
+  if (voted.length) {
+    const score = (id: string) => scores.get(id)?.score ?? -Infinity;
+    voted.sort(([a, na], [b, nb]) => nb - na || score(b) - score(a) || (a < b ? -1 : 1));
+    return voted[0][0];
+  }
   let best: [string, { score: number; raterCount?: number }] | null = null;
   for (const e of scores) {
     if (

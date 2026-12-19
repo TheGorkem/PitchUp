@@ -7,6 +7,8 @@ export type RatingInputs = {
   history: Record<string, number[]>;
   /** Gruptaki tüm ham puanlar. */
   all: number[];
+  /** Maçın oyuncusu oyları: katılımcı id'si → oy sayısı. */
+  mvp_votes?: Record<string, number>;
 };
 
 export interface FinalizeDb {
@@ -29,7 +31,7 @@ export async function finalizeMatch(db: FinalizeDb, matchId: string) {
   const rows = [...scores].map(([participant_id, s]) => ({ participant_id, score: s.score, rater_count: s.raterCount }));
   // 4ten az puancı: puanlar puancıyı ele verebilir, hiç saklanmaz
   if (!countsForRating) return void (await db.finalize(matchId, [], false, null));
-  await db.finalize(matchId, rows, true, pickMvp(scores));
+  await db.finalize(matchId, rows, true, pickMvp(scores, inputs.mvp_votes));
 }
 
 /** Süresi dolan canlı maçları bitirir, puanlama süresi dolan maçları kesinleştirir. */

@@ -20,3 +20,14 @@ export async function fetchMyRatingStatus(matchId: string) {
   if (error) throw error;
   return data;
 }
+
+export async function submitMvpVote(matchId: string, nominee: string) {
+  const { error } = await supabase.rpc('submit_mvp_vote', { p_match: matchId, p_nominee: nominee });
+  if (error) throw toAppError(error, errors);
+}
+
+export async function fetchMyMvpVote(matchId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('my_mvp_vote', { p_match: matchId });
+  if (error) throw error;
+  return data ?? null;
+}

@@ -90,3 +90,20 @@ Deno.test('MVP en yüksek puan; boşta null; eşitlikte puancı sayısı fazla o
   assertEquals(pickMvp(new Map([['a', { score: 7, raterCount: 5 }], ['b', { score: 8, raterCount: 4 }]])), 'b');
   assertEquals(pickMvp(new Map([['a', { score: 8, raterCount: 3 }], ['b', { score: 8, raterCount: 5 }]])), 'b');
 });
+
+Deno.test('maçın oyuncusu en çok oyu alandır, puan değil', () => {
+  const scores = new Map([['pA', { score: 9 }], ['pB', { score: 6 }], ['pC', { score: 7 }]]);
+  assertEquals(pickMvp(scores, { pB: 3, pA: 1 }), 'pB');
+});
+
+Deno.test('oy eşitliğinde maç puanı yüksek olan, oy yoksa en yüksek puan', () => {
+  const scores = new Map([['pA', { score: 9 }], ['pB', { score: 6 }], ['pC', { score: 7 }]]);
+  assertEquals(pickMvp(scores, { pB: 2, pC: 2 }), 'pC');
+  assertEquals(pickMvp(scores, {}), 'pA');
+  assertEquals(pickMvp(scores), 'pA');
+});
+
+Deno.test('puanı olmayana giden oylar da sayılır', () => {
+  const scores = new Map([['pA', { score: 9 }]]);
+  assertEquals(pickMvp(scores, { pZ: 4 }), 'pZ');
+});

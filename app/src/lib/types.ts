@@ -223,6 +223,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mvp_votes": {
+                  Row: {
+                    "created_at": string,"match_id": string,"nominee_participant_id": string,"voter_participant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"match_id": string,"nominee_participant_id": string,"voter_participant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"match_id"?: string,"nominee_participant_id"?: string,"voter_participant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mvp_votes_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mvp_votes_nominee_participant_id_fkey"
+      columns: ["nominee_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mvp_votes_voter_participant_id_fkey"
+      columns: ["voter_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "created_at": string,"id": number,"kind": string,"payload": NonNullable<Json>,"sent_at": string | null,"user_id": string
@@ -501,6 +533,9 @@ isOneToOne: false
 "link_guest":
 { Args: { "p_participant": string,"p_user": string }; Returns: undefined
                            },
+"my_mvp_vote":
+{ Args: { "p_match": string }; Returns: string
+                           },
 "my_rating_status":
 { Args: { "p_match": string }; Returns: {
               "rated": boolean,"ratee_participant_id": string
@@ -580,6 +615,9 @@ isOneToOne: false
                            },
 "start_match":
 { Args: { "p_match": string }; Returns: undefined
+                           },
+"submit_mvp_vote":
+{ Args: { "p_match": string,"p_nominee": string }; Returns: undefined
                            },
 "submit_ratings":
 { Args: { "p_match": string,"p_scores": Json }; Returns: number

@@ -60,3 +60,20 @@ Deno.test('4ten az puancılı maçta tek tek puan ve MVP gönderilmez (anonimlik
   await finalizeDueMatches(db);
   assertEquals(calls.finalize[0], ['m3', [], false, null]);
 });
+
+Deno.test('kesinleşmede maçın oyuncusu oylardan seçilir', async () => {
+  const { db, calls } = fakeDb({
+    dueMatches: async () => ['m1'],
+    ratingInputs: async () => ({
+      match: [1, 2, 3, 4].flatMap((r) => [
+        { rater: `u${r}`, ratee: 'pA', score: 8 },
+        { rater: `u${r}`, ratee: 'pB', score: 5 },
+      ]),
+      history: {},
+      all: [8, 5, 8, 5, 8, 5, 8, 5],
+      mvp_votes: { pB: 3, pA: 1 },
+    }),
+  });
+  await finalizeDueMatches(db);
+  assertEquals(calls.finalize[0][3], 'pB');
+});
