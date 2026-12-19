@@ -15,6 +15,9 @@ export function routeForNotification(data: PushData): string | null {
       return `${base}/rate`;
     case 'results_ready':
       return `${base}/summary`;
+    case 'score_pending':
+    case 'score_disputed':
+      return `${base}/approve`;
     case 'teams_final':
     case 'teams_need_update':
       return `${base}/teams`;

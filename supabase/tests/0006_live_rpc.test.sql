@@ -48,7 +48,7 @@ update public.matches set status = 'finalized' where id = (select m from ctx);
 select tests.as_user(tests.uid(1));
 select throws_ok($$select public.record_goal(gen_random_uuid(), (select m from ctx), 'B', tests.pid(5), null, null, false, 9)$$, 'P0001', 'match_not_live', 'kesinleşmiş maça gol girilemez');
 select tests.as_postgres();
-update public.matches set status = 'ended' where id = (select m from ctx);
+update public.matches set status = 'ended', score_state = 'confirmed' where id = (select m from ctx);
 select tests.as_user(tests.uid(1));
 select * from finish();
 rollback;

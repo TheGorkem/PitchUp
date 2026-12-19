@@ -59,7 +59,7 @@ export function MatchResults({ match, participants }: { match: Match; participan
     .map((s) => {
       return { id: s.participant_id, name: name(s.participant_id), score: Number(s.score), isMvp: s.is_mvp };
     });
-  return <ResultsView status={match.status} endedAt={match.ended_at} rows={rows} mvpName={mvp ? name(mvp.participant_id) : undefined} />;
+  return <ResultsView status={match.status} endedAt={match.score_confirmed_at} rows={rows} mvpName={mvp ? name(mvp.participant_id) : undefined} />;
 }
 
 const styles = StyleSheet.create({

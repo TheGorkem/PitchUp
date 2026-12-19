@@ -7,7 +7,7 @@ grant all on ctx to authenticated;
 insert into ctx (g) select tests.make_group(9);
 update ctx set m = tests.make_match(g, 8);
 insert into public.match_participants (match_id, user_id, role, attendance) select m, tests.uid(9), 'spectator', 'going' from ctx;
-update public.matches set status = 'ended', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour', teams_locked = true where id = (select m from ctx);
+update public.matches set status = 'ended', score_state = 'confirmed', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour', score_confirmed_at = now() - interval '1 hour', teams_locked = true where id = (select m from ctx);
 insert into public.goal_events (id, match_id, team, scorer_id) select '60000000-0000-0000-0000-000000000001', m, 'A', tests.pid(3) from ctx;
 
 select tests.as_user(tests.uid(2));
@@ -29,7 +29,7 @@ select public.resolve_dispute((select d from ctx), 'resolved');
 select tests.as_postgres();
 select is((select status::text from public.event_disputes where id = (select d from ctx)), 'resolved', 'itiraz kapanır');
 
-update public.matches set ended_at = now() - interval '25 hours' where id = (select m from ctx);
+update public.matches set ended_at = now() - interval '25 hours', score_confirmed_at = now() - interval '25 hours' where id = (select m from ctx);
 select tests.as_user(tests.uid(5));
 select throws_ok($$select public.raise_dispute('60000000-0000-0000-0000-000000000002', 'geç')$$, 'P0001', 'dispute_window_closed', '24 saat sonra itiraz edilemez');
 select * from finish();

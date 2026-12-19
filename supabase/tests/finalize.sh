@@ -15,8 +15,8 @@ insert into auth.users (id, email) select ('e2000000-0000-0000-0000-' || lpad(i:
 insert into public.profiles (id, display_name) select ('e2000000-0000-0000-0000-' || lpad(i::text,12,'0'))::uuid, 'E' || i from generate_series(1,5) i;
 insert into public.groups (id, name, invite_code) values ('$G','E2E','E2E00001');
 insert into public.group_members (group_id, user_id) select '$G', ('e2000000-0000-0000-0000-' || lpad(i::text,12,'0'))::uuid from generate_series(1,5) i;
-insert into public.matches (id, group_id, venue_name, starts_at, ends_at, players_per_team, status, ended_at)
-  values ('$M', '$G', 'S', now()-interval '27 hours', now()-interval '26 hours', 4, 'ended', now()-interval '25 hours');
+insert into public.matches (id, group_id, venue_name, starts_at, ends_at, players_per_team, status, ended_at, score_state, score_confirmed_at)
+  values ('$M', '$G', 'S', now()-interval '27 hours', now()-interval '26 hours', 4, 'ended', now()-interval '25 hours', 'confirmed', now()-interval '25 hours');
 insert into public.match_participants (id, match_id, user_id, role, attendance)
   select ('e1000000-0000-0000-0000-' || lpad(i::text,12,'0'))::uuid, '$M', ('e2000000-0000-0000-0000-' || lpad(i::text,12,'0'))::uuid, 'player', 'going' from generate_series(1,5) i;
 insert into public.ratings (match_id, rater_participant_id, ratee_participant_id, score)

@@ -7,7 +7,7 @@ grant all on ctx to authenticated;
 insert into ctx (g) select tests.make_group(6);
 update ctx set m = tests.make_match(g, 5);
 insert into public.match_participants (match_id, user_id, role, attendance) select m, tests.uid(6), 'spectator', 'going' from ctx;
-update public.matches set status = 'ended', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour' where id = (select m from ctx);
+update public.matches set status = 'ended', score_state = 'confirmed', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour', score_confirmed_at = now() - interval '1 hour' where id = (select m from ctx);
 
 select tests.as_user(tests.uid(1));
 select lives_ok($$select public.submit_mvp_vote((select m from ctx), tests.pid(2))$$, 'oyuncu maçın oyuncusunu seçer');
@@ -22,7 +22,7 @@ select tests.as_user(tests.uid(2));
 select public.submit_mvp_vote((select m from ctx), tests.pid(3));
 select tests.as_postgres();
 select is((public._rating_inputs((select m from ctx))->'mvp_votes'->>(tests.pid(3)::text))::int, 2, 'kesinleşmeye oy sayıları gider');
-update public.matches set ended_at = now() - interval '25 hours' where id = (select m from ctx);
+update public.matches set ended_at = now() - interval '25 hours', score_confirmed_at = now() - interval '25 hours' where id = (select m from ctx);
 select tests.as_user(tests.uid(4));
 select throws_ok($$select public.submit_mvp_vote((select m from ctx), tests.pid(2))$$, 'P0001', 'rating_window_closed', '24 saat sonra oy verilemez');
 select tests.as_postgres();

@@ -20,7 +20,9 @@ const TEXTS: Record<string, (p: Record<string, unknown>) => [string, string]> = 
   promoted: () => ['Kadroya girdin', 'Yedekten kadroya geçtin, maçta görüşürüz!'],
   teams_final: () => ['Takımlar belli oldu', 'Hangi takımda ve hangi mevkide olduğuna bak.'],
   teams_need_update: () => ['Takımları güncelle', 'Bir oyuncu çekildi; takımlarda boş yer var.'],
-  rating_open: () => ['Maç bitti', '24 saat içinde oyunculara 1–10 arası puan ver.'],
+  rating_open: () => ['Skor kesinleşti', '24 saat içinde oyunculara 1–10 puan ver ve maçın oyuncusunu seç.'],
+  score_pending: (p) => ['Skoru onayla', `Yeşiller ${p.score_a ?? '?'}–${p.score_b ?? '?'} Turuncular. Skor ve senin istatistiğin doğru mu?`],
+  score_disputed: () => ['Skora itiraz', 'Bir oyuncu girdiğin skora itiraz etti; kontrol edip düzenle.'],
   results_ready: () => ['Puanlar açıklandı', "Maçın puanlarına ve MVP'ye bak."],
   dispute_raised: () => ['Gol kaydına itiraz', 'Bir gol kaydına itiraz edildi; kontrol et.'],
 };

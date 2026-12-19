@@ -8,7 +8,7 @@ insert into ctx (g) select tests.make_group(10);
 update ctx set m = tests.make_match(g, 4);
 
 -- 1) maç bittikten sonra ulaşan çevrimdışı gol, 24 saat içinde skoru tutan kişiden kabul edilir
-update public.matches set status = 'ended', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour' where id = (select m from ctx);
+update public.matches set status = 'ended', score_state = 'confirmed', started_at = now() - interval '2 hours', ended_at = now() - interval '1 hour', score_confirmed_at = now() - interval '1 hour' where id = (select m from ctx);
 select tests.as_user(tests.uid(1));
 select lives_ok($$select public.record_goal('70000000-0000-0000-0000-000000000001', (select m from ctx), 'A', tests.pid(2), null, null, false, 30)$$,
   'bitmiş maça geç ulaşan gol skoru tutandan kabul edilir');
@@ -17,7 +17,7 @@ select tests.as_user(tests.uid(2));
 select throws_ok($$select public.record_goal('70000000-0000-0000-0000-000000000002', (select m from ctx), 'A', tests.pid(2), null, null, false, 30)$$,
   '42501', null, 'skoru tutmayan bitmiş maça gol giremez');
 select tests.as_postgres();
-update public.matches set ended_at = now() - interval '25 hours' where id = (select m from ctx);
+update public.matches set ended_at = now() - interval '25 hours', score_confirmed_at = now() - interval '25 hours' where id = (select m from ctx);
 select tests.as_user(tests.uid(1));
 select throws_ok($$select public.record_goal('70000000-0000-0000-0000-000000000003', (select m from ctx), 'A', tests.pid(2), null, null, false, 30)$$,
   'P0001', 'match_not_live', '24 saat geçince gol girilemez');

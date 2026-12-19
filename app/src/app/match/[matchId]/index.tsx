@@ -10,6 +10,7 @@ import { formatDateTime, formatTime } from '@/lib/format';
 import { Pitch } from '@/components/Pitch';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
 import { defaultFormation } from '@/domain/formations';
+import { matchPhase } from '@/domain/score';
 
 export default function MatchDetail() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
@@ -28,7 +29,7 @@ export default function MatchDetail() {
   const spectators = participants.filter((p) => p.role === 'spectator');
   const me = participants.find((p) => p.user_id === session?.user.id);
   const myStatus = me ? (me.role === 'spectator' ? 'spectator' : me.attendance) : null;
-  const iAmScorekeeper = match.scorekeeper_id === session?.user.id;
+  const phase = matchPhase(match);
   const iPlayed = me?.role === 'player' && me.attendance === 'going';
   const hasTeams = playing.some((p) => p.team);
 
@@ -116,17 +117,22 @@ export default function MatchDetail() {
           <Text style={styles.buttonText}>{tr.match.buildTeams}</Text>
         </Pressable>
       ) : null}
-      {match.status === 'live' || (match.status === 'planned' && (iAmScorekeeper || canManage)) ? (
-        <Pressable style={styles.button} onPress={() => router.push(`/match/${matchId}/live`)}>
-          <Text style={styles.buttonText}>{tr.match.live}</Text>
+      {phase === 'enterScore' && canManage ? (
+        <Pressable style={styles.button} onPress={() => router.push(`/match/${matchId}/score`)}>
+          <Text style={styles.buttonText}>{tr.match.enterScore}</Text>
         </Pressable>
       ) : null}
-      {match.status === 'ended' && iPlayed ? (
+      {phase === 'pending' || phase === 'rating' ? (
+        <Pressable style={styles.button} onPress={() => router.push(`/match/${matchId}/approve`)}>
+          <Text style={styles.buttonText}>{tr.match.approveScore}</Text>
+        </Pressable>
+      ) : null}
+      {phase === 'rating' && iPlayed ? (
         <Pressable style={styles.button} onPress={() => router.push(`/match/${matchId}/rate`)}>
           <Text style={styles.buttonText}>{tr.match.rate}</Text>
         </Pressable>
       ) : null}
-      {match.status === 'ended' || match.status === 'finalized' ? (
+      {phase === 'rating' || phase === 'results' ? (
         <Pressable style={styles.button} onPress={() => router.push(`/match/${matchId}/summary`)}>
           <Text style={styles.buttonText}>{tr.match.summary}</Text>
         </Pressable>

@@ -8,7 +8,7 @@ insert into ctx (g) select tests.make_group(9);
 update ctx set m = tests.make_match(g, 7);
 insert into public.match_participants (match_id, user_id, role, attendance) select m, tests.uid(9), 'spectator', 'going' from ctx;
 insert into public.match_participants (id, match_id, guest_name, role, attendance) select '40000000-0000-0000-0000-0000000000aa', m, 'Misafir', 'guest', 'going' from ctx;
-update public.matches set status = 'ended', ended_at = now() - interval '1 hour' where id = (select m from ctx);
+update public.matches set status = 'ended', score_state = 'confirmed', ended_at = now() - interval '1 hour', score_confirmed_at = now() - interval '1 hour' where id = (select m from ctx);
 
 select tests.as_user(tests.uid(1));
 select throws_ok($$select public.submit_ratings((select m from ctx), jsonb_build_array(jsonb_build_object('ratee_participant_id', tests.pid(2), 'score', 0)))$$, '23514', null, '0 puan reddedilir');
@@ -26,7 +26,7 @@ select tests.as_user(tests.uid(9));
 select throws_ok($$select public.submit_ratings((select m from ctx), jsonb_build_array(jsonb_build_object('ratee_participant_id', tests.pid(2), 'score', 7)))$$, '42501', null, 'seyirci puan veremez');
 
 select tests.as_postgres();
-update public.matches set ended_at = now() - interval '25 hours' where id = (select m from ctx);
+update public.matches set ended_at = now() - interval '25 hours', score_confirmed_at = now() - interval '25 hours' where id = (select m from ctx);
 select tests.as_user(tests.uid(3));
 select throws_ok($$select public.submit_ratings((select m from ctx), jsonb_build_array(jsonb_build_object('ratee_participant_id', tests.pid(2), 'score', 7)))$$, 'P0001', 'rating_window_closed', '24 saat sonra puan verilemez');
 select * from finish();
