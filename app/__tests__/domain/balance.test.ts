@@ -58,3 +58,40 @@ describe('randomTeams', () => {
     expect(Math.abs(r.A.length - r.B.length)).toBeLessThanOrEqual(1);
   });
 });
+
+describe('aynı takımda kilidi', () => {
+  const eight = [9, 8, 7, 6, 5, 4, 3, 2].map((r, i) => p(`p${i}`, r));
+  const sameTeam = (t: { A: string[]; B: string[] }, ids: string[]) =>
+    ids.every((id) => t.A.includes(id)) || ids.every((id) => t.B.includes(id));
+
+  test('kilitli iki oyuncu dengelemede aynı takıma düşer, takımlar 4/4 kalır', () => {
+    const r = balanceTeams(eight, 6, [['p0', 'p1']]);
+    expect(sameTeam(r, ['p0', 'p1'])).toBe(true);
+    expect(r.A).toHaveLength(4);
+    expect(r.B).toHaveLength(4);
+    expect(r.diff).toBeLessThanOrEqual(4);
+  });
+
+  test('zincirleme kilit üç kişiyi birlikte tutar', () => {
+    const r = balanceTeams(eight, 6, [['p0', 'p5'], ['p5', 'p7']]);
+    expect(sameTeam(r, ['p0', 'p5', 'p7'])).toBe(true);
+    expect(r.A.length + r.B.length).toBe(8);
+  });
+
+  test('karıştırmada da kilitli oyuncular ayrılmaz', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      let x = seed;
+      const rng = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+      const r = randomTeams(eight, rng, [['p2', 'p6']]);
+      expect(sameTeam(r, ['p2', 'p6'])).toBe(true);
+      expect(Math.abs(r.A.length - r.B.length)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('bir takıma sığmayacak kadar büyük kilit grubu yok sayılır ama dağılım bozulmaz', () => {
+    const pairs: [string, string][] = [['p0', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4']];
+    const r = balanceTeams(eight, 6, pairs);
+    expect(r.A).toHaveLength(4);
+    expect(r.B).toHaveLength(4);
+  });
+});

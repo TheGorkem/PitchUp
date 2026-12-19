@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
-import { balanceTeams, randomTeams, type Teams } from '@/domain/balance';
+import { balanceTeams, randomTeams, type Pair, type Teams } from '@/domain/balance';
 import { defaultFormation, formationsFor, slotsFor, type FormationKey } from '@/domain/formations';
 import type { Position, TeamSide } from '@/domain/types';
 import { Pitch } from './Pitch';
@@ -57,6 +57,8 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
     Object.fromEntries(players.map((p) => [p.id, { team: p.team, slot: p.slot }])),
   );
   const [selected, setSelected] = useState<string | null>(null);
+  const [pairs, setPairs] = useState<Pair[]>([]);
+  const [pairing, setPairing] = useState<string | null | false>(false); // false: kapalı, null: ilk oyuncu bekleniyor
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
 
   const applyTeams = (t: Teams) => {
@@ -93,8 +95,13 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
     <Pressable
       key={p.id}
       disabled={!editable}
-      onPress={() => setSelected(selected === p.id ? null : p.id)}
-      style={[styles.chip, selected === p.id && styles.chipOn]}>
+      onPress={() => {
+        if (pairing === false) return setSelected(selected === p.id ? null : p.id);
+        if (pairing === null) return setPairing(p.id);
+        if (pairing !== p.id) setPairs((prev) => [...prev, [pairing, p.id]]);
+        setPairing(false);
+      }}
+      style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn]}>
       <Text testID="player-name">{p.name}</Text>
     </Pressable>
   );
@@ -148,13 +155,36 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
         <>
           <Text style={styles.hint}>{tr.teams.hint}</Text>
           <View style={styles.row}>
-            <Pressable style={styles.action} onPress={() => applyTeams(balanceTeams(players, groupMean))}>
+            <Pressable style={styles.action} onPress={() => applyTeams(balanceTeams(players, groupMean, pairs))}>
               <Text>{tr.teams.balance}</Text>
             </Pressable>
-            <Pressable style={styles.action} onPress={() => applyTeams(randomTeams(players))}>
+            <Pressable style={styles.action} onPress={() => applyTeams(randomTeams(players, Math.random, pairs))}>
               <Text>{tr.teams.shuffle}</Text>
             </Pressable>
+            <Pressable
+              style={[styles.action, pairing !== false && styles.chipOn]}
+              onPress={() => {
+                setSelected(null);
+                setPairing(pairing === false ? null : false);
+              }}>
+              <Text>{tr.teams.keepTogether}</Text>
+            </Pressable>
           </View>
+          {pairing !== false ? <Text style={styles.hint}>{tr.teams.keepTogetherHint}</Text> : null}
+          {pairs.length ? (
+            <View style={styles.row}>
+              {pairs.map(([a, b], i) => (
+                <Pressable
+                  key={`${a}-${b}`}
+                  accessibilityLabel={tr.teams.removePair(byId.get(a)!.name, byId.get(b)!.name)}
+                  onPress={() => setPairs((prev) => prev.filter((_, j) => j !== i))}
+                  style={[styles.formation, styles.pair]}>
+                  <Text>{tr.teams.pairLabel(byId.get(a)!.name, byId.get(b)!.name)}</Text>
+                  <Text>✕</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
         </>
       ) : null}
       {unassigned.length ? (
@@ -194,6 +224,7 @@ const styles = StyleSheet.create({
   small: { borderWidth: 1, borderColor: '#ccc', borderRadius: 14, width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   formation: { borderWidth: 1, borderColor: '#ccc', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   chip: { borderWidth: 1, borderColor: '#ccc', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  pair: { flexDirection: 'row', gap: 6 },
   chipOn: { backgroundColor: '#d5f5e3', borderColor: '#1e8449' },
   save: { backgroundColor: '#1e8449', borderRadius: 8, padding: 14, alignItems: 'center' },
   saveText: { color: '#fff', fontWeight: '600' },

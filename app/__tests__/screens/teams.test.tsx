@@ -45,3 +45,14 @@ test('oyuncuya sonra takıma dokununca oyuncu o takıma geçer ve kayıtta gör�
   expect(fa).toBe('2-1');
   expect(fb).toBe('2-1');
 });
+
+test('"Aynı takımda tut" ile seçilen iki oyuncu dengelemede birlikte kalır', async () => {
+  await render(<TeamBuilder players={players} playersPerTeam={4} groupMean={6} editable onSave={jest.fn()} />);
+  await fireEvent.press(screen.getByText(tr.teams.keepTogether));
+  await fireEvent.press(screen.getByText('Ali'));
+  await fireEvent.press(screen.getByText('Can'));
+  expect(screen.getByText(tr.teams.pairLabel('Ali', 'Can'))).toBeTruthy();
+  await fireEvent.press(screen.getByText(tr.teams.balance));
+  const listA = within(screen.getByTestId('team-A')).getAllByTestId('player-name').map((n) => n.props.children);
+  expect(listA.includes('Ali')).toBe(listA.includes('Can'));
+});
