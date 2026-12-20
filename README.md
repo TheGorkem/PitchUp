@@ -24,6 +24,24 @@ npm run test:fn    # deno test (supabase/functions)
 npm test           # hepsi
 ```
 
+## Mac'te simülatörde deneme
+
+Gerekenler: Xcode (iOS simülatörüyle), Docker Desktop, Node 20+.
+
+```bash
+npm install && npx supabase start      # yerel veritabanı + test verisi (supabase/seed.sql)
+cd app && npm install
+cp .env.example .env                   # ANON_KEY'i `npx supabase status` çıktısından yaz
+echo EXPO_PUBLIC_DEV_LOGIN=1 >> .env   # giriş ekranında test hesapları görünür
+npx expo run:ios                       # derler ve sanal iPhone'da açar
+```
+
+Test hesapları `test1@halisaha.test` … `test14@halisaha.test`, şifre `test1234`
+(1 = Organizatör). Grup "Perşembe Maçı"nda iki maç var: gelecek haftaki maçta takım kurmayı,
+2 saat önce oynanmış maçta skor girme, onay ve puanlamayı deneyebilirsin. Başka oyuncu gibi
+denemek için Profil → Çıkış yap, sonra başka test hesabı seç. Verileri sıfırlamak için
+`npx supabase db reset`.
+
 ## Yayına alma
 
 Bu adımlar hesap gerektirir (Supabase, Expo/EAS, Apple Developer, Google Play Console).

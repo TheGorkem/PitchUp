@@ -11,6 +11,7 @@ export const tr = {
     apple: 'Apple ile devam et',
     google: 'Google ile devam et',
     failed: 'Giriş yapılamadı. Tekrar dene.',
+    devTitle: 'Test girişi (sadece deneme sürümünde)',
     signOut: 'Çıkış yap',
     deleteAccount: 'Hesabımı sil',
     deleteConfirm: 'Hesabın ve profilin silinecek. Oynadığın maçlarda adın "Silinmiş oyuncu" olarak kalır. Emin misin?',

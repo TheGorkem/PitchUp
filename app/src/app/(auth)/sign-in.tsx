@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { tr } from '@/i18n/tr';
-import { appleAvailable, signInWithApple, signInWithGoogle } from '@/api/auth';
+import { appleAvailable, signInAsTestUser, signInWithApple, signInWithGoogle } from '@/api/auth';
+import { DEV_PASSWORD, DevLogin, devLoginEnabled } from '@/components/DevLogin';
 
 export default function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -29,6 +30,9 @@ export default function SignIn() {
       <Pressable accessibilityRole="button" disabled={busy} onPress={run(signInWithGoogle)} style={styles.button}>
         <Text>{tr.auth.google}</Text>
       </Pressable>
+      {devLoginEnabled() ? (
+        <DevLogin disabled={busy} onPick={(email) => run(() => signInAsTestUser(email, DEV_PASSWORD))()} />
+      ) : null}
     </View>
   );
 }

@@ -39,3 +39,10 @@ export async function signInWithGoogle(): Promise<boolean> {
   if (error) throw error;
   return true;
 }
+
+/** Yerel denemede seed.sql'deki test hesabıyla giriş. */
+export async function signInAsTestUser(email: string, password: string): Promise<boolean> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return true;
+}

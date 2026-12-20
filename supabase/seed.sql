@@ -1,0 +1,59 @@
+-- Yerel deneme verisi (sadece `supabase db reset` / `supabase start` ile yerel veritabanına yüklenir,
+-- bulut projesine gönderilmez). 14 test hesabı, şifre: test1234 (app/src/components/DevLogin.tsx).
+--   test1@halisaha.test  = Organizatör (grup yöneticisi)
+--   Grup "Perşembe Maçı", davet kodu TEST2026
+--   Maç 1: gelecek hafta, 14 kişi geliyor, takımlar ayrılmadı  -> takım kurmayı dene
+--   Maç 2: 2 saat önce başladı, takımlar ayrıldı                -> skor gir / onayla / puanla akışını dene
+
+do $$
+declare
+  names text[] := array['Organizatör','Emre','Burak','Can','Mert','Kerem','Onur','Serkan','Hakan','Volkan','Tolga','Barış','Cem','Arda'];
+  pos public.position[] := array['mid','gk','def','def','mid','fwd','fwd','gk','def','def','mid','mid','fwd','fwd']::public.position[];
+  uid uuid;
+  g uuid := 'd1000000-0000-0000-0000-000000000001';
+  m1 uuid := 'd2000000-0000-0000-0000-000000000001';
+  m2 uuid := 'd2000000-0000-0000-0000-000000000002';
+begin
+  for i in 1..14 loop
+    uid := ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid;
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                            confirmation_token, email_change, email_change_token_new, recovery_token)
+    values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated',
+            'test' || i || '@halisaha.test', extensions.crypt('test1234', extensions.gen_salt('bf')), now(),
+            '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (gen_random_uuid(), uid, uid::text,
+            json_build_object('sub', uid::text, 'email', 'test' || i || '@halisaha.test', 'email_verified', true),
+            'email', now(), now(), now());
+    insert into public.profiles (id, display_name, preferred_position) values (uid, names[i], pos[i]);
+  end loop;
+
+  insert into public.groups (id, name, invite_code, created_by)
+    values (g, 'Perşembe Maçı', 'TEST2026', 'd0000000-0000-0000-0000-000000000001');
+  insert into public.group_members (group_id, user_id, role)
+    select g, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid,
+           case when i = 1 then 'admin'::public.group_role else 'member' end
+    from generate_series(1, 14) i;
+
+  -- Maç 1: gelecek hafta, takımlar ayrılmadı
+  insert into public.matches (id, group_id, created_by, venue_name, venue_address, starts_at, ends_at,
+                              players_per_team, fee_note, scorekeeper_id)
+    values (m1, g, 'd0000000-0000-0000-0000-000000000001', 'Yıldız Halısaha', 'Kadıköy, İstanbul',
+            date_trunc('hour', now()) + interval '7 days', date_trunc('hour', now()) + interval '7 days 1 hour',
+            7, 'Kişi başı 150 TL', 'd0000000-0000-0000-0000-000000000001');
+  insert into public.match_participants (match_id, user_id, role, attendance)
+    select m1, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, 'player', 'going'
+    from generate_series(1, 14) i;
+
+  -- Maç 2: 2 saat önce oynandı, takımlar hazır (1-7 A, 8-14 B), skor girilmedi
+  insert into public.matches (id, group_id, created_by, venue_name, venue_address, starts_at, ends_at,
+                              players_per_team, fee_note, scorekeeper_id, teams_locked)
+    values (m2, g, 'd0000000-0000-0000-0000-000000000001', 'Yıldız Halısaha', 'Kadıköy, İstanbul',
+            date_trunc('hour', now()) - interval '2 hours', date_trunc('hour', now()) - interval '1 hour',
+            7, 'Kişi başı 150 TL', 'd0000000-0000-0000-0000-000000000001', true);
+  insert into public.match_participants (match_id, user_id, role, attendance, team)
+    select m2, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, 'player', 'going',
+           case when i <= 7 then 'A'::public.team_side else 'B'::public.team_side end
+    from generate_series(1, 14) i;
+end $$;
