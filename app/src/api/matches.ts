@@ -59,3 +59,16 @@ export async function fetchMatch(matchId: string): Promise<{ match: Match; parti
 
 export const participantName = (p: Pick<Participant, 'guest_name' | 'profiles'>) =>
   p.profiles?.display_name ?? p.guest_name ?? '?';
+
+/** Benim bu maçlardaki katılımım (grup sayfasındaki durum etiketleri için). */
+export async function fetchMyParticipations(matchIds: string[]) {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user || matchIds.length === 0) return {};
+  const { data, error } = await supabase
+    .from('match_participants')
+    .select('match_id, attendance, role')
+    .eq('user_id', u.user.id)
+    .in('match_id', matchIds);
+  if (error) throw error;
+  return Object.fromEntries(data.map((p) => [p.match_id, { attendance: p.attendance, role: p.role }]));
+}

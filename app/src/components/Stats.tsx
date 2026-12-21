@@ -40,12 +40,19 @@ export function StatsCard({ stats, title }: { stats: Stats; title?: string }) {
 
 export type LeaderRow = { userId: string; name: string; rating: number | null; ratedMatches: number };
 
-export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
-  const ranked = (r: LeaderRow) => r.rating !== null && r.ratedMatches >= MIN_RATED_MATCHES;
-  const sorted = [...rows].sort((a, b) => {
-    if (ranked(a) !== ranked(b)) return ranked(a) ? -1 : 1;
+export const isRanked = (r: LeaderRow) => r.rating !== null && r.ratedMatches >= MIN_RATED_MATCHES;
+
+/** Puana göre azalan; 3 maçtan az puanlananlar ("Yeni") sonda. */
+export function rankLeaderboard(rows: LeaderRow[]): LeaderRow[] {
+  return [...rows].sort((a, b) => {
+    if (isRanked(a) !== isRanked(b)) return isRanked(a) ? -1 : 1;
     return (b.rating ?? 0) - (a.rating ?? 0) || a.name.localeCompare(b.name, 'tr');
   });
+}
+
+export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
+  const ranked = isRanked;
+  const sorted = rankLeaderboard(rows);
   return (
     <View>
       {sorted.map((r, i) => (
