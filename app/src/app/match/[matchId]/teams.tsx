@@ -33,7 +33,7 @@ export default function TeamsScreen() {
       slot: p.slot,
     }));
   return (
-    <ScrollView>
+    <ScrollView contentInsetAdjustmentBehavior="automatic">
       <Stack.Screen options={{ title: tr.teams.title }} />
       <TeamBuilder
         players={players}

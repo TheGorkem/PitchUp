@@ -25,7 +25,7 @@ export default function GroupScreen() {
   const iAmAdmin = members.some((m) => m.user_id === session?.user.id && m.role === 'admin');
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: group.name }} />
       <View style={styles.actions}>
         <Pressable

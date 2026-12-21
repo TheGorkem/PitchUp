@@ -10,7 +10,7 @@ export default function Profile() {
   const q = useQuery({ queryKey: ['my-stats'], queryFn: fetchMyStats });
   const rows = q.data ?? [];
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 12 }}>
       {q.isSuccess && rows.length === 0 ? <Text style={{ color: '#555' }}>{tr.stats.noGroup}</Text> : null}
       {rows.map((r) => (
         <StatsCard

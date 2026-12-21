@@ -19,7 +19,7 @@ export default function SummaryScreen() {
     .filter((l) => l.p)
     .sort((a, b) => b.goals - a.goals || b.assists - a.assists);
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: tr.match.summary }} />
       <Text style={styles.score}>
         {tr.teams.teamName.A} {m.score_a ?? 0} – {m.score_b ?? 0} {tr.teams.teamName.B}

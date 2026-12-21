@@ -17,7 +17,7 @@ export default function NewMatch() {
     onError: (e: Error) => Alert.alert(e.message),
   });
   return (
-    <ScrollView>
+    <ScrollView contentInsetAdjustmentBehavior="automatic">
       <Stack.Screen options={{ title: tr.match.newTitle }} />
       <MatchForm onSubmit={(m) => create.mutate(m)} saving={create.isPending} />
     </ScrollView>

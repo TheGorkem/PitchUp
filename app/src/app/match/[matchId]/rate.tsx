@@ -27,7 +27,7 @@ export default function RateScreen() {
   const ratees = match.data.participants.filter((p) => rateable.has(p.id)).map((p) => ({ id: p.id, name: participantName(p) }));
   const alreadyRated = status.data.some((s) => s.rated);
   return (
-    <ScrollView>
+    <ScrollView contentInsetAdjustmentBehavior="automatic">
       <Stack.Screen options={{ title: tr.rate.title }} />
       <RatingForm
         ratees={ratees}

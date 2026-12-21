@@ -23,6 +23,7 @@ export default function Groups() {
     <View style={styles.container}>
       <Stack.Screen options={{ title: tr.groups.title }} />
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={groups.data ?? []}
         keyExtractor={(g) => g.id}
         ListEmptyComponent={groups.isPending ? undefined : <Text style={styles.empty}>{tr.groups.empty}</Text>}

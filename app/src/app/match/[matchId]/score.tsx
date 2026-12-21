@@ -27,7 +27,7 @@ export default function ScoreScreen() {
     details.data.lines.map((l) => [l.participant_id, { goals: l.goals, assists: l.assists, keyPasses: l.key_passes }]),
   );
   return (
-    <ScrollView>
+    <ScrollView contentInsetAdjustmentBehavior="automatic">
       <Stack.Screen options={{ title: tr.score.title }} />
       {players.length ? (
         <ScoreEntry players={players} initial={initial} onSubmit={(l) => submit.mutate(l)} saving={submit.isPending} />

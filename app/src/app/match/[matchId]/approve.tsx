@@ -50,7 +50,7 @@ export default function ApproveScreen() {
   const myStats = me ? details.data.lines.find((l) => l.participant_id === me.id) : undefined;
   const confirmed = m.score_state === 'confirmed';
   return (
-    <ScrollView>
+    <ScrollView contentInsetAdjustmentBehavior="automatic">
       <Stack.Screen options={{ title: tr.approve.title }} />
       <ScoreApproval
         scoreA={m.score_a ?? 0}

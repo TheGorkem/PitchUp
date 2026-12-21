@@ -48,7 +48,7 @@ export default function MatchDetail() {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: match.venue_name }} />
       <Text style={styles.when}>
         {formatDateTime(match.starts_at)} – {formatTime(match.ends_at)}
