@@ -37,12 +37,12 @@ export function Pitch({ formation, players, color, onSlotPress, testID }: Props)
 }
 
 const styles = StyleSheet.create({
-  pitch: { height: 260, backgroundColor: '#2e7d32', borderRadius: 8, overflow: 'hidden' },
-  goal: { position: 'absolute', bottom: 0, left: '35%', width: '30%', height: 16, borderWidth: 2, borderBottomWidth: 0, borderColor: '#fff' },
+  pitch: { height: 260, backgroundColor: '#17392A', borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(91,227,166,0.15)' },
+  goal: { position: 'absolute', bottom: 0, left: '35%', width: '30%', height: 16, borderWidth: 2, borderBottomWidth: 0, borderColor: 'rgba(255,255,255,0.35)' },
   slot: {
     position: 'absolute', width: 72, marginLeft: -36, marginTop: -14, height: 28, borderRadius: 14, borderWidth: 2,
-    backgroundColor: '#ffffffcc', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
+    backgroundColor: 'rgba(15,21,19,0.85)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
   },
-  slotText: { fontSize: 12 },
-  slotTextOn: { color: '#fff', fontWeight: '600' },
+  slotText: { fontSize: 12, color: '#EEF3F0' },
+  slotTextOn: { color: '#0F1513', fontWeight: '700' },
 });

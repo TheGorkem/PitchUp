@@ -4,6 +4,7 @@ import { tr } from '@/i18n/tr';
 import { fetchMatchScores, formatScore } from '@/api/stats';
 import { participantName, type Match, type Participant } from '@/api/matches';
 import { formatDateTime } from '@/lib/format';
+import { glass, night, nightText, primaryGlow, radius } from '@/theme';
 
 export type ResultRow = { id: string; name: string; score: number; isMvp: boolean };
 const DAY = 24 * 3600_000;
@@ -63,12 +64,12 @@ export function MatchResults({ match, participants }: { match: Match; participan
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 6 },
-  h: { fontSize: 17, fontWeight: '700' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  name: { flex: 1 },
-  mvp: { backgroundColor: '#f1c40f', borderRadius: 8, paddingHorizontal: 6, fontWeight: '700', overflow: 'hidden' },
-  score: { fontWeight: '700', minWidth: 36, textAlign: 'right' },
-  muted: { color: '#555' },
-  mvpHeadline: { fontSize: 18, fontWeight: '700', backgroundColor: '#fef5d4', borderRadius: 8, padding: 10, overflow: 'hidden' },
+  list: { gap: 8, ...glass, borderRadius: radius.card, padding: 18 },
+  h: { fontSize: 13, fontWeight: '600', color: night.textMuted, letterSpacing: 0.6, textTransform: 'uppercase' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
+  name: { flex: 1, color: night.text, fontSize: 16 },
+  mvp: { backgroundColor: night.gold, color: night.bg, borderRadius: 8, paddingHorizontal: 6, fontWeight: '700', overflow: 'hidden' },
+  score: { fontWeight: '700', minWidth: 36, textAlign: 'right', color: night.text, fontSize: 16 },
+  muted: { color: night.textMuted },
+  mvpHeadline: { fontSize: 20, fontWeight: '800', color: night.gold, backgroundColor: night.goldTint, borderRadius: radius.row, padding: 16, overflow: 'hidden', textAlign: 'center' },
 });

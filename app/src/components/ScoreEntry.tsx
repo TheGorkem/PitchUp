@@ -4,6 +4,7 @@ import { tr } from '@/i18n/tr';
 import { lineWarnings, scoreFromLines, type StatLine } from '@/domain/score';
 import type { TeamSide } from '@/domain/types';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
+import { glass, night, primaryGlow, radius } from '@/theme';
 
 export type EntryPlayer = { id: string; name: string; team: TeamSide };
 export type LineInput = { participant_id: string; goals: number; assists: number; key_passes: number };
@@ -37,7 +38,7 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
         </Pressable>
         <Text style={styles.count}>{c(p.id)[k]}</Text>
         <Pressable accessibilityLabel={tr.score.plus(p.name, label)} onPress={() => bump(p.id, k, 1)} style={styles.plus}>
-          <Text style={[styles.stepText, { color: '#fff' }]}>+</Text>
+          <Text style={[styles.stepText, { color: night.bg }]}>+</Text>
         </Pressable>
       </View>
     </View>
@@ -71,7 +72,7 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
         ))}
       </View>
       <Pressable accessibilityRole="switch" accessibilityState={{ checked: keyOn }} onPress={() => setKeyOn(!keyOn)} style={styles.toggle}>
-        <Text>{tr.score.keyPassToggle}</Text>
+        <Text style={styles.name}>{tr.score.keyPassToggle}</Text>
         <View style={[styles.track, keyOn && styles.trackOn]} />
       </Pressable>
       {players
@@ -79,9 +80,11 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
         .map((p) => (
           <View key={p.id} style={styles.row}>
             <Text style={styles.name}>{p.name}</Text>
-            {stepper(p, 'goals', tr.score.goals)}
-            {stepper(p, 'assists', tr.score.assists)}
-            {keyOn ? stepper(p, 'keyPasses', tr.score.keyPasses) : null}
+            <View style={styles.steppers}>
+              {stepper(p, 'goals', tr.score.goals)}
+              {stepper(p, 'assists', tr.score.assists)}
+              {keyOn ? stepper(p, 'keyPasses', tr.score.keyPasses) : null}
+            </View>
           </View>
         ))}
       {warnings.map((t) => (
@@ -93,7 +96,7 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
         accessibilityRole="button"
         disabled={saving || warnings.length > 0}
         onPress={submit}
-        style={[styles.submit, (saving || warnings.length > 0) && styles.disabled]}>
+        style={[styles.submit, primaryGlow, (saving || warnings.length > 0) && styles.disabled]}>
         <Text style={styles.submitText}>{tr.score.submit}</Text>
       </Pressable>
     </View>
@@ -101,30 +104,31 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  header: { backgroundColor: '#0E2A1E', padding: 20, gap: 10 },
-  kicker: { color: '#C8F169', fontWeight: '700', fontSize: 12, letterSpacing: 1 },
+  container: { gap: 14, padding: 20 },
+  header: { ...glass, borderRadius: radius.card, padding: 20, gap: 10, backgroundColor: 'rgba(52,211,140,0.08)', borderColor: 'rgba(91,227,166,0.2)' },
+  kicker: { color: night.green, fontWeight: '700', fontSize: 12, letterSpacing: 1, textAlign: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  team: { color: '#fff', fontWeight: '600', flex: 1, textAlign: 'center' },
-  score: { color: '#fff', fontSize: 48, fontWeight: '800' },
-  hint: { color: '#CFE0D6', fontSize: 13, textAlign: 'center' },
-  tabs: { flexDirection: 'row', marginHorizontal: 16, backgroundColor: '#E4ECE6', borderRadius: 12, padding: 4 },
-  tab: { flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: '#fff' },
-  toggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, minHeight: 44 },
-  track: { width: 40, height: 24, borderRadius: 12, backgroundColor: '#A9B8AF' },
-  trackOn: { backgroundColor: '#17784A' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#ccc' },
-  name: { flex: 1, fontWeight: '600' },
-  stepper: { alignItems: 'center', gap: 2 },
-  small: { fontSize: 11, color: '#5B6B62', fontWeight: '600' },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  minus: { width: 32, height: 36, borderRadius: 8, borderWidth: 1, borderColor: '#C9D4CD', alignItems: 'center', justifyContent: 'center' },
-  plus: { width: 32, height: 36, borderRadius: 8, backgroundColor: '#17784A', alignItems: 'center', justifyContent: 'center' },
-  stepText: { fontSize: 18, fontWeight: '600' },
-  count: { minWidth: 24, textAlign: 'center', fontWeight: '700' },
-  warn: { marginHorizontal: 16, color: '#8A3A06', backgroundColor: '#FCEBDD', borderRadius: 10, padding: 10 },
-  submit: { marginHorizontal: 16, backgroundColor: '#0E2A1E', borderRadius: 14, height: 52, alignItems: 'center', justifyContent: 'center' },
-  submitText: { color: '#C8F169', fontWeight: '700', fontSize: 16 },
+  team: { color: night.text, fontWeight: '600', flex: 1, textAlign: 'center' },
+  score: { color: night.text, fontSize: 52, fontWeight: '800' },
+  hint: { color: night.textMuted, fontSize: 13, textAlign: 'center' },
+  tabs: { ...glass, flexDirection: 'row', borderRadius: radius.pill, padding: 4 },
+  tab: { flex: 1, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: night.glassStrong },
+  toggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
+  track: { width: 44, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.15)' },
+  trackOn: { backgroundColor: night.greenSolid },
+  row: { ...glass, gap: 10, borderRadius: radius.row, padding: 14 },
+  steppers: { flexDirection: 'row', justifyContent: 'space-between' },
+  name: { flex: 1, fontWeight: '600', color: night.text, fontSize: 15 },
+  stepper: { alignItems: 'center', gap: 4 },
+  small: { fontSize: 11, color: night.textMuted, fontWeight: '600' },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  minus: { width: 36, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 36, height: 40, borderRadius: 12, backgroundColor: night.green, alignItems: 'center', justifyContent: 'center' },
+  stepText: { fontSize: 18, fontWeight: '700', color: night.text },
+  count: { minWidth: 22, textAlign: 'center', fontWeight: '700', color: night.text, fontSize: 16 },
+  warn: { color: '#F5B47A', backgroundColor: night.orangeTint, borderRadius: radius.control, padding: 12 },
+  submit: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
+  submitText: { color: '#fff', fontWeight: '700', fontSize: 17 },
   disabled: { opacity: 0.5 },
 });

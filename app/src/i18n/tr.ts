@@ -100,6 +100,7 @@ export const tr = {
     summary: 'Maç özeti',
     notOpen: 'Bu maç artık katılıma açık değil.',
     capacityBelowGoing: 'Gelen oyuncu sayısı bu kadronun üstünde. Önce birkaç kişinin çekilmesi gerekir.',
+    steps: { join: 'Katıl', teams: 'Takımlar', score: 'Skor', approve: 'Onay', rate: 'Puan' },
     myStatus: { going: 'Kadrodasın', waitlist: 'Yedektesin', not_going: 'Gelmiyorsun', spectator: 'Seyirci olarak geliyorsun' },
   },
   teams: {

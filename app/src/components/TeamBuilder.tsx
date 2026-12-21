@@ -5,6 +5,7 @@ import { balanceTeams, randomTeams, type Pair, type Teams } from '@/domain/balan
 import { defaultFormation, formationsFor, slotsFor, type FormationKey } from '@/domain/formations';
 import type { Position, TeamSide } from '@/domain/types';
 import { Pitch } from './Pitch';
+import { glass, night, nightText, primaryGlow, radius } from '@/theme';
 
 export type BuilderPlayer = {
   id: string;
@@ -27,7 +28,7 @@ type Props = {
 };
 
 type Place = { team: TeamSide | null; slot: string | null };
-export const TEAM_COLORS: Record<TeamSide, string> = { A: '#1e8449', B: '#e67e22' };
+export const TEAM_COLORS: Record<TeamSide, string> = { A: '#5BE3A6', B: '#F5A25D' };
 
 /** Takım üyelerini dizilişin yerlerine mevki tercihine göre yerleştirir. */
 export function autoPlace(members: { id: string; position: Position | null }[], formation: FormationKey): Record<string, string | null> {
@@ -102,7 +103,7 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
         setPairing(false);
       }}
       style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn]}>
-      <Text testID="player-name">{p.name}</Text>
+      <Text testID="player-name" style={nightText}>{p.name}</Text>
     </Pressable>
   );
 
@@ -116,14 +117,14 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
           </Text>
           {editable && selected ? (
             <Pressable accessibilityLabel={tr.teams.moveTo(side)} onPress={() => placeSelected(side, null)} style={styles.small}>
-              <Text>+</Text>
+              <Text style={nightText}>+</Text>
             </Pressable>
           ) : null}
         </View>
         <View style={styles.row}>
           {options.map((f) => (
             <Pressable key={f} disabled={!editable} onPress={() => changeFormation(side, f)} style={[styles.formation, formation[side] === f && styles.chipOn]}>
-              <Text>{f}</Text>
+              <Text style={nightText}>{f}</Text>
             </Pressable>
           ))}
         </View>
@@ -156,10 +157,10 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
           <Text style={styles.hint}>{tr.teams.hint}</Text>
           <View style={styles.row}>
             <Pressable style={styles.action} onPress={() => applyTeams(balanceTeams(players, groupMean, pairs))}>
-              <Text>{tr.teams.balance}</Text>
+              <Text style={nightText}>{tr.teams.balance}</Text>
             </Pressable>
             <Pressable style={styles.action} onPress={() => applyTeams(randomTeams(players, Math.random, pairs))}>
-              <Text>{tr.teams.shuffle}</Text>
+              <Text style={nightText}>{tr.teams.shuffle}</Text>
             </Pressable>
             <Pressable
               style={[styles.action, pairing !== false && styles.chipOn]}
@@ -167,7 +168,7 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
                 setSelected(null);
                 setPairing(pairing === false ? null : false);
               }}>
-              <Text>{tr.teams.keepTogether}</Text>
+              <Text style={nightText}>{tr.teams.keepTogether}</Text>
             </Pressable>
           </View>
           {pairing !== false ? <Text style={styles.hint}>{tr.teams.keepTogetherHint}</Text> : null}
@@ -179,8 +180,8 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
                   accessibilityLabel={tr.teams.removePair(byId.get(a)!.name, byId.get(b)!.name)}
                   onPress={() => setPairs((prev) => prev.filter((_, j) => j !== i))}
                   style={[styles.formation, styles.pair]}>
-                  <Text>{tr.teams.pairLabel(byId.get(a)!.name, byId.get(b)!.name)}</Text>
-                  <Text>✕</Text>
+                  <Text style={nightText}>{tr.teams.pairLabel(byId.get(a)!.name, byId.get(b)!.name)}</Text>
+                  <Text style={nightText}>✕</Text>
                 </Pressable>
               ))}
             </View>
@@ -193,7 +194,7 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
             <Text style={styles.teamName}>{tr.match.unassigned}</Text>
             {editable && selected ? (
               <Pressable accessibilityLabel={tr.teams.unassign} onPress={() => placeSelected(null, null)} style={styles.small}>
-                <Text>−</Text>
+                <Text style={nightText}>−</Text>
               </Pressable>
             ) : null}
           </View>
@@ -214,18 +215,18 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 16, padding: 16 },
-  hint: { color: '#555' },
+  container: { gap: 16, padding: 20 },
+  hint: { color: night.textMuted },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  action: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10, alignItems: 'center' },
-  team: { gap: 8 },
+  action: { flex: 1, ...glass, borderRadius: radius.pill, height: 46, alignItems: 'center', justifyContent: 'center' },
+  team: { gap: 10, ...glass, borderRadius: radius.card, padding: 14 },
   teamHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  teamName: { fontSize: 17, fontWeight: '700' },
-  small: { borderWidth: 1, borderColor: '#ccc', borderRadius: 14, width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
-  formation: { borderWidth: 1, borderColor: '#ccc', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
-  chip: { borderWidth: 1, borderColor: '#ccc', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  teamName: { fontSize: 17, fontWeight: '700', color: night.text },
+  small: { ...glass, borderRadius: 16, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  formation: { ...glass, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { ...glass, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
   pair: { flexDirection: 'row', gap: 6 },
-  chipOn: { backgroundColor: '#d5f5e3', borderColor: '#1e8449' },
-  save: { backgroundColor: '#1e8449', borderRadius: 8, padding: 14, alignItems: 'center' },
-  saveText: { color: '#fff', fontWeight: '600' },
+  chipOn: { backgroundColor: night.greenTint, borderColor: night.green },
+  save: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', ...primaryGlow },
+  saveText: { color: '#fff', fontWeight: '600', fontSize: 17 },
 });

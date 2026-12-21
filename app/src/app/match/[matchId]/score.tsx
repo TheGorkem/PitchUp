@@ -6,6 +6,7 @@ import { participantName } from '@/api/matches';
 import { fetchScoreDetails, submitScore } from '@/api/score';
 import { useMatch } from '@/hooks/useMatch';
 import { ScoreEntry, type LineInput } from '@/components/ScoreEntry';
+import { nightText } from '@/theme';
 
 export default function ScoreScreen() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
@@ -33,7 +34,7 @@ export default function ScoreScreen() {
         <ScoreEntry players={players} initial={initial} onSubmit={(l) => submit.mutate(l)} saving={submit.isPending} />
       ) : (
         <Pressable style={{ padding: 16 }} onPress={() => router.push(`/match/${matchId}/teams`)}>
-          <Text>{tr.score.noTeams}</Text>
+          <Text style={nightText}>{tr.score.noTeams}</Text>
         </Pressable>
       )}
     </ScrollView>

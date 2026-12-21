@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { validateProfile, type ProfileInput } from '@/domain/profile';
 import type { Position } from '@/domain/types';
+import { glass, night, nightText, primaryGlow, radius } from '@/theme';
 
 const POSITIONS: Position[] = ['gk', 'def', 'mid', 'fwd'];
 
@@ -26,7 +27,7 @@ export function ProfileForm({ initial, onSave, saving }: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{tr.profile.nameLabel}</Text>
-      <TextInput
+      <TextInput placeholderTextColor={night.textFaint} keyboardAppearance="dark"
         accessibilityLabel={tr.profile.nameLabel}
         placeholder={tr.profile.namePlaceholder}
         value={displayName}
@@ -44,7 +45,7 @@ export function ProfileForm({ initial, onSave, saving }: Props) {
             accessibilityState={{ selected: position === p }}
             onPress={() => setPosition(position === p ? null : p)}
             style={[styles.chip, position === p && styles.chipOn]}>
-            <Text>{tr.profile.positions[p]}</Text>
+            <Text style={nightText}>{tr.profile.positions[p]}</Text>
           </Pressable>
         ))}
       </View>
@@ -56,13 +57,13 @@ export function ProfileForm({ initial, onSave, saving }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12, padding: 16 },
-  label: { fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 },
-  error: { color: '#c0392b' },
+  container: { gap: 12, padding: 20 },
+  label: { fontWeight: '600', color: night.textMuted, fontSize: 13 },
+  input: { ...glass, borderRadius: radius.control, padding: 14, color: night.text, fontSize: 16 },
+  error: { color: night.danger },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#ccc', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
-  chipOn: { backgroundColor: '#d5f5e3', borderColor: '#1e8449' },
-  button: { backgroundColor: '#1e8449', borderRadius: 8, padding: 14, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: '600' },
+  chip: { ...glass, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10 },
+  chipOn: { backgroundColor: night.greenTint, borderColor: night.green },
+  button: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', marginTop: 8, ...primaryGlow },
+  buttonText: { color: '#fff', fontWeight: '600', fontSize: 17 },
 });

@@ -62,3 +62,6 @@ export const nightStackOptions = {
   headerShadowVisible: false,
   statusBarStyle: 'light',
 } as const;
+
+/** Koyu zeminde varsayılan yazı. */
+export const nightText = { color: night.text } as const;

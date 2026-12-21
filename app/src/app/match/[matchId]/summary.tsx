@@ -7,6 +7,7 @@ import { fetchScoreDetails } from '@/api/score';
 import { useMatch } from '@/hooks/useMatch';
 import { MatchResults } from '@/components/MatchResults';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
+import { glass, night, radius } from '@/theme';
 
 export default function SummaryScreen() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
@@ -21,9 +22,15 @@ export default function SummaryScreen() {
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: tr.match.summary }} />
-      <Text style={styles.score}>
-        {tr.teams.teamName.A} {m.score_a ?? 0} – {m.score_b ?? 0} {tr.teams.teamName.B}
-      </Text>
+      <View style={styles.scoreCard}>
+        <View style={styles.side}>
+          <Text style={[styles.teamName, { color: TEAM_COLORS.A }]}>{tr.teams.teamName.A}</Text>
+        </View>
+        <Text style={styles.score}>{`${m.score_a ?? 0} – ${m.score_b ?? 0}`}</Text>
+        <View style={styles.side}>
+          <Text style={[styles.teamName, { color: TEAM_COLORS.B }]}>{tr.teams.teamName.B}</Text>
+        </View>
+      </View>
       {lines.length ? (
         <View style={styles.table}>
           <View style={styles.tr}>
@@ -34,7 +41,7 @@ export default function SummaryScreen() {
           </View>
           {lines.map((l) => (
             <View key={l.participant_id} style={styles.tr}>
-              <Text style={[styles.name, { color: l.p!.team ? TEAM_COLORS[l.p!.team] : undefined }]}>{participantName(l.p!)}</Text>
+              <Text style={[styles.name, { color: l.p!.team ? TEAM_COLORS[l.p!.team] : night.text }]}>{participantName(l.p!)}</Text>
               <Text style={styles.num}>{l.goals}</Text>
               <Text style={styles.num}>{l.assists}</Text>
               <Text style={styles.num}>{l.key_passes}</Text>
@@ -48,11 +55,14 @@ export default function SummaryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
-  score: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  table: { borderWidth: 1, borderColor: '#DDE4DF', borderRadius: 12, overflow: 'hidden' },
-  tr: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#ddd' },
-  th: { fontWeight: '700', color: '#5B6B62', fontSize: 12 },
-  name: { flex: 1 },
-  num: { width: 40, textAlign: 'center' },
+  container: { padding: 20, gap: 16 },
+  scoreCard: { ...glass, borderRadius: radius.card, padding: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  side: { flex: 1, alignItems: 'center' },
+  teamName: { fontSize: 15, fontWeight: '700' },
+  score: { fontSize: 44, fontWeight: '800', color: night.text },
+  table: { ...glass, borderRadius: radius.card, overflow: 'hidden' },
+  tr: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  th: { fontWeight: '700', color: night.textMuted, fontSize: 12 },
+  name: { flex: 1, fontSize: 15, fontWeight: '600' },
+  num: { width: 40, textAlign: 'center', color: night.text, fontSize: 15 },
 });

@@ -4,6 +4,7 @@ import { router, Stack } from 'expo-router';
 import { tr } from '@/i18n/tr';
 import { appleAvailable, signInAsTestUser, signInWithApple, signInWithGoogle } from '@/api/auth';
 import { DEV_PASSWORD, DevLogin, devLoginEnabled } from '@/components/DevLogin';
+import { glass, night, nightText, primaryGlow, radius } from '@/theme';
 
 export default function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -28,7 +29,7 @@ export default function SignIn() {
         </Pressable>
       ) : null}
       <Pressable accessibilityRole="button" disabled={busy} onPress={run(signInWithGoogle)} style={styles.button}>
-        <Text>{tr.auth.google}</Text>
+        <Text style={nightText}>{tr.auth.google}</Text>
       </Pressable>
       {devLoginEnabled() ? (
         <DevLogin disabled={busy} onPick={(email) => run(() => signInAsTestUser(email, DEV_PASSWORD))()} />
@@ -38,10 +39,10 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 32, fontWeight: '700', textAlign: 'center' },
-  subtitle: { textAlign: 'center', marginBottom: 24, color: '#555' },
-  button: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 14, alignItems: 'center' },
-  apple: { backgroundColor: '#000', borderColor: '#000' },
-  appleText: { color: '#fff', fontWeight: '600' },
+  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: night.bg },
+  title: { fontSize: 36, fontWeight: '800', textAlign: 'center', color: night.green },
+  subtitle: { textAlign: 'center', marginBottom: 28, color: night.textMuted, fontSize: 15 },
+  button: { ...glass, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
+  apple: { backgroundColor: '#fff', borderColor: '#fff' },
+  appleText: { color: '#000', fontWeight: '600', fontSize: 16 },
 });

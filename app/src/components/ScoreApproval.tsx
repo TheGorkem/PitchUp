@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr } from '@/i18n/tr';
+import { glass, night, primaryGlow, radius } from '@/theme';
 
 export type ApprovalRow = { id: string; name: string; decision: 'ok' | 'dispute' | null; note: string | null };
 type Props = {
@@ -24,7 +25,7 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
   const [note, setNote] = useState('');
   const okCount = rows.filter((r) => r.decision === 'ok').length;
   const label = (d: ApprovalRow['decision']) => (d === 'ok' ? tr.approve.approved : d === 'dispute' ? tr.approve.disputed : tr.approve.waiting);
-  const color = (d: ApprovalRow['decision']) => (d === 'ok' ? '#17784A' : d === 'dispute' ? '#B04A0A' : '#5B6B62');
+  const color = (d: ApprovalRow['decision']) => (d === 'ok' ? night.green : d === 'dispute' ? night.danger : night.textMuted);
 
   return (
     <View style={styles.container}>
@@ -42,14 +43,14 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
 
       {myLine && onRespond && !confirmed ? (
         <View style={[styles.card, styles.ask]}>
-          <Text>{tr.approve.question(myLine)}</Text>
+          <Text style={styles.text}>{tr.approve.question(myLine)}</Text>
           {myDecision ? <Text style={styles.muted}>{tr.approve.you(myDecision)}</Text> : null}
           {disputing ? (
             <>
-              <TextInput placeholder={tr.approve.notePlaceholder} value={note} onChangeText={setNote} style={styles.input} multiline maxLength={300} />
+              <TextInput placeholder={tr.approve.notePlaceholder} placeholderTextColor={night.textFaint} keyboardAppearance="dark" value={note} onChangeText={setNote} style={styles.input} multiline maxLength={300} />
               <View style={styles.rowGap}>
                 <Pressable style={styles.secondary} onPress={() => setDisputing(false)}>
-                  <Text>{tr.common.cancel}</Text>
+                  <Text style={styles.text}>{tr.common.cancel}</Text>
                 </Pressable>
                 <Pressable
                   disabled={saving || !note.trim()}
@@ -64,7 +65,7 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
             </>
           ) : (
             <View style={styles.rowGap}>
-              <Pressable disabled={saving} style={styles.primary} onPress={() => onRespond(true, '')}>
+              <Pressable disabled={saving} style={[styles.primary, primaryGlow]} onPress={() => onRespond(true, '')}>
                 <Text style={styles.primaryText}>{tr.approve.ok}</Text>
               </Pressable>
               <Pressable disabled={saving} style={styles.secondaryDanger} onPress={() => setDisputing(true)}>
@@ -88,7 +89,7 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
       </View>
 
       {confirmed && onRate ? (
-        <Pressable style={styles.primary} onPress={onRate}>
+        <Pressable style={[styles.primary, styles.big, primaryGlow]} onPress={onRate}>
           <Text style={styles.primaryText}>{tr.approve.goRate}</Text>
         </Pressable>
       ) : null}
@@ -102,26 +103,28 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 14 },
-  sub: { color: '#5B6B62' },
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#DDE4DF', borderRadius: 16, padding: 14, gap: 8 },
-  ask: { backgroundColor: '#FFF8E6', borderColor: '#EBD9A6' },
+  container: { padding: 20, gap: 14 },
+  sub: { color: night.textMuted },
+  text: { color: night.text, fontSize: 15 },
+  card: { ...glass, borderRadius: radius.card, padding: 18, gap: 10 },
+  ask: { backgroundColor: night.goldTint, borderColor: 'rgba(244,211,94,0.25)' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  bold: { fontWeight: '700' },
-  muted: { color: '#5B6B62', fontSize: 13 },
-  bar: { height: 8, borderRadius: 4, backgroundColor: '#E4ECE6', overflow: 'hidden' },
-  fill: { height: 8, backgroundColor: '#17784A' },
-  person: { paddingVertical: 6, gap: 2 },
-  rowGap: { flexDirection: 'row', gap: 8 },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10, minHeight: 60, backgroundColor: '#fff' },
-  primary: { flex: 1, backgroundColor: '#17784A', borderRadius: 12, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { color: '#fff', fontWeight: '700' },
-  secondary: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 12, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  secondaryDanger: { flex: 1, borderWidth: 1, borderColor: '#B04A0A', borderRadius: 12, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  danger: { flex: 1, backgroundColor: '#B04A0A', borderRadius: 12, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  bold: { fontWeight: '700', color: night.text, fontSize: 16 },
+  muted: { color: night.textMuted, fontSize: 13 },
+  bar: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4, backgroundColor: night.green },
+  person: { paddingVertical: 8, gap: 2, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
+  rowGap: { flexDirection: 'row', gap: 10 },
+  input: { ...glass, borderRadius: radius.control, padding: 12, minHeight: 72, color: night.text },
+  primary: { flex: 1, backgroundColor: night.greenSolid, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
+  big: { flex: 0, minHeight: 56 },
+  primaryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  secondary: { flex: 1, ...glass, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
+  secondaryDanger: { flex: 1, borderWidth: 1, borderColor: night.danger, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
+  danger: { flex: 1, backgroundColor: '#C2584A', borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   dangerText: { color: '#fff', fontWeight: '700' },
-  dangerLabel: { color: '#B04A0A', fontWeight: '700' },
+  dangerLabel: { color: night.danger, fontWeight: '700', fontSize: 16 },
   disabled: { opacity: 0.5 },
   linkButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  link: { color: '#17784A', fontWeight: '600' },
+  link: { color: night.green, fontWeight: '600' },
 });

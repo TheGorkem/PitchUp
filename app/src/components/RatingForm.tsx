@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
+import { glass, night, primaryGlow, radius } from '@/theme';
 
 export type Ratee = { id: string; name: string };
 export type RatingInput = { ratee_participant_id: string; score: number };
@@ -24,7 +25,7 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
       <Text style={styles.intro}>{tr.rate.intro}</Text>
       <Text style={styles.muted}>{tr.rate.skipHint}</Text>
       {ratees.map((r) => (
-        <View key={r.id} style={styles.ratee}>
+        <View key={r.id} style={[styles.ratee, styles.card]}>
           <Text style={styles.name}>{r.name}</Text>
           <View style={styles.scale}>
             {SCORES.map((n) => (
@@ -33,14 +34,14 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
                 accessibilityLabel={`${r.name}: ${n}`}
                 onPress={() => setScores((s) => ({ ...s, [r.id]: n }))}
                 style={[styles.score, scores[r.id] === n && styles.scoreOn]}>
-                <Text style={scores[r.id] === n ? styles.scoreTextOn : undefined}>{n}</Text>
+                <Text style={scores[r.id] === n ? styles.scoreTextOn : styles.scoreText}>{n}</Text>
               </Pressable>
             ))}
           </View>
         </View>
       ))}
-      <View style={styles.ratee}>
-        <Text style={styles.name}>{tr.rate.mvpTitle}</Text>
+      <View style={[styles.ratee, styles.card, styles.mvpCard]}>
+        <Text style={[styles.name, { color: night.gold }]}>{tr.rate.mvpTitle}</Text>
         <Text style={styles.muted}>{tr.rate.mvpHint}</Text>
         <View style={styles.chips}>
           {ratees.map((r) => (
@@ -48,8 +49,8 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
               key={r.id}
               accessibilityLabel={tr.rate.mvpPick(r.name)}
               onPress={() => setMvp(r.id)}
-              style={[styles.chip, mvp === r.id && styles.scoreOn]}>
-              <Text style={mvp === r.id ? styles.scoreTextOn : undefined}>{r.name}</Text>
+              style={[styles.chip, mvp === r.id && styles.mvpOn]}>
+              <Text style={mvp === r.id ? styles.mvpTextOn : styles.scoreText}>{r.name}</Text>
             </Pressable>
           ))}
         </View>
@@ -59,7 +60,7 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
         accessibilityRole="button"
         disabled={saving}
         onPress={() => (chosen.length || mvp) && onSubmit(chosen, mvp)}
-        style={[styles.submit, !chosen.length && !mvp && styles.disabled]}>
+        style={[styles.submit, primaryGlow, !chosen.length && !mvp && styles.disabled]}>
         <Text style={styles.submitText}>{tr.rate.submit}</Text>
       </Pressable>
     </View>
@@ -67,19 +68,24 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 14 },
-  intro: { fontSize: 15 },
-  muted: { color: '#555' },
-  ratee: { gap: 6 },
-  name: { fontWeight: '600', fontSize: 16 },
+  container: { padding: 20, gap: 14 },
+  intro: { fontSize: 15, color: night.text },
+  muted: { color: night.textMuted, fontSize: 13 },
+  card: { ...glass, borderRadius: radius.row, padding: 16 },
+  mvpCard: { borderColor: 'rgba(244,211,94,0.25)' },
+  ratee: { gap: 10 },
+  name: { fontWeight: '600', fontSize: 16, color: night.text },
   scale: { flexDirection: 'row', justifyContent: 'space-between' },
-  score: { width: 30, height: 34, borderRadius: 6, borderWidth: 1, borderColor: '#ccc', alignItems: 'center', justifyContent: 'center' },
-  scoreOn: { backgroundColor: '#1e8449', borderColor: '#1e8449' },
+  score: { width: 30, height: 40, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  scoreOn: { backgroundColor: night.greenSolid },
+  scoreText: { color: night.textSecondary, fontWeight: '600' },
   scoreTextOn: { color: '#fff', fontWeight: '700' },
-  done: { color: '#1e8449' },
+  done: { color: night.green },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: 16, borderWidth: 1, borderColor: '#ccc', paddingHorizontal: 12, paddingVertical: 6 },
-  submit: { backgroundColor: '#1e8449', borderRadius: 8, padding: 14, alignItems: 'center' },
-  submitText: { color: '#fff', fontWeight: '600' },
+  chip: { borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 8 },
+  mvpOn: { backgroundColor: night.gold },
+  mvpTextOn: { color: night.bg, fontWeight: '700' },
+  submit: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
+  submitText: { color: '#fff', fontWeight: '600', fontSize: 17 },
   disabled: { opacity: 0.5 },
 });

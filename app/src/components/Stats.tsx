@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { formatRating, formatScore, MIN_RATED_MATCHES } from '@/api/stats';
+import { glass, night, nightText, primaryGlow, radius } from '@/theme';
 
 export type Stats = {
   rating: number | null;
@@ -24,14 +25,14 @@ export function StatsCard({ stats, title }: { stats: Stats; title?: string }) {
         </Text>
       </View>
       <View style={styles.grid}>
-        <Text>{`${tr.stats.goals}: ${stats.goals}`}</Text>
-        <Text>{`${tr.stats.assists}: ${stats.assists}`}</Text>
-        <Text>{`${tr.stats.keyPasses}: ${stats.key_passes}`}</Text>
-        <Text>{`${tr.stats.mvps}: ${stats.mvps}`}</Text>
+        <Text style={nightText}>{`${tr.stats.goals}: ${stats.goals}`}</Text>
+        <Text style={nightText}>{`${tr.stats.assists}: ${stats.assists}`}</Text>
+        <Text style={nightText}>{`${tr.stats.keyPasses}: ${stats.key_passes}`}</Text>
+        <Text style={nightText}>{`${tr.stats.mvps}: ${stats.mvps}`}</Text>
       </View>
       {stats.last5.length ? (
         <Text style={styles.muted}>
-          {tr.stats.last5}: <Text>{stats.last5.map((x) => formatScore(Number(x))).join(' · ')}</Text>
+          {tr.stats.last5}: <Text style={nightText}>{stats.last5.map((x) => formatScore(Number(x))).join(' · ')}</Text>
         </Text>
       ) : null}
     </View>
@@ -69,14 +70,14 @@ export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 8, borderWidth: 1, borderColor: '#ddd', borderRadius: 12, padding: 12 },
-  title: { fontSize: 16, fontWeight: '700' },
+  card: { gap: 10, ...glass, borderRadius: radius.card, padding: 18 },
+  title: { fontSize: 16, fontWeight: '700', color: night.text },
   row: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  big: { fontSize: 32, fontWeight: '800' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  muted: { color: '#555' },
-  lbRow: { flexDirection: 'row', paddingVertical: 8, gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#ccc' },
-  rank: { width: 24, color: '#555' },
-  name: { flex: 1 },
-  bold: { fontWeight: '700' },
+  big: { fontSize: 36, fontWeight: '800', color: night.green },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  muted: { color: night.textMuted },
+  lbRow: { flexDirection: 'row', paddingVertical: 10, gap: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  rank: { width: 24, color: night.textMuted },
+  name: { flex: 1, color: night.text },
+  bold: { fontWeight: '700', color: night.text },
 });

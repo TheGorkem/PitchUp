@@ -4,6 +4,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { tr } from '@/i18n/tr';
 import { endFromPickedTime } from '@/domain/matchTime';
 import { formatDateTime, formatTime } from '@/lib/format';
+import { glass, night, nightText, primaryGlow, radius } from '@/theme';
 
 export type MatchInput = {
   venueName: string;
@@ -67,7 +68,7 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
   };
 
   const field = (label: string, value: string, set: (s: string) => void, extra?: object) => (
-    <TextInput accessibilityLabel={label} placeholder={label} value={value} onChangeText={set} style={styles.input} {...extra} />
+    <TextInput placeholderTextColor={night.textFaint} keyboardAppearance="dark" accessibilityLabel={label} placeholder={label} value={value} onChangeText={set} style={styles.input} {...extra} />
   );
 
   return (
@@ -79,11 +80,11 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
       <View style={styles.row}>
         <Pressable style={styles.time} onPress={() => (Platform.OS === 'ios' ? setIosPicker('start') : pick(startsAt, 'date', moveStart))}>
           <Text style={styles.label}>{tr.match.start}</Text>
-          <Text>{formatDateTime(startsAt.toISOString())}</Text>
+          <Text style={nightText}>{formatDateTime(startsAt.toISOString())}</Text>
         </Pressable>
         <Pressable style={styles.time} onPress={() => (Platform.OS === 'ios' ? setIosPicker('end') : pick(endsAt, 'time', (d) => setEndsAt(endFromPickedTime(startsAt, d))))}>
           <Text style={styles.label}>{tr.match.end}</Text>
-          <Text>{formatTime(endsAt.toISOString())}</Text>
+          <Text style={nightText}>{formatTime(endsAt.toISOString())}</Text>
         </Pressable>
       </View>
       {Platform.OS === 'android' ? (
@@ -104,11 +105,11 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
       <View style={styles.row}>
         <Text style={styles.label}>{tr.match.playersPerTeam}</Text>
         <Pressable accessibilityLabel={tr.match.fewerPlayers} onPress={() => setPlayersPerTeam((n) => Math.max(MIN_PLAYERS, n - 1))} style={styles.step}>
-          <Text>−</Text>
+          <Text style={nightText}>−</Text>
         </Pressable>
         <Text style={styles.count}>{playersPerTeam}</Text>
         <Pressable accessibilityLabel={tr.match.morePlayers} onPress={() => setPlayersPerTeam((n) => Math.min(MAX_PLAYERS, n + 1))} style={styles.step}>
-          <Text>+</Text>
+          <Text style={nightText}>+</Text>
         </Pressable>
       </View>
       {field(tr.match.feeNote, feeNote, setFeeNote)}
@@ -121,15 +122,15 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12, padding: 16 },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 },
+  container: { gap: 12, padding: 20 },
+  input: { ...glass, borderRadius: radius.control, padding: 14, color: night.text, fontSize: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  time: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 },
-  label: { fontWeight: '600' },
-  link: { color: '#1e8449' },
-  step: { borderWidth: 1, borderColor: '#ccc', borderRadius: 16, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  count: { fontSize: 18, fontWeight: '600', minWidth: 24, textAlign: 'center' },
-  error: { color: '#c0392b' },
-  button: { backgroundColor: '#1e8449', borderRadius: 8, padding: 14, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: '600' },
+  time: { flex: 1, ...glass, borderRadius: radius.control, padding: 14 },
+  label: { fontWeight: '600', color: night.textMuted, fontSize: 13 },
+  link: { color: night.green, fontWeight: '600' },
+  step: { ...glass, borderRadius: 18, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  count: { fontSize: 20, fontWeight: '700', minWidth: 28, textAlign: 'center', color: night.text },
+  error: { color: night.danger },
+  button: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', marginTop: 8, ...primaryGlow },
+  buttonText: { color: '#fff', fontWeight: '600', fontSize: 17 },
 });

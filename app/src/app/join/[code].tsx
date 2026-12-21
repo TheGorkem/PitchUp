@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { joinGroup } from '@/api/groups';
+import { nightText } from '@/theme';
 
 export default function JoinScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -22,8 +23,8 @@ export default function JoinScreen() {
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 }}>
       <Stack.Screen options={{ title: '' }} />
-      {join.isError ? <Text>{join.error.message}</Text> : <ActivityIndicator />}
-      {join.isError ? null : <Text>{tr.groups.joining}</Text>}
+      {join.isError ? <Text style={nightText}>{join.error.message}</Text> : <ActivityIndicator />}
+      {join.isError ? null : <Text style={nightText}>{tr.groups.joining}</Text>}
     </View>
   );
 }
