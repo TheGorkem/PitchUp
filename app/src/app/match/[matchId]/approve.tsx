@@ -18,7 +18,7 @@ export default function ApproveScreen() {
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId) });
   useEffect(() => {
     const ch = supabase
-      .channel(`approvals:${matchId}`)
+      .channel(`approvals:${matchId}:${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'score_approvals', filter: `match_id=eq.${matchId}` }, () => details.refetch())
       .subscribe();
     return () => {
