@@ -5,6 +5,7 @@ import { lineWarnings, scoreFromLines, type StatLine } from '@/domain/score';
 import type { TeamSide } from '@/domain/types';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
 import { glass, night, primaryGlow, radius } from '@/theme';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 export type EntryPlayer = { id: string; name: string; team: TeamSide };
 export type LineInput = { participant_id: string; goals: number; assists: number; key_passes: number };
@@ -59,7 +60,16 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
         <Text style={styles.kicker}>{tr.score.header}</Text>
         <View style={styles.scoreRow}>
           <Text style={styles.team}>{tr.teams.teamName.A}</Text>
-          <Text style={styles.score}>{`${score.A} – ${score.B}`}</Text>
+          <View style={styles.scoreNums} accessible accessibilityLabel={`${score.A} – ${score.B}`}>
+            {/* Skor değişince sayı küçük bir zıplamayla yeniden gelir. */}
+            <Animated.Text key={`a${score.A}`} entering={ZoomIn.springify().damping(12)} style={styles.score}>
+              {score.A}
+            </Animated.Text>
+            <Text style={styles.score}>–</Text>
+            <Animated.Text key={`b${score.B}`} entering={ZoomIn.springify().damping(12)} style={styles.score}>
+              {score.B}
+            </Animated.Text>
+          </View>
           <Text style={styles.team}>{tr.teams.teamName.B}</Text>
         </View>
         <Text style={styles.hint}>{tr.score.hint}</Text>
@@ -109,6 +119,7 @@ const styles = StyleSheet.create({
   kicker: { color: night.green, fontWeight: '700', fontSize: 12, letterSpacing: 1, textAlign: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   team: { color: night.text, fontWeight: '600', flex: 1, textAlign: 'center' },
+  scoreNums: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   score: { color: night.text, fontSize: 52, fontWeight: '800' },
   hint: { color: night.textMuted, fontSize: 13, textAlign: 'center' },
   tabs: { ...glass, flexDirection: 'row', borderRadius: radius.pill, padding: 4 },

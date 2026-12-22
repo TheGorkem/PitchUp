@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { createGroup } from '@/api/groups';
 import { useMyGroups } from '@/hooks/useGroups';
-import { Avatar } from '@/components/Night';
+import { Avatar, FadeInItem, PressScale } from '@/components/Night';
 import { glass, night, primaryGlow, radius } from '@/theme';
 
 export default function Groups() {
@@ -32,15 +32,14 @@ export default function Groups() {
         data={groups.data ?? []}
         keyExtractor={(g) => g.id}
         ListEmptyComponent={groups.isPending ? undefined : <Text style={styles.empty}>{tr.groups.empty}</Text>}
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push(`/groups/${item.id}`)}
-            style={({ pressed }) => [glass, styles.row, pressed && { opacity: 0.85 }]}>
-            <Avatar name={item.name} id={item.id} size={44} />
-            <Text style={styles.name}>{item.name}</Text>
-            <SymbolView name="chevron.right" tintColor={night.textFaint} size={14} />
-          </Pressable>
+        renderItem={({ item, index }) => (
+          <FadeInItem index={index}>
+            <PressScale onPress={() => router.push(`/groups/${item.id}`)} style={[glass, styles.row]}>
+              <Avatar name={item.name} id={item.id} size={44} />
+              <Text style={styles.name}>{item.name}</Text>
+              <SymbolView name="chevron.right" tintColor={night.textFaint} size={14} />
+            </PressScale>
+          </FadeInItem>
         )}
       />
       <View style={styles.create}>

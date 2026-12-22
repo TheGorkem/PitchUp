@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { glass, night, primaryGlow, radius } from '@/theme';
+import { ProgressBar } from '@/components/Night';
 
 export type ApprovalRow = { id: string; name: string; decision: 'ok' | 'dispute' | null; note: string | null };
 type Props = {
@@ -35,9 +36,7 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
           <Text style={styles.bold}>{confirmed ? tr.approve.confirmed : tr.approve.waitingTitle}</Text>
           <Text style={styles.muted}>{tr.approve.progress(okCount, need)}</Text>
         </View>
-        <View style={styles.bar}>
-          <View style={[styles.fill, { width: `${Math.min(100, Math.round((okCount / Math.max(need, 1)) * 100))}%` }]} />
-        </View>
+        <ProgressBar value={okCount / Math.max(need, 1)} />
         {!confirmed ? <Text style={styles.muted}>{tr.approve.rule}</Text> : null}
       </View>
 

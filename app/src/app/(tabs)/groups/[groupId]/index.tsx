@@ -12,7 +12,7 @@ import { useMatch } from '@/hooks/useMatch';
 import { useSession } from '@/hooks/useSession';
 import { matchChip, nextMatch, scoreLine, type HubMatch, type MyParticipation } from '@/domain/groupHub';
 import { isRanked, rankLeaderboard } from '@/components/Stats';
-import { Avatar, GlassCard, PillSwitch, PrimaryButton, StatusChip } from '@/components/Night';
+import { Avatar, FadeInItem, GlassCard, PillSwitch, PressScale, PrimaryButton, ProgressBar, StatusChip } from '@/components/Night';
 import { glass, night, radius } from '@/theme';
 
 type Tab = 'matches' | 'ranking' | 'members';
@@ -53,7 +53,9 @@ export default function GroupScreen() {
       <Stack.Screen options={{ title: group.name }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
         {next ? (
-          <NextMatchCard matchId={next.id} groupId={groupId} />
+          <FadeInItem>
+            <NextMatchCard matchId={next.id} groupId={groupId} />
+          </FadeInItem>
         ) : (
           <GlassCard>
             <Text style={styles.label}>{tr.groups.nextMatch}</Text>
@@ -85,7 +87,11 @@ export default function GroupScreen() {
           others.length === 0 ? (
             <Text style={styles.muted}>{tr.groups.noMatches}</Text>
           ) : (
-            others.map((m) => <MatchRow key={m.id} match={m} venue={m.venue_name} chip={matchChip(m, me(m.id))} />)
+            others.map((m, i) => (
+              <FadeInItem key={m.id} index={i + 1}>
+                <MatchRow match={m} venue={m.venue_name} chip={matchChip(m, me(m.id))} />
+              </FadeInItem>
+            ))
           )
         ) : null}
 
@@ -145,7 +151,7 @@ function NextMatchCard({ matchId, groupId }: { matchId: string; groupId: string 
 
   return (
     <View style={{ gap: 12 }}>
-      <Pressable onPress={() => router.push(`/match/${matchId}`)} style={({ pressed }) => pressed && { transform: [{ scale: 0.99 }] }}>
+      <PressScale scaleTo={0.985} onPress={() => router.push(`/match/${matchId}`)}>
         <GlassCard>
           <View style={styles.cardTop}>
             <Text style={styles.label}>{tr.groups.nextMatch}</Text>
@@ -171,11 +177,9 @@ function NextMatchCard({ matchId, groupId }: { matchId: string; groupId: string 
               ) : null}
             </View>
           </View>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${Math.min(100, (playing.length / cap) * 100)}%` }]} />
-          </View>
+          <ProgressBar value={playing.length / cap} />
         </GlassCard>
-      </Pressable>
+      </PressScale>
       {match.status === 'planned' ? (
         <PillSwitch<AttendanceChoice>
           value={choice}
@@ -206,7 +210,7 @@ function InfoLine({ icon, text }: { icon: string; text: string }) {
 function MatchRow({ match, venue, chip }: { match: HubMatch; venue: string; chip: ReturnType<typeof matchChip> }) {
   const score = scoreLine(match);
   return (
-    <Pressable onPress={() => router.push(`/match/${match.id}`)} style={({ pressed }) => [glass, styles.matchRow, pressed && { opacity: 0.85 }]}>
+    <PressScale onPress={() => router.push(`/match/${match.id}`)} style={[glass, styles.matchRow]}>
       <View style={styles.dateBlock}>
         <Text style={styles.dateMonth}>{part(match.starts_at, 'month')}</Text>
         <Text style={styles.dateDay}>{part(match.starts_at, 'day')}</Text>
@@ -220,7 +224,7 @@ function MatchRow({ match, venue, chip }: { match: HubMatch; venue: string; chip
         <StatusChip chip={chip} />
       </View>
       <SymbolView name="chevron.right" tintColor={night.textFaint} size={14} />
-    </Pressable>
+    </PressScale>
   );
 }
 

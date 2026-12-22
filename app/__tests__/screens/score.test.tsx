@@ -11,13 +11,13 @@ const players: EntryPlayer[] = [
 test('gol girilince skor güncellenir, gönderince satırlar gider', async () => {
   const onSubmit = jest.fn();
   await render(<ScoreEntry players={players} onSubmit={onSubmit} />);
-  expect(screen.getByText('0 – 0')).toBeTruthy();
+  expect(screen.getByLabelText('0 – 0')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText(tr.score.plus('Ali', tr.score.goals)));
   await fireEvent.press(screen.getByLabelText(tr.score.plus('Ali', tr.score.goals)));
   await fireEvent.press(screen.getByLabelText(tr.score.plus('Can', tr.score.assists)));
   await fireEvent.press(screen.getByRole('tab', { name: tr.teams.teamName.B }));
   await fireEvent.press(screen.getByLabelText(tr.score.plus('Berk', tr.score.goals)));
-  expect(screen.getByText('2 – 1')).toBeTruthy();
+  expect(screen.getByLabelText('2 – 1')).toBeTruthy();
   await fireEvent.press(screen.getByText(tr.score.submit));
   expect(onSubmit).toHaveBeenCalledWith([
     { participant_id: 'a1', goals: 2, assists: 0, key_passes: 0 },

@@ -10,7 +10,7 @@ import { useSession } from '@/hooks/useSession';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { Pitch } from '@/components/Pitch';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
-import { Avatar, GlassCard, PillSwitch, PrimaryButton } from '@/components/Night';
+import { Avatar, FadeInItem, GlassCard, PillSwitch, PressScale, PrimaryButton, ProgressBar } from '@/components/Night';
 import { defaultFormation } from '@/domain/formations';
 import { matchPhase } from '@/domain/score';
 import { currentStep, MATCH_STEPS } from '@/domain/matchSteps';
@@ -70,10 +70,12 @@ export default function MatchDetail() {
 
   const list = (title: string, people: Participant[]) =>
     people.length ? (
-      <GlassCard style={styles.listCard}>
-        <Text style={styles.listCaption}>{title}</Text>
-        {people.map(person)}
-      </GlassCard>
+      <FadeInItem index={2}>
+        <GlassCard style={styles.listCard}>
+          <Text style={styles.listCaption}>{title}</Text>
+          {people.map(person)}
+        </GlassCard>
+      </FadeInItem>
     ) : null;
 
   return (
@@ -91,6 +93,7 @@ export default function MatchDetail() {
           ))}
         </View>
 
+        <FadeInItem>
         <GlassCard>
           <Text style={styles.when}>
             {formatDateTime(match.starts_at)} – {formatTime(match.ends_at)}
@@ -107,10 +110,9 @@ export default function MatchDetail() {
             <Text style={styles.rosterText}>{tr.match.roster(playing.length, cap)}</Text>
             {myStatus ? <Text style={styles.myStatus}>{tr.match.myStatus[myStatus]}</Text> : null}
           </View>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${Math.min(100, (playing.length / cap) * 100)}%` }]} />
-          </View>
+          <ProgressBar value={playing.length / cap} />
         </GlassCard>
+        </FadeInItem>
 
         {planned ? (
           <PillSwitch<AttendanceChoice>
@@ -126,6 +128,7 @@ export default function MatchDetail() {
         ) : null}
 
         {hasTeams ? (
+          <FadeInItem index={1}>
           <GlassCard style={{ gap: 12 }}>
             <Text style={styles.label}>{tr.match.teams}</Text>
             {(['A', 'B'] as const).map((t) => (
@@ -144,6 +147,7 @@ export default function MatchDetail() {
               </Text>
             ) : null}
           </GlassCard>
+          </FadeInItem>
         ) : null}
 
         {list(tr.match.roster(playing.length, cap), playing)}
@@ -167,10 +171,10 @@ export default function MatchDetail() {
         ) : null}
 
         {secondary.map((a) => (
-          <Pressable key={a.href} onPress={() => router.push(a.href as never)} style={({ pressed }) => [glass, styles.secondary, pressed && { opacity: 0.85 }]}>
+          <PressScale key={a.href} onPress={() => router.push(a.href as never)} style={[glass, styles.secondary]}>
             <Text style={styles.secondaryText}>{a.label}</Text>
             <SymbolView name="chevron.right" tintColor={night.textFaint} size={14} />
-          </Pressable>
+          </PressScale>
         ))}
       </ScrollView>
 
