@@ -84,4 +84,15 @@ begin
       from public.match_participants p
       where p.match_id = pm and p.user_id in ('d0000000-0000-0000-0000-000000000006', 'd0000000-0000-0000-0000-000000000013');
   end loop;
+  -- Oyuncu istatistikleri (Profil'deki kart ve "Kartım" düğmesi bunlarla görünür).
+  for i in 1..14 loop
+    perform public._recompute_player_stats(g, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid);
+  end loop;
+
+  -- Maç 2'de oyuncular sahada yerlerinde (2-3-1): önce kaleci, sonra sırayla.
+  update public.matches set formation_a = '2-3-1', formation_b = '2-3-1' where id = m2;
+  update public.match_participants p set slot = (array['gk','l0-0','l0-1','l1-0','l1-1','l1-2','l2-0'])[x.rn]
+    from (select mp.id, row_number() over (partition by mp.team order by (pr.preferred_position = 'gk') desc, mp.user_id) rn
+          from public.match_participants mp join public.profiles pr on pr.id = mp.user_id where mp.match_id = m2) x
+    where p.id = x.id;
 end $$;
