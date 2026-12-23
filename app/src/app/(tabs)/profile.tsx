@@ -1,4 +1,5 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { tr } from '@/i18n/tr';
@@ -14,11 +15,15 @@ export default function Profile() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 20, gap: 14 }}>
       {q.isSuccess && rows.length === 0 ? <Text style={{ color: night.textMuted }}>{tr.stats.noGroup}</Text> : null}
       {rows.map((r) => (
-        <StatsCard
-          key={r.group_id}
-          title={r.groups?.name}
-          stats={{ ...r, rating: r.rating === null ? null : Number(r.rating), last5: r.last5.map(Number) }}
-        />
+        <View key={r.group_id} style={{ gap: 8 }}>
+          <StatsCard
+            title={r.groups?.name}
+            stats={{ ...r, rating: r.rating === null ? null : Number(r.rating), last5: r.last5.map(Number) }}
+          />
+          <Pressable onPress={() => router.push(`/card/${r.group_id}/${r.user_id}`)} style={[glass, styles.action]}>
+            <Text style={[styles.actionText, { color: night.green }]}>{`${tr.cards.myCard} · ${r.groups?.name ?? ''}`}</Text>
+          </Pressable>
+        </View>
       ))}
       <Pressable onPress={() => supabase.auth.signOut()} style={[glass, styles.action]}>
         <Text style={styles.actionText}>{tr.auth.signOut}</Text>

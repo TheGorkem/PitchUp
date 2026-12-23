@@ -8,6 +8,8 @@ import { inviteUrl, setMemberRole } from '@/api/groups';
 import { fetchMyParticipations, participantName, setAttendance, type AttendanceChoice } from '@/api/matches';
 import { fetchLeaderboard, formatRating } from '@/api/stats';
 import { useGroup } from '@/hooks/useGroups';
+import { useGroupCards } from '@/hooks/useGroupCards';
+import { OverallBadge } from '@/components/PlayerCard';
 import { useMatch } from '@/hooks/useMatch';
 import { useSession } from '@/hooks/useSession';
 import { matchChip, nextMatch, scoreLine, type HubMatch, type MyParticipation } from '@/domain/groupHub';
@@ -27,6 +29,7 @@ export default function GroupScreen() {
   const q = useGroup(groupId);
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('matches');
+  const cards = useGroupCards(groupId);
   const board = useQuery({ queryKey: ['leaderboard', groupId], queryFn: () => fetchLeaderboard(groupId) });
   const ids = q.data ? [...q.data.matches, ...q.data.pastMatches].map((m) => m.id) : [];
   const mine = useQuery({
@@ -100,9 +103,17 @@ export default function GroupScreen() {
         {tab === 'members' ? (
           <GlassCard style={styles.listCard}>
             <Text style={styles.listCaption}>{tr.groups.memberCount(members.length)}</Text>
+            {session && cards.isSuccess && !cards.data[session.user.id] ? (
+              <Pressable onPress={() => router.push(`/card/${groupId}/${session.user.id}`)} style={styles.cardPrompt}>
+                <Text style={styles.cardPromptTitle}>{tr.cards.createTitle}</Text>
+                <Text style={styles.cardPromptText}>{tr.cards.createHint}</Text>
+              </Pressable>
+            ) : null}
             {members.map((m, i) => (
-              <View key={m.user_id} style={[styles.listRow, i > 0 && styles.divider]}>
+              <Pressable key={m.user_id} accessibilityRole="button" onPress={() => router.push(`/card/${groupId}/${m.user_id}`)}
+                style={[styles.listRow, i > 0 && styles.divider]}>
                 <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} />
+                {cards.data?.[m.user_id] ? <OverallBadge value={cards.data[m.user_id].overall} /> : null}
                 <Text style={styles.rowName}>{m.profiles?.display_name}</Text>
                 {m.role === 'admin' ? (
                   <View style={styles.tag}>
@@ -113,7 +124,7 @@ export default function GroupScreen() {
                     <Text style={styles.link}>{tr.groups.makeAdmin}</Text>
                   </Pressable>
                 ) : null}
-              </View>
+              </Pressable>
             ))}
           </GlassCard>
         ) : null}
@@ -248,6 +259,9 @@ function Ranking({ rows }: { rows: Parameters<typeof rankLeaderboard>[0] }) {
 }
 
 const styles = StyleSheet.create({
+  cardPrompt: { margin: 6, padding: 14, borderRadius: radius.row, backgroundColor: night.greenTint, gap: 4 },
+  cardPromptTitle: { color: night.green, fontSize: 16, fontWeight: '700' },
+  cardPromptText: { color: night.textSecondary, fontSize: 13, lineHeight: 18 },
   screen: { flex: 1, backgroundColor: night.bg },
   container: { padding: 20, paddingBottom: 120, gap: 16 },
   label: { color: night.textMuted, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase' },
