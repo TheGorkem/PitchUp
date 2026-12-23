@@ -50,7 +50,12 @@ export default function CardScreen() {
   const fresh: CardInput = { position: (profile.data?.preferred_position as CardInput['position']) ?? 'mid', ...defaultCard() };
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
+    <ScrollView
+      testID="card-screen"
+      contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: isMe ? tr.cards.myCard : name }} />
       {cards.isLoading ? <Text style={styles.muted}>{tr.common.loading}</Text> : null}
       {cards.isError ? <Text style={styles.muted}>{tr.common.error}</Text> : null}
