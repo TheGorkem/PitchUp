@@ -56,3 +56,11 @@ test('"Aynı takımda tut" ile seçilen iki oyuncu dengelemede birlikte kalır',
   const listA = within(screen.getByTestId('team-A')).getAllByTestId('player-name').map((n) => n.props.children);
   expect(listA.includes('Ali')).toBe(listA.includes('Can'));
 });
+
+test('takımlar kurulunca kazanma ihtimali görünür ve toplamı 100', async () => {
+  await render(<TeamBuilder players={players} playersPerTeam={4} groupMean={6} editable onSave={jest.fn()} />);
+  expect(screen.queryByTestId('odds')).toBeNull();
+  await fireEvent.press(screen.getByText(tr.teams.balance));
+  const nums = String(screen.getByTestId('odds').props.children).match(/\d+/g)!.map(Number);
+  expect(nums.reduce((s, x) => s + x, 0)).toBe(100);
+});

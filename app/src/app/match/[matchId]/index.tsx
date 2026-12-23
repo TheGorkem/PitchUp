@@ -6,6 +6,8 @@ import { useMutation } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { addGuest, participantName, removeParticipant, setAttendance, type AttendanceChoice, type Participant } from '@/api/matches';
 import { useMatch } from '@/hooks/useMatch';
+import { useGroupCards } from '@/hooks/useGroupCards';
+import { MatchPreviewFor } from '@/components/MatchPreview';
 import { useSession } from '@/hooks/useSession';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { Pitch } from '@/components/Pitch';
@@ -22,6 +24,7 @@ export default function MatchDetail() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const { session } = useSession();
   const q = useMatch(matchId);
+  const cards = useGroupCards(q.data?.match.group_id);
   const [guest, setGuest] = useState('');
   const onError = (e: Error) => Alert.alert(e.message);
   const attend = useMutation({ mutationFn: (c: AttendanceChoice) => setAttendance(matchId, c), onError, onSuccess: () => q.refetch() });
@@ -147,6 +150,19 @@ export default function MatchDetail() {
               </Text>
             ) : null}
           </GlassCard>
+          </FadeInItem>
+        ) : null}
+
+        {hasTeams && cards.data ? (
+          <FadeInItem index={2}>
+            <MatchPreviewFor
+              matchId={matchId}
+              playing={playing}
+              cards={cards.data}
+              nameOf={(p) => participantName(playing.find((x) => x.id === p.id)!)}
+              minutes={Math.max(20, Math.round((new Date(match.ends_at).getTime() - new Date(match.starts_at).getTime()) / 60_000)) || 60}
+              actual={match.score_state === 'confirmed' && match.score_a !== null && match.score_b !== null ? [match.score_a, match.score_b] : undefined}
+            />
           </FadeInItem>
         ) : null}
 

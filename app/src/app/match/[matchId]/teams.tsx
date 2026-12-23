@@ -5,11 +5,13 @@ import { tr } from '@/i18n/tr';
 import { participantName } from '@/api/matches';
 import { fetchGroupRatings, saveTeams } from '@/api/teams';
 import { useMatch } from '@/hooks/useMatch';
+import { useGroupCards } from '@/hooks/useGroupCards';
 import { TeamBuilder, type Assignment } from '@/components/TeamBuilder';
 
 export default function TeamsScreen() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const q = useMatch(matchId);
+  const cards = useGroupCards(q.data?.match.group_id);
   const groupId = q.data?.match.group_id;
   const ratings = useQuery({ queryKey: ['ratings', groupId], queryFn: () => fetchGroupRatings(groupId!), enabled: !!groupId });
   const save = useMutation({
@@ -31,6 +33,7 @@ export default function TeamsScreen() {
       position: p.profiles?.preferred_position ?? null,
       team: p.team,
       slot: p.slot,
+      card: p.user_id ? cards.data?.[p.user_id]?.values ?? null : null,
     }));
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic">

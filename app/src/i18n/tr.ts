@@ -104,6 +104,7 @@ export const tr = {
     myStatus: { going: 'Kadrodasın', waitlist: 'Yedektesin', not_going: 'Gelmiyorsun', spectator: 'Seyirci olarak geliyorsun' },
   },
   teams: {
+    odds: (a: number, d: number, b: number) => `Kazanma ihtimali: A %${a} · Berabere %${d} · B %${b}`,
     title: 'Takımları kur',
     balance: 'Dengele',
     shuffle: 'Karıştır',

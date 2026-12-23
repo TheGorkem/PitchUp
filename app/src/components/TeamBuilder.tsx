@@ -6,6 +6,8 @@ import { defaultFormation, formationsFor, slotsFor, type FormationKey } from '@/
 import type { Position, TeamSide } from '@/domain/types';
 import { Pitch } from './Pitch';
 import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { defaultCard, type CardValues } from '@/domain/cards';
+import { previewMatch } from '@/domain/simulate';
 
 export type BuilderPlayer = {
   id: string;
@@ -14,6 +16,8 @@ export type BuilderPlayer = {
   position: Position | null;
   team: TeamSide | null;
   slot: string | null;
+  /** Oyuncu kartının etkin değerleri; kartı yoksa 60 sayılır. */
+  card?: CardValues | null;
 };
 export type Assignment = { participant_id: string; team: TeamSide; slot: string | null };
 
@@ -143,6 +147,20 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
 
   const unassigned = players.filter((p) => !places[p.id]?.team);
 
+  // Takımlar değiştikçe kartlardan kazanma ihtimali (300 tekrar, sabit tohum: aynı dizilişte aynı sonuç).
+  const placeKey = players.map((p) => `${p.id}:${places[p.id]?.team}:${places[p.id]?.slot}`).join(',');
+  const odds = useMemo(() => {
+    const side = (t: TeamSide) =>
+      players.filter((p) => places[p.id]?.team === t).map((p) => ({
+        id: p.id, name: p.name, values: p.card ?? defaultCard(),
+        isGk: places[p.id]?.slot ? places[p.id].slot === 'gk' : p.position === 'gk',
+      }));
+    const a = side('A');
+    const b = side('B');
+    return a.length && b.length ? previewMatch(a, b, 60, 300, 42) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeKey]);
+
   const save = () => {
     const assignments: Assignment[] = players
       .filter((p) => places[p.id]?.team)
@@ -152,6 +170,16 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
 
   return (
     <View style={styles.container}>
+      {odds ? (
+        <View style={{ gap: 6 }}>
+          <View style={styles.oddsBar}>
+            <View style={{ flex: odds.pA, backgroundColor: TEAM_COLORS.A }} />
+            <View style={{ flex: odds.pDraw, backgroundColor: 'rgba(255,255,255,0.25)' }} />
+            <View style={{ flex: odds.pB, backgroundColor: TEAM_COLORS.B }} />
+          </View>
+          <Text testID="odds" style={styles.hint}>{tr.teams.odds(odds.pA, odds.pDraw, odds.pB)}</Text>
+        </View>
+      ) : null}
       {editable ? (
         <>
           <Text style={styles.hint}>{tr.teams.hint}</Text>
@@ -215,6 +243,7 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
 }
 
 const styles = StyleSheet.create({
+  oddsBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.08)' },
   container: { gap: 16, padding: 20 },
   hint: { color: night.textMuted },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
