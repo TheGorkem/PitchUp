@@ -104,7 +104,7 @@ export const tr = {
     myStatus: { going: 'Kadrodasın', waitlist: 'Yedektesin', not_going: 'Gelmiyorsun', spectator: 'Seyirci olarak geliyorsun' },
   },
   teams: {
-    odds: (a: number, d: number, b: number) => `Kazanma ihtimali: A %${a} · Berabere %${d} · B %${b}`,
+    odds: (a: number, d: number, b: number) => `Kazanma ihtimali: Yeşiller %${a} · Berabere %${d} · Turuncular %${b}`,
     title: 'Takımları kur',
     balance: 'Dengele',
     shuffle: 'Karıştır',
@@ -235,7 +235,7 @@ export const tr = {
     sample: 'Örnek maç',
     replay: 'Tekrar oynat',
     goal: (min: number, scorer: string, assist: string | null) =>
-      assist ? `${min}' ${assist}'in pasında ${scorer} gol attı` : `${min}' ${scorer} gol attı`,
+      assist ? `${min}' Gol: ${scorer} (pas: ${assist})` : `${min}' Gol: ${scorer}`,
     actual: (pa: number, pb: number, aa: number, ab: number) => `Tahmin ${pa}–${pb}, gerçek ${aa}–${ab}`,
     noCardNote: 'Kartı olmayan oyuncular 60 sayıldı.',
   },

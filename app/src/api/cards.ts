@@ -45,7 +45,7 @@ export async function fetchGroupCards(groupId: string): Promise<Record<string, C
     supabase.from('player_cards').select('*').eq('group_id', groupId),
     supabase
       .from('match_participants')
-      .select('user_id, matches!inner(starts_at, group_id, score_state), match_stat_lines(goals, assists, key_passes), match_player_scores(score, counts_for_rating)')
+      .select('user_id, matches!match_participants_match_id_fkey!inner(starts_at, group_id, score_state), match_stat_lines(goals, assists, key_passes), match_player_scores(score, counts_for_rating)')
       .eq('matches.group_id', groupId)
       .eq('matches.score_state', 'confirmed')
       .gte('matches.starts_at', since)

@@ -53,6 +53,7 @@ export default function CardScreen() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: isMe ? tr.cards.myCard : name }} />
       {cards.isLoading ? <Text style={styles.muted}>{tr.common.loading}</Text> : null}
+      {cards.isError ? <Text style={styles.muted}>{tr.common.error}</Text> : null}
 
       {card && !editing ? (
         <PlayerCard name={name} id={userId} position={card.position} base={card.base} drops={card.drops}
