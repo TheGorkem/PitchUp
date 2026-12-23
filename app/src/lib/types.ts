@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "event_disputes": {
+            "card_objections": {
+                  Row: {
+                    "attribute": string,"closed_at": string | null,"created_at": string,"group_id": string,"id": string,"note": string,"raised_by": string | null,"status": string,"suggested": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attribute": string,"closed_at"?: string | null,"created_at"?: string,"group_id": string,"id"?: string,"note": string,"raised_by"?: string | null,"status"?: string,"suggested"?: number | null,"user_id": string
+                  }
+                  Update: {
+                    "attribute"?: string,"closed_at"?: string | null,"created_at"?: string,"group_id"?: string,"id"?: string,"note"?: string,"raised_by"?: string | null,"status"?: string,"suggested"?: number | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "card_objections_group_id_user_id_fkey"
+      columns: ["group_id","user_id"]
+isOneToOne: false
+      referencedRelation: "player_cards"
+      referencedColumns: ["group_id","user_id"]
+    },{
+      foreignKeyName: "card_objections_raised_by_fkey"
+      columns: ["raised_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_disputes": {
                   Row: {
                     "closed_at": string | null,"created_at": string,"goal_event_id": string,"id": string,"note": string | null,"raised_by": string | null,"status": Database["public"]['Enums']["dispute_status"]
                   }
@@ -301,6 +327,32 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"player_cards": {
+                  Row: {
+                    "created_at": string,"defending": number,"finishing": number,"group_id": string,"pace": number,"passing": number,"position": Database["public"]['Enums']["position"],"shooting": number,"stamina": number,"status": string,"updated_at": string,"user_id": string,"window_matches": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"defending": number,"finishing": number,"group_id": string,"pace": number,"passing": number,"position": Database["public"]['Enums']["position"],"shooting": number,"stamina": number,"status"?: string,"updated_at"?: string,"user_id": string,"window_matches"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"defending"?: number,"finishing"?: number,"group_id"?: string,"pace"?: number,"passing"?: number,"position"?: Database["public"]['Enums']["position"],"shooting"?: number,"stamina"?: number,"status"?: string,"updated_at"?: string,"user_id"?: string,"window_matches"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "player_cards_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_cards_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -615,6 +667,25 @@ isOneToOne: false
               "rated": boolean,"ratee_participant_id": string
             }[]
                            },
+"object_card":
+{ Args: { "p_attribute": string,"p_group": string,"p_note": string,"p_suggested": number,"p_user": string }; Returns: {
+              "attribute": string,
+"closed_at": string | null,
+"created_at": string,
+"group_id": string,
+"id": string,
+"note": string,
+"raised_by": string | null,
+"status": string,
+"suggested": number | null,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "card_objections"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "raise_dispute":
 { Args: { "p_goal": string,"p_note": string }; Returns: {
               "closed_at": string | null,
@@ -663,6 +734,28 @@ isOneToOne: false
 "respond_score":
 { Args: { "p_match": string,"p_note": string,"p_ok": boolean }; Returns: undefined
                            },
+"save_my_card":
+{ Args: { "p_card": Json,"p_group": string }; Returns: {
+              "created_at": string,
+"defending": number,
+"finishing": number,
+"group_id": string,
+"pace": number,
+"passing": number,
+"position": Database["public"]['Enums']["position"],
+"shooting": number,
+"stamina": number,
+"status": string,
+"updated_at": string,
+"user_id": string,
+"window_matches": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "player_cards"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "save_teams":
 { Args: { "p_assignments": Json,"p_formation_a": string,"p_formation_b": string,"p_match": string }; Returns: undefined
                            },

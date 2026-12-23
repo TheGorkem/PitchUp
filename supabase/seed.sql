@@ -13,6 +13,8 @@ declare
   g uuid := 'd1000000-0000-0000-0000-000000000001';
   m1 uuid := 'd2000000-0000-0000-0000-000000000001';
   m2 uuid := 'd2000000-0000-0000-0000-000000000002';
+  pm uuid;
+  d int;
 begin
   for i in 1..14 loop
     uid := ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid;
@@ -56,4 +58,30 @@ begin
     select m2, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, 'player', 'going',
            case when i <= 7 then 'A'::public.team_side else 'B'::public.team_side end
     from generate_series(1, 14) i;
+  -- Oyuncu kartları: 1-13 kartlı (1-9 kilitli, 10-13 geçici), 14 (Arda) kartsız.
+  insert into public.player_cards (group_id, user_id, position, pace, stamina, shooting, finishing, passing, defending, status, window_matches)
+    select g, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid,
+           pos[i],
+           55 + (i * 7) % 35, 50 + (i * 11) % 40, 45 + (i * 13) % 45, 45 + (i * 17) % 50, 50 + (i * 5) % 40, 40 + (i * 19) % 50,
+           case when i <= 9 then 'locked' else 'provisional' end, case when i <= 9 then 3 else i - 10 end
+    from generate_series(1, 13) i;
+
+  -- Geçmiş 8 maç (skoru kesinleşmiş): Kerem (6) eskiden maç başı 2 gol, son 30 günde 1 gol atıyor.
+  -- Kartında Bitiricilik/Şut/Kondisyon düşüşü görünsün diye.
+  for d in select unnest(array[100, 90, 80, 70, 60, 50, 20, 10]) loop
+    pm := gen_random_uuid();
+    insert into public.matches (id, group_id, created_by, venue_name, starts_at, ends_at, players_per_team,
+                                status, teams_locked, score_state, score_version, score_a, score_b, score_confirmed_at)
+      values (pm, g, 'd0000000-0000-0000-0000-000000000001', 'Yıldız Halısaha',
+              date_trunc('hour', now()) - make_interval(days => d), date_trunc('hour', now()) - make_interval(days => d) + interval '1 hour',
+              7, 'finalized', true, 'confirmed', 1, case when d > 30 then 2 else 1 end, 1, now() - make_interval(days => d));
+    insert into public.match_participants (match_id, user_id, role, attendance, team)
+      select pm, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, 'player', 'going',
+             case when i <= 7 then 'A'::public.team_side else 'B'::public.team_side end
+      from generate_series(1, 14) i;
+    insert into public.match_stat_lines (match_id, participant_id, goals, assists, key_passes)
+      select pm, p.id, case when p.user_id = 'd0000000-0000-0000-0000-000000000006' then (case when d > 30 then 2 else 1 end) else 1 end, 0, 0
+      from public.match_participants p
+      where p.match_id = pm and p.user_id in ('d0000000-0000-0000-0000-000000000006', 'd0000000-0000-0000-0000-000000000013');
+  end loop;
 end $$;
