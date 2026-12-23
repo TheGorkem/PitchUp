@@ -3,6 +3,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSession } from '@/hooks/useSession';
 import { usePush } from '@/hooks/usePush';
+import { useSignOutRedirect } from '@/hooks/useSignOutRedirect';
 import { night, nightStackOptions } from '@/theme';
 
 /** Gece yeşili: gezinme çubukları, sekmeler ve geri düğmesi koyu temada. */
@@ -19,6 +20,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
+        <SignOutRedirect session={session} />
         <ThemeProvider value={navTheme}>
           <Stack screenOptions={{ ...nightStackOptions, headerBackButtonDisplayMode: 'minimal' }}>
             {/* Sekmeler kendi başlıklarını gösteriyor; dış başlık "(tabs)" yazıp içeriği örtüyordu. */}
@@ -28,4 +30,10 @@ export default function RootLayout() {
       </QueryClientProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** useSignOutRedirect önbelleğe erişmek için QueryClientProvider'ın içinde çalışmalı. */
+function SignOutRedirect({ session }: { session: ReturnType<typeof useSession>['session'] }) {
+  useSignOutRedirect(session);
+  return null;
 }
