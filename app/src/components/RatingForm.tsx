@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { tr } from '@/i18n/tr';
+import { glass, night, primaryGlow, radius } from '@/theme';
+
+export type Ratee = { id: string; name: string };
+export type RatingInput = { ratee_participant_id: string; score: number };
+
+type Props = {
+  ratees: Ratee[];
+  onSubmit: (scores: RatingInput[], mvp: string | null) => void;
+  submitted?: boolean;
+  saving?: boolean;
+  initialMvp?: string | null;
+};
+
+const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = null }: Props) {
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const [mvp, setMvp] = useState<string | null>(initialMvp);
+  const chosen = ratees.filter((r) => scores[r.id] !== undefined).map((r) => ({ ratee_participant_id: r.id, score: scores[r.id] }));
+  return (
+    <View style={styles.container}>
+      <Text style={styles.intro}>{tr.rate.intro}</Text>
+      <Text style={styles.muted}>{tr.rate.skipHint}</Text>
+      {ratees.map((r) => (
+        <View key={r.id} style={[styles.ratee, styles.card]}>
+          <Text style={styles.name}>{r.name}</Text>
+          <View style={styles.scale}>
+            {SCORES.map((n) => (
+              <Pressable
+                key={n}
+                accessibilityLabel={`${r.name}: ${n}`}
+                onPress={() => setScores((s) => ({ ...s, [r.id]: n }))}
+                style={[styles.score, scores[r.id] === n && styles.scoreOn]}>
+                <Text style={scores[r.id] === n ? styles.scoreTextOn : styles.scoreText}>{n}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
+      <View style={[styles.ratee, styles.card, styles.mvpCard]}>
+        <Text style={[styles.name, { color: night.gold }]}>{tr.rate.mvpTitle}</Text>
+        <Text style={styles.muted}>{tr.rate.mvpHint}</Text>
+        <View style={styles.chips}>
+          {ratees.map((r) => (
+            <Pressable
+              key={r.id}
+              accessibilityLabel={tr.rate.mvpPick(r.name)}
+              onPress={() => setMvp(r.id)}
+              style={[styles.chip, mvp === r.id && styles.mvpOn]}>
+              <Text style={mvp === r.id ? styles.mvpTextOn : styles.scoreText}>{r.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      {submitted ? <Text style={styles.done}>{tr.rate.afterSubmit}</Text> : null}
+      <Pressable
+        accessibilityRole="button"
+        disabled={saving}
+        onPress={() => (chosen.length || mvp) && onSubmit(chosen, mvp)}
+        style={[styles.submit, primaryGlow, !chosen.length && !mvp && styles.disabled]}>
+        <Text style={styles.submitText}>{tr.rate.submit}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { padding: 20, gap: 14 },
+  intro: { fontSize: 15, color: night.text },
+  muted: { color: night.textMuted, fontSize: 13 },
+  card: { ...glass, borderRadius: radius.row, padding: 16 },
+  mvpCard: { borderColor: 'rgba(244,211,94,0.25)' },
+  ratee: { gap: 10 },
+  name: { fontWeight: '600', fontSize: 16, color: night.text },
+  scale: { flexDirection: 'row', justifyContent: 'space-between' },
+  score: { width: 30, height: 40, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  scoreOn: { backgroundColor: night.greenSolid },
+  scoreText: { color: night.textSecondary, fontWeight: '600' },
+  scoreTextOn: { color: '#fff', fontWeight: '700' },
+  done: { color: night.green },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 8 },
+  mvpOn: { backgroundColor: night.gold },
+  mvpTextOn: { color: night.bg, fontWeight: '700' },
+  submit: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
+  submitText: { color: '#fff', fontWeight: '600', fontSize: 17 },
+  disabled: { opacity: 0.5 },
+});

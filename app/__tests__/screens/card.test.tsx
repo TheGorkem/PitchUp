@@ -1,0 +1,31 @@
+import { render, screen } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+jest.mock('expo-router', () => ({
+  Stack: { Screen: () => null },
+  useLocalSearchParams: () => ({ groupId: 'g1', userId: 'u2' }),
+}));
+jest.mock('@/hooks/useSession', () => ({ useSession: () => ({ session: { user: { id: 'u1' } }, loading: false }) }));
+jest.mock('@/hooks/useGroups', () => ({ useGroup: () => ({ data: { members: [] } }) }));
+jest.mock('@/hooks/useGroupCards', () => ({
+  groupCardsKey: (g: string) => ['group-cards', g],
+  useGroupCards: () => ({ isLoading: false, isError: false, isSuccess: true, data: {} }),
+}));
+jest.mock('@/api/cards', () => ({ fetchOpenObjections: async () => [], objectCard: jest.fn(), saveMyCard: jest.fn() }));
+jest.mock('@/api/profile', () => ({ fetchMyProfile: async () => null }));
+
+import CardScreen from '@/app/card/[groupId]/[userId]';
+
+// İtiraz formu ve kart düzenleyici ekranın altında: klavye açılınca alanlar klavyenin
+// altında kalıp yazılamıyordu. Ekran klavye kadar kaymalı ve klavye açıkken dokunuşlar geçmeli.
+test('kart ekranı klavye açılınca içeriği yukarı kaydırır', async () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await render(
+    <QueryClientProvider client={qc}>
+      <CardScreen />
+    </QueryClientProvider>,
+  );
+  const sv = screen.getByTestId("card-screen");
+  expect(sv.props.automaticallyAdjustKeyboardInsets).toBe(true);
+  expect(sv.props.keyboardShouldPersistTaps).toBe('handled');
+});
