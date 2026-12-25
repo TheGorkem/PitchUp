@@ -4,7 +4,7 @@ import { tr } from '@/i18n/tr';
 import { lineWarnings, scoreFromLines, type StatLine } from '@/domain/score';
 import type { TeamSide } from '@/domain/types';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
-import { glass, night, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 export type EntryPlayer = { id: string; name: string; team: TeamSide };
@@ -20,6 +20,8 @@ type Props = {
 const ZERO: Counts = { goals: 0, assists: 0, keyPasses: 0 };
 
 export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const [counts, setCounts] = useState<Record<string, Counts>>(initial ?? {});
   const [tab, setTab] = useState<TeamSide>('A');
   const [keyOn, setKeyOn] = useState(true);
@@ -113,7 +115,7 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { gap: 14, padding: 20 },
   header: { ...glass, borderRadius: radius.card, padding: 20, gap: 10, backgroundColor: 'rgba(52,211,140,0.08)', borderColor: 'rgba(91,227,166,0.2)' },
   kicker: { color: night.green, fontWeight: '700', fontSize: 12, letterSpacing: 1, textAlign: 'center' },
@@ -126,7 +128,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: night.glassStrong },
   toggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
-  track: { width: 44, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.15)' },
+  track: { width: 44, height: 26, borderRadius: 13, backgroundColor: night.line },
   trackOn: { backgroundColor: night.greenSolid },
   row: { ...glass, gap: 10, borderRadius: radius.row, padding: 14 },
   steppers: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -134,12 +136,12 @@ const styles = StyleSheet.create({
   stepper: { alignItems: 'center', gap: 4 },
   small: { fontSize: 11, color: night.textMuted, fontWeight: '600' },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  minus: { width: 36, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  minus: { width: 36, height: 40, borderRadius: 12, backgroundColor: night.fill, alignItems: 'center', justifyContent: 'center' },
   plus: { width: 36, height: 40, borderRadius: 12, backgroundColor: night.green, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontSize: 18, fontWeight: '700', color: night.text },
   count: { minWidth: 22, textAlign: 'center', fontWeight: '700', color: night.text, fontSize: 16 },
-  warn: { color: '#F5B47A', backgroundColor: night.orangeTint, borderRadius: radius.control, padding: 12 },
+  warn: { color: night.orange, backgroundColor: night.orangeTint, borderRadius: radius.control, padding: 12 },
   submit: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
   submitText: { color: '#fff', fontWeight: '700', fontSize: 17 },
   disabled: { opacity: 0.5 },
-});
+}));

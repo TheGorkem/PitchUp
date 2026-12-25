@@ -19,11 +19,13 @@ import { Avatar, FadeInItem, GlassCard, PillSwitch, PressScale, PrimaryButton, P
 import { defaultFormation } from '@/domain/formations';
 import { matchPhase } from '@/domain/score';
 import { currentStep, MATCH_STEPS } from '@/domain/matchSteps';
-import { glass, night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 type Action = { label: string; href: string };
 
 export default function MatchDetail() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const { session } = useSession();
   const q = useMatch(matchId);
@@ -233,6 +235,8 @@ export default function MatchDetail() {
 }
 
 function InfoLine({ icon, text }: { icon: string; text: string }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.infoLine}>
       <View style={styles.infoIcon}>
@@ -243,7 +247,7 @@ function InfoLine({ icon, text }: { icon: string; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   screen: { flex: 1, backgroundColor: night.bg },
   container: { padding: 20, gap: 16 },
   steps: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -256,20 +260,20 @@ const styles = StyleSheet.create({
   label: { color: night.textMuted, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase' },
   when: { color: night.text, fontSize: 22, fontWeight: '700', marginBottom: 12 },
   infoLine: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: night.fill, alignItems: 'center', justifyContent: 'center' },
   infoText: { color: night.textSecondary, fontSize: 15, flex: 1 },
   mapBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
   link: { color: night.green, fontSize: 15, fontWeight: '600' },
   rosterTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 8 },
   rosterText: { color: night.text, fontSize: 15, fontWeight: '600' },
   myStatus: { color: night.green, fontSize: 13, fontWeight: '600' },
-  progressTrack: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  progressTrack: { height: 8, borderRadius: 4, backgroundColor: night.line, overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 4, backgroundColor: night.green },
   muted: { color: night.textMuted, fontSize: 14 },
   listCard: { paddingVertical: 6, paddingHorizontal: 16 },
   listCaption: { color: night.textMuted, fontSize: 13, paddingTop: 10, paddingBottom: 4 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  divider: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
+  divider: { borderTopWidth: 1, borderTopColor: night.fill },
   rowName: { color: night.text, fontSize: 16, fontWeight: '500', flex: 1 },
   danger: { color: night.danger, fontSize: 14, fontWeight: '600' },
   inputWrap: { borderRadius: radius.pill, height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 18, paddingRight: 6, gap: 8 },
@@ -278,5 +282,5 @@ const styles = StyleSheet.create({
   smallBtnText: { color: night.text, fontWeight: '600', fontSize: 15 },
   secondary: { borderRadius: radius.row, padding: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   secondaryText: { color: night.text, fontSize: 16, fontWeight: '600' },
-  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, backgroundColor: 'rgba(15,21,19,0.92)' },
-});
+  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, backgroundColor: night.overlay },
+}));

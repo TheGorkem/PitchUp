@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
-import { nightStackOptions } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function GroupsStack() {
-  return <Stack screenOptions={nightStackOptions} />;
+  const { stackOptions } = useTheme();
+  return <Stack screenOptions={stackOptions} />;
 }

@@ -295,5 +295,11 @@ export const tr = {
     actual: (pa: number, pb: number, aa: number, ab: number) => `Tahmin ${pa}–${pb}, gerçek ${aa}–${ab}`,
     noCardNote: 'Kartı olmayan oyuncular 60 sayıldı.',
   },
+  theme: {
+    title: 'Görünüm',
+    hint: 'Uygulamanın rengini seç. Her tema açık ve koyu olarak kullanılabilir.',
+    pick: (name: string) => `Tema: ${name}`,
+    mode: { system: 'Sistem', light: 'Açık', dark: 'Koyu' },
+  },
   tabs: { groups: 'Gruplar', profile: 'Profil' },
 } as const;

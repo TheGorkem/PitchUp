@@ -10,7 +10,7 @@ import {
 } from '@/domain/formations';
 import type { Position, TeamSide } from '@/domain/types';
 import { Pitch } from './Pitch';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { defaultCard, type CardValues } from '@/domain/cards';
 import { previewMatch } from '@/domain/simulate';
 
@@ -79,6 +79,8 @@ type DragHandlers = {
 
 /** Basılı tutunca (200 ms) sürüklemeye başlar; kısa dokunuş içteki düğmeye gider. */
 function Draggable({ id, enabled, handlers, children }: { id: string; enabled: boolean; handlers: DragHandlers; children: ReactNode }) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   const pan = usePanGesture({
     enabled,
     activateAfterLongPress: 200,
@@ -97,6 +99,8 @@ function Draggable({ id, enabled, handlers, children }: { id: string; enabled: b
 export function TeamBuilder({
   players, playersPerTeam, groupMean, editable, initialFormations, onSave, saving, captains: initialCaptains, captainOf, onSaveMyTeam,
 }: Props) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   // Kaptan modu: yönetici değil ama bir takımın kaptanı; yalnızca o takımın dizilişi ve yerleri değişir.
   const captainMode = !editable && !!captainOf;
   const canEdit = (side: TeamSide | null) => editable || (captainMode && side === captainOf);
@@ -321,7 +325,7 @@ export function TeamBuilder({
         <View style={{ gap: 6 }}>
           <View style={styles.oddsBar}>
             <View style={{ flex: odds.pA, backgroundColor: TEAM_COLORS.A }} />
-            <View style={{ flex: odds.pDraw, backgroundColor: 'rgba(255,255,255,0.25)' }} />
+            <View style={{ flex: odds.pDraw, backgroundColor: night.textFaint }} />
             <View style={{ flex: odds.pB, backgroundColor: TEAM_COLORS.B }} />
           </View>
           <Text testID="odds" style={styles.hint}>{tr.teams.odds(odds.pA, odds.pDraw, odds.pB)}</Text>
@@ -395,8 +399,8 @@ export function TeamBuilder({
   );
 }
 
-const styles = StyleSheet.create({
-  oddsBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.08)' },
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
+  oddsBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: night.fill },
   container: { gap: 16, padding: 20 },
   hint: { color: night.textMuted },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -424,4 +428,4 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, boxShadow: '0px 6px 18px rgba(0,0,0,0.45)',
   },
   ghostText: { color: '#0F1513', fontWeight: '800', fontSize: 13 },
-});
+}));

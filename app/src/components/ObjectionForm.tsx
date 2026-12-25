@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ATTRS, type Attr } from '@/domain/cards';
 import { tr } from '@/i18n/tr';
-import { glass, night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { PrimaryButton } from './Night';
 
 export type ObjectionInput = { attribute: Attr; note: string; suggested: number | null };
 
 /** Geçici karta itiraz: özellik seç, not zorunlu, değer önerisi isteğe bağlı. */
 export function ObjectionForm({ onSubmit, busy }: { onSubmit: (o: ObjectionInput) => void; busy?: boolean }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const [attribute, setAttribute] = useState<Attr>('pace');
   const [note, setNote] = useState('');
   const [suggest, setSuggest] = useState('');
@@ -38,11 +40,11 @@ export function ObjectionForm({ onSubmit, busy }: { onSubmit: (o: ObjectionInput
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   title: { color: night.text, fontSize: 17, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: night.glassStrong },
   chipOn: { backgroundColor: night.green },
   chipText: { color: night.text, fontWeight: '600' },
   input: { borderRadius: radius.control, paddingHorizontal: 16, height: 50, color: night.text, fontSize: 16 },
-});
+}));

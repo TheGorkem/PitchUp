@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PredictionSummary } from '@/api/predictions';
 import { tr } from '@/i18n/tr';
-import { night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { TEAM_COLORS } from './TeamBuilder';
 import { GlassCard, PressScale } from './Night';
 
@@ -19,6 +19,8 @@ export function PredictionsCard({ summary, players, canManage, ended, onSave, on
   saving?: boolean;
   saved?: boolean;
 }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const [goals, setGoals] = useState<Record<string, number>>(summary.mine.goals);
   const [forma, setForma] = useState<string | null>(summary.mine.forma);
   useEffect(() => {
@@ -112,6 +114,8 @@ export function PredictionsCard({ summary, players, canManage, ended, onSave, on
 }
 
 function Step({ label, text, onPress }: { label: string; text: string; onPress: () => void }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable accessibilityLabel={label} hitSlop={6} onPress={onPress} style={styles.step}>
       <Text style={styles.stepText}>{text}</Text>
@@ -122,6 +126,8 @@ function Step({ label, text, onPress }: { label: string; text: string; onPress: 
 function Chips({ players, selected, label, onPick }: {
   players: Player[]; selected: string | null; label: (name: string) => string; onPick: (id: string) => void;
 }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.chips}>
       {players.map((p) => (
@@ -134,7 +140,7 @@ function Chips({ players, selected, label, onPick }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   title: { color: night.text, fontSize: 17, fontWeight: '700' },
   muted: { color: night.textMuted, fontSize: 13, lineHeight: 18 },
   q: { color: night.textSecondary, fontSize: 14, fontWeight: '700' },
@@ -144,7 +150,7 @@ const styles = StyleSheet.create({
   stepText: { color: night.text, fontSize: 18, fontWeight: '700' },
   count: { width: 22, textAlign: 'center', color: night.text, fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { borderRadius: radius.pill, backgroundColor: night.fill, paddingHorizontal: 14, paddingVertical: 8 },
   chipOn: { backgroundColor: night.gold },
   chipText: { color: night.textSecondary, fontWeight: '600' },
   chipTextOn: { color: night.bg, fontWeight: '700' },
@@ -156,4 +162,4 @@ const styles = StyleSheet.create({
   answer: { color: night.gold, fontWeight: '700' },
   rank: { width: 20, color: night.textMuted, fontWeight: '700' },
   points: { color: night.green, fontWeight: '700' },
-});
+}));

@@ -1,14 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { Award } from '@/domain/awards';
 import { tr } from '@/i18n/tr';
-import { night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { GlassCard } from './Night';
 
 const ORDER: Award['category'][] = ['mvp', 'surpriz', 'balon', 'ayaksiz'];
-const COLORS: Record<Award['category'], string> = { mvp: night.gold, surpriz: night.green, balon: '#7cc4ff', ayaksiz: night.danger };
 
 /** Maç sonu ödülleri: her kategorinin birincisi (eşitlikte hepsi) ve oy sayısı. */
 export function Awards({ awards, nameOf }: { awards: Award[]; nameOf: (participantId: string) => string }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
+  const COLORS: Record<Award['category'], string> = { mvp: night.gold, surpriz: night.green, balon: '#4F9BE0', ayaksiz: night.danger };
   if (!awards.length) return null;
   const rows = ORDER.map((cat) => ({ cat, winners: awards.filter((a) => a.category === cat) })).filter((r) => r.winners.length);
   return (
@@ -27,10 +29,10 @@ export function Awards({ awards, nameOf }: { awards: Award[]; nameOf: (participa
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   title: { color: night.text, fontSize: 17, fontWeight: '700' },
-  row: { flexDirection: 'row', alignItems: 'center', borderLeftWidth: 3, borderRadius: radius.control, backgroundColor: 'rgba(255,255,255,0.05)', padding: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', borderLeftWidth: 3, borderRadius: radius.control, backgroundColor: night.fill, padding: 12 },
   cat: { fontSize: 12, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
   name: { color: night.text, fontSize: 16, fontWeight: '700' },
   votes: { color: night.textMuted, fontSize: 13, fontWeight: '600' },
-});
+}));

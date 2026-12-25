@@ -1,15 +1,16 @@
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { tr } from '@/i18n/tr';
-import { night } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
+  const { night } = useTheme();
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: night.green,
-        tabBarInactiveTintColor: '#6B7A73',
-        tabBarStyle: { backgroundColor: night.bgRaised, borderTopColor: 'rgba(255,255,255,0.05)' },
+        tabBarInactiveTintColor: night.textFaint,
+        tabBarStyle: { backgroundColor: night.bgRaised, borderTopColor: night.fill },
       }}>
       <Tabs.Screen
         name="groups"

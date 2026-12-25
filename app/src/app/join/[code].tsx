@@ -4,9 +4,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { joinGroup } from '@/api/groups';
-import { nightText } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function JoinScreen() {
+  const { nightText } = useTheme();
   const { code } = useLocalSearchParams<{ code: string }>();
   const qc = useQueryClient();
   const join = useMutation({

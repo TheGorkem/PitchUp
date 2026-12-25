@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 /** Yerel test verisindeki (supabase/seed.sql) hesaplar. Şifre hepsinde aynı: DEV_PASSWORD. */
 const NAMES = ['Organizatör', 'Emre', 'Burak', 'Can', 'Mert', 'Kerem', 'Onur', 'Serkan', 'Hakan', 'Volkan', 'Tolga', 'Barış', 'Cem', 'Arda'];
@@ -13,6 +13,8 @@ export function devLoginEnabled(flag: string | undefined = process.env.EXPO_PUBL
 }
 
 export function DevLogin({ onPick, disabled }: { onPick: (email: string) => void; disabled?: boolean }) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.box}>
       <Text style={styles.title}>{tr.auth.devTitle}</Text>
@@ -27,9 +29,9 @@ export function DevLogin({ onPick, disabled }: { onPick: (email: string) => void
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   box: { marginTop: 32, gap: 8 },
   title: { color: night.textFaint, textAlign: 'center' },
   row: { gap: 8, paddingHorizontal: 4 },
   chip: { ...glass, borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 14 },
-});
+}));

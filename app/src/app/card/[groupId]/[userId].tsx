@@ -13,10 +13,12 @@ import { PlayerCard } from '@/components/PlayerCard';
 import { CardEditor, type CardInput } from '@/components/CardEditor';
 import { ObjectionForm, type ObjectionInput } from '@/components/ObjectionForm';
 import { GlassCard, PressScale } from '@/components/Night';
-import { glass, night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 /** Oyuncu kartı: kendi kartınsa oluştur/düzenle, başkasınınsa gör ve geçiciyse itiraz et. */
 export default function CardScreen() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const { groupId, userId } = useLocalSearchParams<{ groupId: string; userId: string }>();
   const { session } = useSession();
   const qc = useQueryClient();
@@ -114,11 +116,11 @@ export default function CardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { padding: 20, gap: 16, paddingBottom: 60 },
   title: { color: night.text, fontSize: 18, fontWeight: '700' },
   muted: { color: night.textMuted, fontSize: 14, lineHeight: 20 },
   action: { borderRadius: radius.pill, height: 52, alignItems: 'center', justifyContent: 'center' },
   actionText: { color: night.text, fontSize: 16, fontWeight: '600' },
   objHead: { color: night.text, fontWeight: '700' },
-});
+}));

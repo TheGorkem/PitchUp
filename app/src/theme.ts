@@ -1,67 +1,93 @@
+import { createContext, createElement, useContext, useMemo, type ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
 import type { ChipTone } from '@/domain/groupHub';
-
-/** "Gece yeşili" teması (Superdesign taslağı c84de81e). Şimdilik grup ekranlarında kullanılıyor. */
-export const night = {
-  bg: '#0F1513',
-  bgRaised: '#141B18',
-  glass: 'rgba(255,255,255,0.06)',
-  glassBorder: 'rgba(255,255,255,0.08)',
-  glassStrong: 'rgba(255,255,255,0.12)',
-  text: '#EEF3F0',
-  textSecondary: '#B4C2BB',
-  textMuted: '#8FA39A',
-  textFaint: '#5E6E67',
-  green: '#5BE3A6',
-  greenSolid: '#2FAE73',
-  greenTint: 'rgba(52,211,140,0.15)',
-  orange: '#F5A25D',
-  orangeTint: 'rgba(245,162,93,0.15)',
-  gold: '#F4D35E',
-  goldTint: 'rgba(241,196,15,0.15)',
-  danger: '#F08C7E',
-} as const;
+import { paletteFor, THEMES, type Mode, type Palette } from '@/domain/themes';
 
 export const radius = { card: 26, row: 22, pill: 999, control: 18 } as const;
 
-/** Kartlarda kullanılan yarı saydam "buzlu cam" yüzey. */
-export const glass = {
-  backgroundColor: night.glass,
-  borderWidth: 1,
-  borderColor: night.glassBorder,
-} as const;
-
-/** Ana düğmenin yeşil parıltısı. */
-export const primaryGlow = { boxShadow: '0px 10px 28px rgba(52,211,140,0.35)' } as const;
-
-export const chipColors: Record<ChipTone, { bg: string; fg: string }> = {
-  green: { bg: night.greenTint, fg: night.green },
-  orange: { bg: night.orangeTint, fg: '#F5B47A' },
-  gold: { bg: night.goldTint, fg: night.gold },
-  gray: { bg: 'rgba(255,255,255,0.10)', fg: night.textSecondary },
+export type Glass = { backgroundColor: string; borderWidth: number; borderColor: string };
+export type Theme = {
+  id: string;
+  mode: Mode;
+  /** Etkin tema renkleri. Adı ilk temadan kaldı. */
+  night: Palette;
+  /** Kartlarda kullanılan yüzey (koyuda buzlu cam, açıkta beyaz kart). */
+  glass: Glass;
+  /** Ana düğmenin parıltısı. */
+  primaryGlow: { boxShadow: string };
+  nightText: { color: string };
+  chipColors: Record<ChipTone, { bg: string; fg: string }>;
+  avatarColors: (key: string) => { bg: string; fg: string };
+  stackOptions: {
+    headerTintColor: string;
+    headerTitleStyle: { color: string };
+    headerLargeTitleStyle: { color: string };
+    contentStyle: { backgroundColor: string };
+    headerStyle: { backgroundColor: string };
+    headerShadowVisible: false;
+    statusBarStyle: 'light' | 'dark';
+  };
 };
 
-/** İsimden sabit renk seçen koyu zeminli avatar paleti. */
+/** İsimden sabit renk seçen avatar paleti: [koyu zemin, açık yazı]. Açık temada ters çevrilir. */
 const AVATARS: [string, string][] = [
   ['#1D4D3A', '#7CEBB8'], ['#4D3320', '#F5B47A'], ['#1F3650', '#93C4F2'], ['#3A2A4D', '#C9A9EE'],
   ['#43401C', '#E9DC7A'], ['#4D2330', '#F29BB2'], ['#1C4447', '#7FDCE3'], ['#2E3B22', '#B9E38A'],
 ];
-export function avatarColors(key: string): { bg: string; fg: string } {
-  let h = 0;
-  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const [bg, fg] = AVATARS[h % AVATARS.length];
-  return { bg, fg };
+
+export function buildTheme(id: string, mode: Mode): Theme {
+  const night = paletteFor(id, mode);
+  const dark = mode === 'dark';
+  return {
+    id: THEMES.some((t) => t.id === id) ? id : THEMES[0].id,
+    mode,
+    night,
+    glass: { backgroundColor: night.glass, borderWidth: 1, borderColor: night.glassBorder },
+    primaryGlow: { boxShadow: dark ? `0px 10px 28px ${night.greenTint.replace(/[\d.]+\)$/, '0.35)')}` : '0px 6px 16px rgba(17,24,20,0.12)' },
+    nightText: { color: night.text },
+    chipColors: {
+      green: { bg: night.greenTint, fg: night.green },
+      orange: { bg: night.orangeTint, fg: night.orange },
+      gold: { bg: night.goldTint, fg: night.gold },
+      gray: { bg: night.glassStrong, fg: night.textSecondary },
+    },
+    avatarColors: (key: string) => {
+      let h = 0;
+      for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const [bg, fg] = AVATARS[h % AVATARS.length];
+      return dark ? { bg, fg } : { bg: fg, fg: bg };
+    },
+    stackOptions: {
+      headerTintColor: night.text,
+      headerTitleStyle: { color: night.text },
+      headerLargeTitleStyle: { color: night.text },
+      contentStyle: { backgroundColor: night.bg },
+      headerStyle: { backgroundColor: night.bg },
+      headerShadowVisible: false,
+      statusBarStyle: dark ? 'light' : 'dark',
+    },
+  };
 }
 
-/** Koyu ekranlarda Stack başlığı ve içerik zemini. */
-export const nightStackOptions = {
-  headerTintColor: night.text,
-  headerTitleStyle: { color: night.text },
-  headerLargeTitleStyle: { color: night.text },
-  contentStyle: { backgroundColor: night.bg },
-  headerStyle: { backgroundColor: night.bg },
-  headerShadowVisible: false,
-  statusBarStyle: 'light',
-} as const;
+export const DEFAULT_THEME = buildTheme(THEMES[0].id, 'dark');
+const ThemeContext = createContext<Theme>(DEFAULT_THEME);
 
-/** Koyu zeminde varsayılan yazı. */
-export const nightText = { color: night.text } as const;
+export function ThemeValueProvider({ value, children }: { value: Theme; children: ReactNode }) {
+  return createElement(ThemeContext.Provider, { value }, children);
+}
+
+/** Etkin tema. Sağlayıcı yoksa (testlerde) varsayılan koyu "Gece yeşili". */
+export function useTheme(): Theme {
+  return useContext(ThemeContext);
+}
+
+/** Temaya bağlı stil kancası üretir: renkler değişince stiller yeniden kurulur. */
+type StyleMap = Parameters<typeof StyleSheet.create>[0];
+export function makeStyles<T extends StyleMap>(
+  build: (night: Palette, glass: Glass, primaryGlow: Theme['primaryGlow']) => T & StyleMap,
+): () => Readonly<T> {
+  return function useStyles() {
+    const t = useTheme();
+    return useMemo(() => StyleSheet.create(build(t.night, t.glass, t.primaryGlow)), [t]);
+  };
+}

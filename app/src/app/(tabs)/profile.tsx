@@ -6,9 +6,12 @@ import { tr } from '@/i18n/tr';
 import { fetchMyStats } from '@/api/stats';
 import { StatsCard } from '@/components/Stats';
 import { deleteMyAccount } from '@/api/account';
-import { glass, night, radius } from '@/theme';
+import { ThemePicker } from '@/components/ThemePicker';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export default function Profile() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const q = useQuery({ queryKey: ['my-stats'], queryFn: fetchMyStats });
   const rows = q.data ?? [];
   return (
@@ -25,6 +28,7 @@ export default function Profile() {
           </Pressable>
         </View>
       ))}
+      <ThemePicker />
       <Pressable onPress={() => supabase.auth.signOut()} style={[glass, styles.action]}>
         <Text style={styles.actionText}>{tr.auth.signOut}</Text>
       </Pressable>
@@ -42,7 +46,7 @@ export default function Profile() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   action: { borderRadius: radius.pill, height: 52, alignItems: 'center', justifyContent: 'center' },
   actionText: { color: night.text, fontSize: 16, fontWeight: '600' },
-});
+}));

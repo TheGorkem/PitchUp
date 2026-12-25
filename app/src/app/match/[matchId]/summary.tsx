@@ -9,9 +9,11 @@ import { MatchResults } from '@/components/MatchResults';
 import { Awards } from '@/components/Awards';
 import { fetchAwards } from '@/api/predictions';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
-import { glass, night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export default function SummaryScreen() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const match = useMatch(matchId);
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId) });
@@ -64,15 +66,15 @@ export default function SummaryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { padding: 20, gap: 16 },
   scoreCard: { ...glass, borderRadius: radius.card, padding: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   side: { flex: 1, alignItems: 'center' },
   teamName: { fontSize: 15, fontWeight: '700' },
   score: { fontSize: 44, fontWeight: '800', color: night.text },
   table: { ...glass, borderRadius: radius.card, overflow: 'hidden' },
-  tr: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  tr: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: night.fill },
   th: { fontWeight: '700', color: night.textMuted, fontSize: 12 },
   name: { flex: 1, fontSize: 15, fontWeight: '600' },
   num: { width: 40, textAlign: 'center', color: night.text, fontSize: 15 },
-});
+}));

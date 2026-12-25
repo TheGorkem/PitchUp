@@ -3,13 +3,15 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { validateProfile, type ProfileInput } from '@/domain/profile';
 import type { Position } from '@/domain/types';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 const POSITIONS: Position[] = ['gk', 'def', 'mid', 'fwd'];
 
 type Props = { initial?: Partial<ProfileInput>; onSave: (p: ProfileInput) => void; saving?: boolean };
 
 export function ProfileForm({ initial, onSave, saving }: Props) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   const [displayName, setDisplayName] = useState(initial?.displayName ?? '');
   const [position, setPosition] = useState<Position | null>(initial?.position ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +58,7 @@ export function ProfileForm({ initial, onSave, saving }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { gap: 12, padding: 20 },
   label: { fontWeight: '600', color: night.textMuted, fontSize: 13 },
   input: { ...glass, borderRadius: radius.control, padding: 14, color: night.text, fontSize: 16 },
@@ -66,4 +68,4 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: night.greenTint, borderColor: night.green },
   button: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', marginTop: 8, ...primaryGlow },
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 17 },
-});
+}));

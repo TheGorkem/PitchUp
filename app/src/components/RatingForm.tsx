@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { FUN_CATEGORIES, type FunCategory } from '@/domain/awards';
-import { glass, night, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export type Ratee = { id: string; name: string };
 export type RatingInput = { ratee_participant_id: string; score: number };
@@ -19,6 +19,8 @@ type Props = {
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = null, initialFun = {} }: Props) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const [scores, setScores] = useState<Record<string, number>>({});
   const [mvp, setMvp] = useState<string | null>(initialMvp);
   const [fun, setFun] = useState<Partial<Record<FunCategory, string>>>(initialFun);
@@ -101,7 +103,7 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { padding: 20, gap: 14 },
   intro: { fontSize: 15, color: night.text },
   muted: { color: night.textMuted, fontSize: 13 },
@@ -110,13 +112,13 @@ const styles = StyleSheet.create({
   ratee: { gap: 10 },
   name: { fontWeight: '600', fontSize: 16, color: night.text },
   scale: { flexDirection: 'row', justifyContent: 'space-between' },
-  score: { width: 30, height: 40, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  score: { width: 30, height: 40, borderRadius: 10, backgroundColor: night.fill, alignItems: 'center', justifyContent: 'center' },
   scoreOn: { backgroundColor: night.greenSolid },
   scoreText: { color: night.textSecondary, fontWeight: '600' },
   scoreTextOn: { color: '#fff', fontWeight: '700' },
   done: { color: night.green },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { borderRadius: radius.pill, backgroundColor: night.fill, paddingHorizontal: 14, paddingVertical: 8 },
   mvpOn: { backgroundColor: night.gold },
   funOn: { backgroundColor: night.green },
   cat: { color: night.textSecondary, fontWeight: '700', fontSize: 14, marginTop: 4 },
@@ -124,4 +126,4 @@ const styles = StyleSheet.create({
   submit: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
   submitText: { color: '#fff', fontWeight: '600', fontSize: 17 },
   disabled: { opacity: 0.5 },
-});
+}));

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ATTRS, type Attr, type CardValues } from '@/domain/cards';
 import type { Position } from '@/domain/types';
 import { tr } from '@/i18n/tr';
-import { night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { GlassCard, PillSwitch, PrimaryButton } from './Night';
 
 export type CardInput = { position: Position } & CardValues;
@@ -13,6 +13,8 @@ const POSITIONS: Position[] = ['gk', 'def', 'mid', 'fwd'];
 
 /** Oyuncunun kendi kartını girdiği form. Dokunuş 1, basılı tutma 5 değiştirir. */
 export function CardEditor({ initial, onSave, busy }: { initial: CardInput; onSave: (c: CardInput) => void; busy?: boolean }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const [card, setCard] = useState<CardInput>(initial);
   const bump = (a: Attr, d: number) => setCard((c) => ({ ...c, [a]: clamp(c[a] + d) }));
   return (
@@ -38,6 +40,8 @@ export function CardEditor({ initial, onSave, busy }: { initial: CardInput; onSa
 }
 
 function Step({ label, text, onPress, onLong }: { label: string; text: string; onPress: () => void; onLong: () => void }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onLongPress={onLong} hitSlop={6} style={styles.step}>
       <Text style={styles.stepText}>{text}</Text>
@@ -45,11 +49,11 @@ function Step({ label, text, onPress, onLong }: { label: string; text: string; o
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 10 },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.08)' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: night.fill },
   label: { flex: 1, color: night.text, fontSize: 16, fontWeight: '600' },
   value: { color: night.text, fontSize: 20, fontWeight: '800', width: 36, textAlign: 'center', fontVariant: ['tabular-nums'] },
   step: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: night.glassStrong, alignItems: 'center', justifyContent: 'center' },
   stepText: { color: night.text, fontSize: 22, fontWeight: '600' },
-});
+}));
