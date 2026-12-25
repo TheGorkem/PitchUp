@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -7,8 +8,14 @@ import { usePush } from '@/hooks/usePush';
 import { useSignOutRedirect } from '@/hooks/useSignOutRedirect';
 import { useTheme } from '@/theme';
 import { AppThemeProvider } from '@/hooks/useAppTheme';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { CACHE_BUSTER, PERSIST_MAX_AGE, persister, shouldPersist, wireOnlineManager } from '@/lib/offline';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
+// Çevrimdışı kullanım: son veriler telefona kaydedilir (7 gün), bağlantı yokken onlar gösterilir.
+// gcTime saklama süresinden kısa olursa kaydedilen veri hemen atılır.
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, gcTime: PERSIST_MAX_AGE } } });
+wireOnlineManager();
+const persistOptions = { persister, maxAge: PERSIST_MAX_AGE, buster: CACHE_BUSTER, dehydrateOptions: { shouldDehydrateQuery: shouldPersist } };
 
 export default function RootLayout() {
   return (
@@ -28,7 +35,8 @@ function Root() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: night.bg }}>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions} onSuccess={() => queryClient.resumePausedMutations()}>
+        <OfflineBanner />
         <SignOutRedirect session={session} />
         <ThemeProvider value={navTheme}>
           <Stack screenOptions={{ ...stackOptions, headerBackButtonDisplayMode: 'minimal' }}>
@@ -36,12 +44,12 @@ function Root() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>
         </ThemeProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
 }
 
-/** useSignOutRedirect önbelleğe erişmek için QueryClientProvider'ın içinde çalışmalı. */
+/** useSignOutRedirect önbelleğe erişmek için PersistQueryClientProvider'ın içinde çalışmalı. */
 function SignOutRedirect({ session }: { session: ReturnType<typeof useSession>['session'] }) {
   useSignOutRedirect(session);
   return null;

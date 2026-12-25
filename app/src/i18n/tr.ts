@@ -405,6 +405,10 @@ export const tr = {
     best: (name: string, pts: number) => `En iyisi: ${name} (${pts})`,
     rules: 'Oynadı 1 · Galibiyet 2 · Gol 4 · Asist 3 · Maçın oyuncusu 5 · 8+ puan 2',
   },
+  offline: {
+    title: 'Çevrimdışısın',
+    hint: 'Son kaydedilen bilgiler gösteriliyor. Yaptıkların bağlantı gelince gönderilir; o zamana kadar uygulamayı kapatma.',
+  },
   safety: {
     report: 'Şikayet et',
     reportTitle: (name: string) => `${name} adlı oyuncuyu şikayet et`,

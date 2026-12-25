@@ -19,3 +19,4 @@ jest.mock('react-native-reanimated', () => {
     withSequence: (...v) => v[v.length - 1],
   };
 });
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
