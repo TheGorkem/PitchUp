@@ -1,5 +1,5 @@
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ATTRS, effective, overall, tier, type Attr, type CardValues, type Tier } from '@/domain/cards';
+import { ATTRS, effective, overall, shownOverall, tier, type Attr, type CardValues, type FormSwing, type Tier } from '@/domain/cards';
 import type { Position } from '@/domain/types';
 import { tr } from '@/i18n/tr';
 import { makeStyles, radius, useTheme } from '@/theme';
@@ -24,19 +24,53 @@ export type PlayerCardProps = {
   nickname?: string | null;
   shirtNumber?: number | null;
   photoUrl?: string | null;
+  form?: FormSwing | null;
 };
 
-export function PlayerCard({ name, id, position, base, drops, reasons, status, windowMatches, nickname, shirtNumber, photoUrl }: PlayerCardProps) {
+const score = (n: number) => n.toFixed(1).replace('.', ',');
+
+/** Çatlak çizgileri: kartın üst kenarından inen kırık parçalar [x %, y px, uzunluk, açı]. */
+const CRACKS: [number, number, number, number][] = [
+  [62, 0, 46, 68], [66.5, 43, 34, 122], [61, 72, 52, 58], [69, 116, 40, 104], [66, 155, 58, 72],
+  [66.5, 43, 40, 24], [77, 59, 30, 62], [61, 72, 38, 158], [51, 86, 26, 112], [69, 116, 44, 12], [66, 155, 34, 148],
+];
+
+function Cracks() {
+  const { night } = useTheme();
+  return (
+    <View testID="card-cracks" pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {CRACKS.map(([x, y, len, deg], i) => (
+        <View
+          key={i}
+          style={{
+            position: 'absolute', left: `${x}%`, top: y, width: len, height: i < 5 ? 2.5 : 1.5, borderRadius: 1,
+            backgroundColor: night.danger, opacity: i < 5 ? 0.75 : 0.5, transformOrigin: 'left center', transform: [{ rotate: `${deg}deg` }],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function PlayerCard({ name, id, position, base, drops, reasons, status, windowMatches, nickname, shirtNumber, photoUrl, form }: PlayerCardProps) {
   const { night, glass, primaryGlow } = useTheme();
   const styles = useStyles();
   const eff = effective(base, drops);
-  const o = overall(eff);
+  const before = overall(eff);
+  const o = shownOverall(before, form);
   const c = TIER_COLORS[tier(o)];
+  const crashed = form?.kind === 'crash';
+  const swingColor = crashed ? night.danger : night.green;
   return (
-    <View style={[styles.card, { borderColor: c.edge, backgroundColor: c.tint }]}>
+    <View style={[styles.card, { borderColor: form ? swingColor : c.edge, backgroundColor: c.tint }]}>
+      {crashed ? <Cracks /> : null}
       <View style={styles.top}>
         <View>
-          <Text testID="card-overall" style={[styles.overall, { color: c.edge }]}>{o}</Text>
+          <View style={styles.overallRow} accessible={crashed} accessibilityLabel={crashed ? tr.cards.crashA11y(before, o) : undefined}>
+            <Text testID="card-overall" style={[styles.overall, { color: c.edge }]}>{o}</Text>
+            {form ? <Text testID="card-swing" style={[styles.arrow, { color: swingColor }]}>{crashed ? '▼' : '▲'}</Text> : null}
+            {crashed ? <Text style={styles.before}>{before}</Text> : null}
+          </View>
           <Text style={styles.position}>{tr.profile.positions[position]}</Text>
         </View>
         <View style={[styles.badge, status === 'locked' ? styles.badgeLocked : styles.badgeTemp]}>
@@ -45,6 +79,12 @@ export function PlayerCard({ name, id, position, base, drops, reasons, status, w
           </Text>
         </View>
       </View>
+      {form ? (
+        <View style={[styles.swing, { backgroundColor: night.bg, borderColor: swingColor }]}>
+          <Text style={[styles.swingTitle, { color: swingColor }]}>{tr.cards[form.kind]}</Text>
+          <Text style={styles.swingText}>{tr.cards.swing(score(form.last), score(form.usual))}</Text>
+        </View>
+      ) : null}
       <View style={styles.who}>
         <View>
           <Avatar name={name} id={id} size={64} photoUrl={photoUrl} />
@@ -80,19 +120,29 @@ export function PlayerCard({ name, id, position, base, drops, reasons, status, w
 }
 
 /** Listelerde kullanılan küçük genel puan rozeti. */
-export function OverallBadge({ value }: { value: number }) {
+export function OverallBadge({ value: base, form }: { value: number; form?: FormSwing | null }) {
+  const value = shownOverall(base, form);
   const { night, glass, primaryGlow } = useTheme();
   const styles = useStyles();
   const c = TIER_COLORS[tier(value)];
   return (
     <View style={[styles.mini, { borderColor: c.edge, backgroundColor: c.tint }]}>
-      <Text style={[styles.miniText, { color: c.edge }]}>{value}</Text>
+      <Text style={[styles.miniText, { color: c.edge }]}>
+        {value}
+        {form ? <Text style={{ color: form.kind === 'crash' ? night.danger : night.green }}>{form.kind === 'crash' ? ' ▼' : ' ▲'}</Text> : null}
+      </Text>
     </View>
   );
 }
 
 const useStyles = makeStyles((night, glass, primaryGlow) => ({
-  card: { borderRadius: radius.card, borderWidth: 1.5, padding: 20, gap: 16 },
+  card: { borderRadius: radius.card, borderWidth: 1.5, padding: 20, gap: 16, overflow: 'hidden' },
+  overallRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  arrow: { fontSize: 24, fontWeight: '800' },
+  before: { color: night.textMuted, fontSize: 22, fontWeight: '700', textDecorationLine: 'line-through' },
+  swing: { borderWidth: 1, borderRadius: radius.control, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
+  swingTitle: { fontSize: 15, fontWeight: '800' },
+  swingText: { color: night.textSecondary, fontSize: 13 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   overall: { fontSize: 48, fontWeight: '800', lineHeight: 52, fontVariant: ['tabular-nums'] },
   position: { color: night.textSecondary, fontSize: 14, fontWeight: '600' },

@@ -75,6 +75,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"court_cases": {
+                  Row: {
+                    "accused_participant_id": string,"accuser_participant_id": string,"charge": string,"closes_at": string,"created_at": string,"defense": string | null,"defense_started_at": string | null,"id": string,"match_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accused_participant_id": string,"accuser_participant_id": string,"charge": string,"closes_at"?: string,"created_at"?: string,"defense"?: string | null,"defense_started_at"?: string | null,"id"?: string,"match_id": string
+                  }
+                  Update: {
+                    "accused_participant_id"?: string,"accuser_participant_id"?: string,"charge"?: string,"closes_at"?: string,"created_at"?: string,"defense"?: string | null,"defense_started_at"?: string | null,"id"?: string,"match_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "court_cases_accused_participant_id_fkey"
+      columns: ["accused_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "court_cases_accuser_participant_id_fkey"
+      columns: ["accuser_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "court_cases_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"court_votes": {
+                  Row: {
+                    "case_id": string,"verdict": string,"voter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "case_id": string,"verdict": string,"voter_id": string
+                  }
+                  Update: {
+                    "case_id"?: string,"verdict"?: string,"voter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "court_votes_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "court_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "court_votes_voter_id_fkey"
+      columns: ["voter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"duel_votes": {
                   Row: {
                     "group_id": string,"player_hi": string,"player_lo": string,"updated_at": string,"voter": string,"winner": string
@@ -205,14 +263,14 @@ isOneToOne: false
                   ]
                 },"fun_votes": {
                   Row: {
-                    "category": string,"match_id": string,"nominee_participant_id": string,"voter_participant_id": string
+                    "category": string,"match_id": string,"nominee_participant_id": string | null,"voter_participant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"match_id": string,"nominee_participant_id": string,"voter_participant_id": string
+                    "category": string,"match_id": string,"nominee_participant_id"?: string | null,"voter_participant_id": string
                   }
                   Update: {
-                    "category"?: string,"match_id"?: string,"nominee_participant_id"?: string,"voter_participant_id"?: string
+                    "category"?: string,"match_id"?: string,"nominee_participant_id"?: string | null,"voter_participant_id"?: string
                   }
                   Relationships: [
                     {
@@ -354,6 +412,32 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"match_excuses": {
+                  Row: {
+                    "body": string,"created_at": string,"match_id": string,"participant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"match_id": string,"participant_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"match_id"?: string,"participant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_excuses_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_excuses_participant_id_fkey"
+      columns: ["participant_id"]
+isOneToOne: true
+      referencedRelation: "match_participants"
       referencedColumns: ["id"]
     }
                   ]
@@ -868,6 +952,14 @@ isOneToOne: false
 "_finalize_match":
 { Args: { "p_counts": boolean,"p_match": string,"p_mvp": string,"p_scores": Json }; Returns: undefined
                            },
+"_fun_badges":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"_fun_winners":
+{ Args: { "p_match": string }; Returns: {
+              "category": string,"nominee_participant_id": string,"votes": number
+            }[]
+                           },
 "_going_count":
 { Args: { "p_match": string }; Returns: number
                            },
@@ -882,6 +974,9 @@ isOneToOne: false
                            },
 "_mark_notifications_sent":
 { Args: { "p_ids": (number)[] }; Returns: undefined
+                           },
+"_match_over":
+{ Args: { "p_match": string }; Returns: boolean
                            },
 "_maybe_confirm":
 { Args: { "p_match": string }; Returns: undefined
@@ -931,6 +1026,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"badge_collection":
+{ Args: { "p_group": string,"p_user": string }; Returns: {
+              "badge": string,"times": number
+            }[]
+                           },
 "block_user":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -994,6 +1094,9 @@ isOneToOne: false
 "create_tournament":
 { Args: { "p_fixtures": Json,"p_format": string,"p_group": string,"p_name": string,"p_teams": Json }; Returns: string
                            },
+"delete_case":
+{ Args: { "p_case": string }; Returns: undefined
+                           },
 "delete_goal":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -1032,10 +1135,18 @@ isOneToOne: false
 "link_guest":
 { Args: { "p_participant": string,"p_user": string }; Returns: undefined
                            },
+"list_excuses":
+{ Args: { "p_match": string }; Returns: {
+              "body": string,"participant_id": string
+            }[]
+                           },
 "match_awards":
 { Args: { "p_match": string }; Returns: {
               "category": string,"nominee_participant_id": string,"votes": number
             }[]
+                           },
+"match_court":
+{ Args: { "p_match": string }; Returns: Json
                            },
 "match_predictions":
 { Args: { "p_match": string }; Returns: Json
@@ -1073,6 +1184,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"open_case":
+{ Args: { "p_accused": string,"p_charge": string,"p_match": string }; Returns: string
+                           },
 "raise_dispute":
 { Args: { "p_goal": string,"p_note": string }; Returns: {
               "closed_at": string | null,
@@ -1123,6 +1237,9 @@ isOneToOne: false
                            },
 "respond_score":
 { Args: { "p_match": string,"p_note": string,"p_ok": boolean }; Returns: undefined
+                           },
+"save_excuse":
+{ Args: { "p_body": string,"p_match": string }; Returns: undefined
                            },
 "save_my_card":
 { Args: { "p_card": Json,"p_group": string }; Returns: {
@@ -1191,8 +1308,14 @@ isOneToOne: false
 "shares_group_with":
 { Args: { "u": string }; Returns: boolean
                            },
+"start_defense":
+{ Args: { "p_case": string }; Returns: number
+                           },
 "start_match":
 { Args: { "p_match": string }; Returns: undefined
+                           },
+"submit_defense":
+{ Args: { "p_case": string,"p_text": string }; Returns: undefined
                            },
 "submit_fun_votes":
 { Args: { "p_match": string,"p_votes": Json }; Returns: undefined
@@ -1287,6 +1410,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"vote_case":
+{ Args: { "p_case": string,"p_verdict": string }; Returns: undefined
+                           },
 "vote_duel":
 { Args: { "p_group": string,"p_loser": string,"p_winner": string }; Returns: undefined
                            }

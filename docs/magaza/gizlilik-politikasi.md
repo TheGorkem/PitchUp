@@ -9,6 +9,7 @@ Halısaha uygulaması ("uygulama") arkadaş gruplarının maç düzenlemesi içi
 - **Profil:** görünen adın, isteğe bağlı fotoğrafın ve tercih ettiğin mevki.
 - **Grup ve maç verisi:** üyesi olduğun gruplar, maçlara katılım durumun, takım ve mevki atamaların, kaydedilen goller, asistler ve kilit paslar.
 - **Puanlar:** verdiğin puanlar anonimdir; tek tek puanları kimse, grup yöneticisi de dahil, göremez. Yalnızca hesaplanan ortalama gösterilir.
+- **Eğlence içerikleri:** maç sonu verdiğin rozet oyları anonimdir. Yazdığın bahaneler, açtığın davalar ve savunmaların adınla birlikte grubuna görünür; hesabını silince bunlar da silinir.
 - **Bildirim anahtarı:** bildirim izni verirsen cihazının bildirim anahtarı, sana maç bildirimleri göndermek için.
 
 Konum, rehber, reklam kimliği veya takip verisi toplamayız. Reklam ve üçüncü taraf analiz aracı kullanmayız.

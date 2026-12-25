@@ -89,3 +89,24 @@ export function computeDrops(lines: MatchLine[], now: Date) {
 
 export const effective = (base: CardValues, drops: CardValues): CardValues =>
   Object.fromEntries(ATTRS.map((a) => [a, Math.max(1, base[a] - drops[a])])) as CardValues;
+
+/** Son maçın önceki maçlara göre çöküşü ya da yükselişi. Kart görünümünü etkiler; özellikleri, dengelemeyi ve simülasyonu etkilemez. */
+export type FormSwing = { kind: 'crash' | 'rise'; last: number; usual: number; points: number };
+const SWING_THRESHOLD = 1.5;
+const SWING_MATCHES = 5;
+
+/** Son puanlı maç (30 gün içinde) önceki en az 3, en çok 5 maçın ortalamasından belirgin farklıysa. */
+export function formSwing(lines: MatchLine[], now: Date): FormSwing | null {
+  const rated = lines.filter((l) => l.rating !== null && l.date <= now).sort((a, b) => b.date.getTime() - a.date.getTime());
+  const [latest, ...rest] = rated;
+  const before = rest.slice(0, SWING_MATCHES);
+  if (!latest || before.length < 3 || (now.getTime() - latest.date.getTime()) / DAY >= RECENT_DAYS) return null;
+  const last = latest.rating as number;
+  const usual = avg(before.map((l) => l.rating as number));
+  const diff = last - usual;
+  if (Math.abs(diff) < SWING_THRESHOLD) return null;
+  return { kind: diff < 0 ? 'crash' : 'rise', last, usual, points: Math.min(CAP, Math.round(Math.abs(diff) * PER_RATING_POINT)) };
+}
+
+/** Kartta görünen genel puan: çöküşte geçici düşer, yükselişte artmaz (karar 2026-12-23). */
+export const shownOverall = (o: number, form: FormSwing | null | undefined) => (form?.kind === 'crash' ? Math.max(1, o - form.points) : o);

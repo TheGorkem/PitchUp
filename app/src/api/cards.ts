@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { toAppError } from '@/lib/errors';
 import { tr } from '@/i18n/tr';
-import { computeDrops, effective, overall, type Attr, type CardValues, type MatchLine } from '@/domain/cards';
+import { computeDrops, effective, formSwing, overall, type Attr, type CardValues, type FormSwing, type MatchLine } from '@/domain/cards';
 import type { Position } from '@/domain/types';
 import type { CardInput } from '@/components/CardEditor';
 import type { ObjectionInput } from '@/components/ObjectionForm';
@@ -18,6 +18,7 @@ export type CardView = {
   overall: number;
   status: 'provisional' | 'locked';
   windowMatches: number;
+  form: FormSwing | null;
 };
 
 type CardRow = {
@@ -34,7 +35,7 @@ export function toCardView(row: CardRow, lines: MatchLine[], now = new Date()): 
   const values = effective(base, drops);
   return {
     userId: row.user_id, position: row.position, base, drops, reasons, values, overall: overall(values),
-    status: row.status === 'locked' ? 'locked' : 'provisional', windowMatches: row.window_matches,
+    status: row.status === 'locked' ? 'locked' : 'provisional', windowMatches: row.window_matches, form: formSwing(lines, now),
   };
 }
 

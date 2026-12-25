@@ -71,6 +71,8 @@ export default function MatchDetail() {
   if (phase === 'rating' && iPlayed) actions.push({ label: tr.match.rate, href: `/match/${matchId}/rate` });
   if (phase === 'pending' || phase === 'rating') actions.push({ label: tr.match.approveScore, href: `/match/${matchId}/approve` });
   if (phase === 'rating' || phase === 'results') actions.push({ label: tr.match.summary, href: `/match/${matchId}/summary` });
+  // Maç bitince herkes mahkemeye girebilir.
+  if (match.status === 'ended' || match.status === 'finalized') actions.push({ label: tr.court.title, href: `/match/${matchId}/court` });
   const [primary, ...secondary] = actions;
 
   const person = (p: Participant, i: number) => (

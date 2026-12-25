@@ -12,6 +12,7 @@ jest.mock('@/hooks/useGroupCards', () => ({
   useGroupCards: () => ({ isLoading: false, isError: false, isSuccess: true, data: {} }),
 }));
 jest.mock('@/api/cards', () => ({ fetchOpenObjections: async () => [], objectCard: jest.fn(), saveMyCard: jest.fn() }));
+jest.mock('@/api/predictions', () => ({ fetchBadgeCollection: async () => ({}) }));
 jest.mock('@/api/profile', () => ({ fetchMyProfile: async () => null }));
 jest.mock('@/api/safety', () => ({ fetchMyBlocks: async () => [], reportUser: jest.fn(), blockUser: jest.fn(), unblockUser: jest.fn() }));
 

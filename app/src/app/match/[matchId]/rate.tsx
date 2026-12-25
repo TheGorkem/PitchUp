@@ -7,7 +7,7 @@ import { participantName } from '@/api/matches';
 import { fetchMyMvpVote, fetchMyRatingStatus, submitMvpVote, submitRatings } from '@/api/ratings';
 import { useMatch } from '@/hooks/useMatch';
 import { RatingForm, type RatingInput } from '@/components/RatingForm';
-import { fetchMyFunVotes, submitFunVotes, type FunCategory } from '@/api/predictions';
+import { fetchMyFunVotes, submitFunVotes, type FunVotes } from '@/api/predictions';
 
 export default function RateScreen() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
@@ -17,7 +17,7 @@ export default function RateScreen() {
   const myFun = useQuery({ queryKey: ['fun-votes', matchId], queryFn: () => fetchMyFunVotes(matchId) });
   const [submitted, setSubmitted] = useState(false);
   const submit = useMutation({
-    mutationFn: async ({ scores, mvp, fun }: { scores: RatingInput[]; mvp: string | null; fun: Partial<Record<FunCategory, string>> }) => {
+    mutationFn: async ({ scores, mvp, fun }: { scores: RatingInput[]; mvp: string | null; fun: FunVotes }) => {
       if (scores.length) await submitRatings(matchId, scores);
       if (mvp) await submitMvpVote(matchId, mvp);
       await submitFunVotes(matchId, fun);

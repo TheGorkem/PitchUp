@@ -70,3 +70,17 @@ test('kartta forma numarası, lakap ve fotoğraf görünür', async () => {
   expect(screen.getByText('"Kartal"')).toBeTruthy();
   expect(screen.getByTestId('avatar-photo').props.source).toEqual({ uri: 'https://example.com/k.jpg' });
 });
+
+test('çöküşte kart çatlar, eski puan üstü çizili ve aşağı ok; yükselişte yalnız ok', async () => {
+  const p = { name: 'Volkan', id: 'u10', position: 'def' as const, base, drops: none, reasons: {}, status: 'locked' as const, windowMatches: 3 };
+  await render(<PlayerCard {...p} form={{ kind: 'crash', last: 4, usual: 7, points: 15 }} />);
+  expect(screen.getByTestId('card-overall').props.children).toBe(56);
+  expect(screen.getByText('71')).toBeTruthy();
+  expect(screen.getByText('▼')).toBeTruthy();
+  expect(screen.getByText(tr.cards.crash)).toBeTruthy();
+  expect(screen.getByTestId('card-cracks')).toBeTruthy();
+  await render(<PlayerCard {...p} form={{ kind: 'rise', last: 9, usual: 7, points: 10 }} />);
+  expect(screen.getByTestId('card-overall').props.children).toBe(71);
+  expect(screen.getByText('▲')).toBeTruthy();
+  expect(screen.queryByTestId('card-cracks')).toBeNull();
+});

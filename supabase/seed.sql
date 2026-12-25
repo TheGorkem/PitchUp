@@ -118,6 +118,35 @@ begin
     join public.match_participants n on n.match_id = pm and n.user_id = x.nominee
     join public.match_participants v on v.match_id = pm
       and v.user_id in (select ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid from unnest(x.voters) i);
+  -- Aynı maçta rozetler, günün rezili (Volkan) ve kurtarıcısı (Direk).
+  insert into public.fun_votes (match_id, voter_participant_id, category, nominee_participant_id)
+    select pm, v.id, x.cat, n.id from (values
+      ('rezil', 10, array[1, 2, 3, 6]), ('oksijen', 10, array[1, 4]), ('direk', 6, array[1, 2, 5]), ('cigersiz', 11, array[3, 8, 9]),
+      ('gizli_forvet', 14, array[2, 13]), ('wifi', 4, array[5, 7, 12]), ('taksici', 1, array[2, 3]), ('kurtarici', null, array[1, 6, 13])) x(cat, nominee, voters)
+    left join public.match_participants n on n.match_id = pm and n.user_id = ('d0000000-0000-0000-0000-' || lpad(x.nominee::text, 12, '0'))::uuid
+    join public.match_participants v on v.match_id = pm
+      and v.user_id in (select ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid from unnest(x.voters) i);
+  -- Volkan (10) son maçta çöktü, Tolga (11) parladı: kartlarda çatlak ve yukarı ok.
+  insert into public.match_player_scores (match_id, participant_id, score, rater_count, counts_for_rating)
+    select m.id, p.id, case when m.id <> pm then 7.2 when p.user_id = 'd0000000-0000-0000-0000-000000000010' then 4.6 else 9.1 end, 6, true
+    from public.matches m join public.match_participants p on p.match_id = m.id
+    where m.group_id = g and m.status = 'finalized'
+      and p.user_id in ('d0000000-0000-0000-0000-000000000010', 'd0000000-0000-0000-0000-000000000011');
+  insert into public.match_excuses (participant_id, match_id, body)
+    select p.id, pm, x.body from (values ('d0000000-0000-0000-0000-000000000010'::uuid, 'Rüzgâr ters esti'), ('d0000000-0000-0000-0000-000000000004', 'Belim tutuldu')) x(uid, body)
+    join public.match_participants p on p.match_id = pm and p.user_id = x.uid;
+  -- Mahkeme: karara bağlanmış bir dava (Volkan suçlu) ve sanığı Organizatör olan, savunma bekleyen bir dava.
+  insert into public.court_cases (match_id, accuser_participant_id, accused_participant_id, charge, closes_at, defense_started_at, defense)
+    select pm, a.id, d.id, 'Şu pas verilmez miydi?', now() - interval '1 day', now() - interval '2 days', 'Ayakkabı yeniydi, zemin kaydı'
+    from public.match_participants a, public.match_participants d
+    where a.match_id = pm and d.match_id = pm and a.user_id = 'd0000000-0000-0000-0000-000000000006' and d.user_id = 'd0000000-0000-0000-0000-000000000010';
+  insert into public.court_votes (case_id, voter_id, verdict)
+    select c.id, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid, case when i <= 4 then 'suclu' else 'acidim' end
+    from public.court_cases c, generate_series(1, 5) i;
+  insert into public.court_cases (match_id, accuser_participant_id, accused_participant_id, charge)
+    select pm, a.id, d.id, 'Bu golde kaleci uyudu' from public.match_participants a, public.match_participants d
+    where a.match_id = pm and d.match_id = pm and a.user_id = 'd0000000-0000-0000-0000-000000000003' and d.user_id = 'd0000000-0000-0000-0000-000000000001';
+
   -- Maç 1 (gelecek hafta): birkaç kişi tahmin yaptı; maç başlayana kadar sadece kendi tahminini görür.
   insert into public.goal_predictions (match_id, voter_id, target_participant_id, goals)
     select m1, ('d0000000-0000-0000-0000-' || lpad(v::text, 12, '0'))::uuid, p.id, 1 + (v % 2)

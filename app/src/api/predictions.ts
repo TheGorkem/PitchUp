@@ -1,9 +1,9 @@
 import { supabase } from '@/lib/supabase';
 import { toAppError } from '@/lib/errors';
 import { tr } from '@/i18n/tr';
-import type { Award, FunCategory } from '@/domain/awards';
+import type { Award, FunVotes, MatchBadge } from '@/domain/awards';
 
-export type { Award, FunCategory };
+export type { Award, FunVotes };
 
 export type PredictionSummary = {
   open: boolean;
@@ -36,15 +36,22 @@ export async function setFormaGoal(matchId: string, participant: string | null) 
   if (error) throw toAppError(error, errors);
 }
 
-export async function submitFunVotes(matchId: string, votes: Partial<Record<FunCategory, string>>) {
+export async function submitFunVotes(matchId: string, votes: FunVotes) {
   const { error } = await supabase.rpc('submit_fun_votes', { p_match: matchId, p_votes: votes });
   if (error) throw toAppError(error, errors);
 }
 
-export async function fetchMyFunVotes(matchId: string): Promise<Partial<Record<FunCategory, string>>> {
+export async function fetchMyFunVotes(matchId: string): Promise<FunVotes> {
   const { data, error } = await supabase.rpc('my_fun_votes', { p_match: matchId });
   if (error) throw error;
-  return (data ?? {}) as Partial<Record<FunCategory, string>>;
+  return (data ?? {}) as FunVotes;
+}
+
+/** Oyuncunun gruptaki rozet koleksiyonu. */
+export async function fetchBadgeCollection(groupId: string, userId: string): Promise<Partial<Record<MatchBadge, number>>> {
+  const { data, error } = await supabase.rpc('badge_collection', { p_group: groupId, p_user: userId });
+  if (error) throw error;
+  return Object.fromEntries(data.map((r) => [r.badge, r.times]));
 }
 
 export async function fetchAwards(matchId: string): Promise<Award[]> {
