@@ -1,8 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { tr } from '@/i18n/tr';
 import { balanceTeams, randomTeams, type Pair, type Teams } from '@/domain/balance';
-import { defaultFormation, formationsFor, slotsFor, type FormationKey } from '@/domain/formations';
+import {
+  applyDrop, CUSTOM, defaultFormation, formationsFor, resolveDrop, slotsFor, toCustom,
+  type DropZones, type FormationKey, type Place, type Rect,
+} from '@/domain/formations';
 import type { Position, TeamSide } from '@/domain/types';
 import { Pitch } from './Pitch';
 import { glass, night, nightText, primaryGlow, radius } from '@/theme';
@@ -31,11 +36,15 @@ type Props = {
   saving?: boolean;
 };
 
-type Place = { team: TeamSide | null; slot: string | null };
 export const TEAM_COLORS: Record<TeamSide, string> = { A: '#5BE3A6', B: '#F5A25D' };
 
 /** Takım üyelerini dizilişin yerlerine mevki tercihine göre yerleştirir. */
 export function autoPlace(members: { id: string; position: Position | null }[], formation: FormationKey): Record<string, string | null> {
+  // Serbest dizilişte önce takım boyuna uygun hazır dizilişe yerleştir, sonra o noktaları serbest yer yap.
+  if (formation === CUSTOM) {
+    const base = defaultFormation(Math.max(members.length, 2));
+    return toCustom(base, autoPlace(members, base));
+  }
   const free = slotsFor(formation);
   const out: Record<string, string | null> = {};
   const take = (pred: (pos: Position) => boolean) => {
@@ -52,8 +61,32 @@ export function autoPlace(members: { id: string; position: Position | null }[], 
   return out;
 }
 
+type ViewRef = ComponentRef<typeof View>;
+type DragHandlers = {
+  onStart: (id: string, x: number, y: number) => void;
+  onMove: (x: number, y: number) => void;
+  onEnd: (x: number, y: number, canceled: boolean) => void;
+};
+
+/** Basılı tutunca (200 ms) sürüklemeye başlar; kısa dokunuş içteki düğmeye gider. */
+function Draggable({ id, enabled, handlers, children }: { id: string; enabled: boolean; handlers: DragHandlers; children: ReactNode }) {
+  const pan = usePanGesture({
+    enabled,
+    activateAfterLongPress: 200,
+    runOnJS: true,
+    onActivate: (e) => handlers.onStart(id, e.absoluteX, e.absoluteY),
+    onUpdate: (e) => handlers.onMove(e.absoluteX, e.absoluteY),
+    onDeactivate: (e) => handlers.onEnd(e.absoluteX, e.absoluteY, e.canceled),
+  });
+  return (
+    <GestureDetector gesture={pan}>
+      <View collapsable={false}>{children}</View>
+    </GestureDetector>
+  );
+}
+
 export function TeamBuilder({ players, playersPerTeam, groupMean, editable, initialFormations, onSave, saving }: Props) {
-  const options = formationsFor(playersPerTeam);
+  const options = [...formationsFor(playersPerTeam), CUSTOM];
   const [formation, setFormation] = useState<Record<TeamSide, FormationKey>>({
     A: initialFormations?.A ?? defaultFormation(playersPerTeam),
     B: initialFormations?.B ?? defaultFormation(playersPerTeam),
@@ -65,6 +98,52 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [pairing, setPairing] = useState<string | null | false>(false); // false: kapalı, null: ilk oyuncu bekleniyor
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+
+  // Sürükle bırak: bırakma alanları sürükleme başlarken ölçülür, hayalet rozet parmağı izler.
+  const [dragging, setDragging] = useState<string | null>(null);
+  const dragId = useRef<string | null>(null);
+  const containerRef = useRef<ViewRef>(null);
+  const pitchRefs = { A: useRef<ViewRef>(null), B: useRef<ViewRef>(null) };
+  const teamRefs = { A: useRef<ViewRef>(null), B: useRef<ViewRef>(null) };
+  const unassignedRef = useRef<ViewRef>(null);
+  const zones = useRef<DropZones>({ pitch: {}, team: {} });
+  const origin = useRef({ x: 0, y: 0 });
+  const gx = useSharedValue(0);
+  const gy = useSharedValue(0);
+  const ghostStyle = useAnimatedStyle(() => ({ transform: [{ translateX: gx.value - 40 }, { translateY: gy.value - 18 }] }));
+
+  const measure = (ref: RefObject<ViewRef | null>, set: (r: Rect) => void) =>
+    ref.current?.measureInWindow((x, y, width, height) => set({ x, y, width, height }));
+  const drag: DragHandlers = {
+    onStart: (id, x, y) => {
+      setSelected(null);
+      dragId.current = id;
+      setDragging(id);
+      zones.current = { pitch: {}, team: {} };
+      measure(containerRef, (r) => {
+        origin.current = { x: r.x, y: r.y };
+        gx.value = x - r.x;
+        gy.value = y - r.y;
+      });
+      for (const t of ['A', 'B'] as const) {
+        measure(pitchRefs[t], (r) => (zones.current.pitch[t] = r));
+        measure(teamRefs[t], (r) => (zones.current.team[t] = r));
+      }
+      measure(unassignedRef, (r) => (zones.current.unassigned = r));
+    },
+    onMove: (x, y) => {
+      gx.value = x - origin.current.x;
+      gy.value = y - origin.current.y;
+    },
+    onEnd: (x, y, canceled) => {
+      const id = dragId.current;
+      dragId.current = null;
+      setDragging(null);
+      if (!id || canceled) return;
+      const target = resolveDrop(zones.current, formation, x, y);
+      if (target) setPlaces((prev) => applyDrop(prev, id, target));
+    },
+  };
 
   const applyTeams = (t: Teams) => {
     const next: Record<string, Place> = Object.fromEntries(players.map((p) => [p.id, { team: null, slot: null }]));
@@ -92,13 +171,17 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
   const changeFormation = (side: TeamSide, f: FormationKey) => {
     setFormation((prev) => ({ ...prev, [side]: f }));
     const members = players.filter((p) => places[p.id]?.team === side);
-    const slots = autoPlace(members, f);
+    // Serbeste geçerken herkes durduğu yerde kalır; diğer geçişlerde dizilişe yeniden yerleşir.
+    const slots =
+      f === CUSTOM && formation[side] !== CUSTOM
+        ? toCustom(formation[side], Object.fromEntries(members.map((m) => [m.id, places[m.id].slot])))
+        : autoPlace(members, f);
     setPlaces((prev) => ({ ...prev, ...Object.fromEntries(members.map((m) => [m.id, { team: side, slot: slots[m.id] }])) }));
   };
 
   const chip = (p: BuilderPlayer) => (
+    <Draggable key={p.id} id={p.id} enabled={editable && pairing === false} handlers={drag}>
     <Pressable
-      key={p.id}
       disabled={!editable}
       onPress={() => {
         if (pairing === false) return setSelected(selected === p.id ? null : p.id);
@@ -106,15 +189,16 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
         if (pairing !== p.id) setPairs((prev) => [...prev, [pairing, p.id]]);
         setPairing(false);
       }}
-      style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn]}>
+      style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn, dragging === p.id && { opacity: 0.3 }]}>
       <Text testID="player-name" style={nightText}>{p.name}</Text>
     </Pressable>
+    </Draggable>
   );
 
   const team = (side: TeamSide) => {
     const members = players.filter((p) => places[p.id]?.team === side);
     return (
-      <View key={side} style={styles.team}>
+      <View key={side} ref={teamRefs[side]} collapsable={false} style={styles.team}>
         <View style={styles.teamHeader}>
           <Text style={[styles.teamName, { color: TEAM_COLORS[side] }]}>
             {tr.teams.teamName[side]} · {members.length}
@@ -128,15 +212,19 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
         <View style={styles.row}>
           {options.map((f) => (
             <Pressable key={f} disabled={!editable} onPress={() => changeFormation(side, f)} style={[styles.formation, formation[side] === f && styles.chipOn]}>
-              <Text style={nightText}>{f}</Text>
+              <Text style={nightText}>{f === CUSTOM ? tr.teams.custom : f}</Text>
             </Pressable>
           ))}
         </View>
+        {editable && formation[side] === CUSTOM ? <Text style={styles.hint}>{tr.teams.customHint}</Text> : null}
         <Pitch
+          ref={pitchRefs[side]}
           formation={formation[side]}
           color={TEAM_COLORS[side]}
           players={members.map((m) => ({ id: m.id, name: m.name, slot: places[m.id].slot }))}
           onSlotPress={editable && selected ? (slot) => placeSelected(side, slot) : undefined}
+          draggingId={dragging}
+          wrapToken={editable ? (id, token) => <Draggable id={id} enabled={pairing === false} handlers={drag}>{token}</Draggable> : undefined}
         />
         <View style={styles.row} testID={`team-${side}`}>
           {members.map(chip)}
@@ -168,8 +256,10 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
     onSave(assignments, formation.A, formation.B);
   };
 
+  const ghost = dragging ? byId.get(dragging) : null;
+
   return (
-    <View style={styles.container}>
+    <View ref={containerRef} collapsable={false} style={styles.container}>
       {odds ? (
         <View style={{ gap: 6 }}>
           <View style={styles.oddsBar}>
@@ -216,8 +306,8 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
           ) : null}
         </>
       ) : null}
-      {unassigned.length ? (
-        <View>
+      {unassigned.length || dragging ? (
+        <View ref={unassignedRef} collapsable={false} style={dragging ? styles.dropZone : undefined}>
           <View style={styles.teamHeader}>
             <Text style={styles.teamName}>{tr.match.unassigned}</Text>
             {editable && selected ? (
@@ -237,6 +327,11 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
         <Pressable accessibilityRole="button" disabled={saving} onPress={save} style={styles.save}>
           <Text style={styles.saveText}>{tr.common.save}</Text>
         </Pressable>
+      ) : null}
+      {ghost ? (
+        <Animated.View pointerEvents="none" style={[styles.ghost, ghostStyle]}>
+          <Text numberOfLines={1} style={styles.ghostText}>{ghost.name}</Text>
+        </Animated.View>
       ) : null}
     </View>
   );
@@ -258,4 +353,10 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: night.greenTint, borderColor: night.green },
   save: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', ...primaryGlow },
   saveText: { color: '#fff', fontWeight: '600', fontSize: 17 },
+  dropZone: { borderWidth: 1, borderStyle: 'dashed', borderColor: night.textMuted, borderRadius: radius.card, padding: 10, minHeight: 56 },
+  ghost: {
+    position: 'absolute', left: 0, top: 0, width: 80, height: 36, borderRadius: 18, backgroundColor: night.green,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, boxShadow: '0px 6px 18px rgba(0,0,0,0.45)',
+  },
+  ghostText: { color: '#0F1513', fontWeight: '800', fontSize: 13 },
 });
