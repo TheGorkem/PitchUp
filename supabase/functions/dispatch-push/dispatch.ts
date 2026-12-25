@@ -14,9 +14,15 @@ const when = (iso: unknown) =>
     ? new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
     : '';
 
+const hour = (iso: unknown) =>
+  typeof iso === 'string'
+    ? new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+    : '';
+
 const TEXTS: Record<string, (p: Record<string, unknown>) => [string, string]> = {
   match_created: (p) => ['Yeni maç', `${p.venue ?? 'Saha'}, ${when(p.starts_at)}. Geliyor musun?`],
   reminder: (p) => ['Yarın maç var', `${p.venue ?? 'Saha'}, ${when(p.starts_at)}. Gelemeyeceksen şimdi bildir.`],
+  reminder_soon: (p) => ['Maça 2 saat kaldı', `${p.venue ?? 'Saha'}, saat ${hour(p.starts_at)}. Kramponları unutma!`],
   promoted: () => ['Kadroya girdin', 'Yedekten kadroya geçtin, maçta görüşürüz!'],
   teams_final: () => ['Takımlar belli oldu', 'Hangi takımda ve hangi mevkide olduğuna bak.'],
   teams_need_update: () => ['Takımları güncelle', 'Bir oyuncu çekildi; takımlarda boş yer var.'],

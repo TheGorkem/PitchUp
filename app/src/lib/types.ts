@@ -341,14 +341,14 @@ isOneToOne: false
                   ]
                 },"matches": {
                   Row: {
-                    "captain_a": string | null,"captain_b": string | null,"created_at": string,"created_by": string | null,"ended_at": string | null,"ends_at": string,"fee_note": string | null,"forma_goal_participant_id": string | null,"formation_a": string | null,"formation_b": string | null,"group_id": string,"id": string,"map_url": string | null,"players_per_team": number,"reminder_sent_at": string | null,"score_a": number | null,"score_b": number | null,"score_confirmed_at": string | null,"score_state": string,"score_submitted_at": string | null,"score_submitted_by": string | null,"score_version": number,"scorekeeper_id": string | null,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"teams_locked": boolean,"venue_address": string | null,"venue_name": string
+                    "captain_a": string | null,"captain_b": string | null,"created_at": string,"created_by": string | null,"ended_at": string | null,"ends_at": string,"fee_note": string | null,"forma_goal_participant_id": string | null,"formation_a": string | null,"formation_b": string | null,"group_id": string,"id": string,"map_url": string | null,"players_per_team": number,"reminder_sent_at": string | null,"reminder_soon_sent_at": string | null,"score_a": number | null,"score_b": number | null,"score_confirmed_at": string | null,"score_state": string,"score_submitted_at": string | null,"score_submitted_by": string | null,"score_version": number,"scorekeeper_id": string | null,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"teams_locked": boolean,"venue_address": string | null,"venue_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "captain_a"?: string | null,"captain_b"?: string | null,"created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at": string,"fee_note"?: string | null,"forma_goal_participant_id"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id": string,"id"?: string,"map_url"?: string | null,"players_per_team": number,"reminder_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name": string
+                    "captain_a"?: string | null,"captain_b"?: string | null,"created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at": string,"fee_note"?: string | null,"forma_goal_participant_id"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id": string,"id"?: string,"map_url"?: string | null,"players_per_team": number,"reminder_sent_at"?: string | null,"reminder_soon_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name": string
                   }
                   Update: {
-                    "captain_a"?: string | null,"captain_b"?: string | null,"created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at"?: string,"fee_note"?: string | null,"forma_goal_participant_id"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id"?: string,"id"?: string,"map_url"?: string | null,"players_per_team"?: number,"reminder_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name"?: string
+                    "captain_a"?: string | null,"captain_b"?: string | null,"created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at"?: string,"fee_note"?: string | null,"forma_goal_participant_id"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id"?: string,"id"?: string,"map_url"?: string | null,"players_per_team"?: number,"reminder_sent_at"?: string | null,"reminder_soon_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name"?: string
                   }
                   Relationships: [
                     {
@@ -725,6 +725,7 @@ isOneToOne: false
 "map_url": string | null,
 "players_per_team": number,
 "reminder_sent_at": string | null,
+"reminder_soon_sent_at": string | null,
 "score_a": number | null,
 "score_b": number | null,
 "score_confirmed_at": string | null,
@@ -955,6 +956,7 @@ isOneToOne: false
 "map_url": string | null,
 "players_per_team": number,
 "reminder_sent_at": string | null,
+"reminder_soon_sent_at": string | null,
 "score_a": number | null,
 "score_b": number | null,
 "score_confirmed_at": string | null,
@@ -996,6 +998,7 @@ isOneToOne: false
 "map_url": string | null,
 "players_per_team": number,
 "reminder_sent_at": string | null,
+"reminder_soon_sent_at": string | null,
 "score_a": number | null,
 "score_b": number | null,
 "score_confirmed_at": string | null,

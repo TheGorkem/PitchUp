@@ -89,3 +89,9 @@ Deno.test('skor onayı bildirimleri', () => {
   assertEquals(messageFor('score_pending', { match_id: 'm1' }).data, { match_id: 'm1', kind: 'score_pending' });
   assertEquals(messageFor('score_disputed', { match_id: 'm1' }).title, 'Skora itiraz');
 });
+
+Deno.test('2 saat kala hatırlatması saati ve sahayı söyler', () => {
+  const m = messageFor('reminder_soon', { match_id: 'm1', venue: 'Yıldız', starts_at: '2026-12-19T17:00:00Z' });
+  assertEquals(m.title, 'Maça 2 saat kaldı');
+  assertMatch(m.body, /Yıldız.*20:00/);
+});
