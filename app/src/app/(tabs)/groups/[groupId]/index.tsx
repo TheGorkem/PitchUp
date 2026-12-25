@@ -111,6 +111,13 @@ export default function GroupScreen() {
               </View>
               <SymbolView name="chevron.right" tintColor={night.green} size={16} />
             </PressScale>
+            <PressScale onPress={() => router.push(`/groups/${groupId}/tournaments`)} style={styles.seasonLink}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.seasonTitle}>{tr.tournament.list}</Text>
+                <Text style={styles.muted}>{tr.tournament.listHint}</Text>
+              </View>
+              <SymbolView name="chevron.right" tintColor={night.green} size={16} />
+            </PressScale>
             <Ranking rows={board.data ?? []} />
           </>
         ) : null}
