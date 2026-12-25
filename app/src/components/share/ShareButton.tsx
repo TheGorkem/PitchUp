@@ -2,10 +2,11 @@ import { useState, type RefObject } from 'react';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 import { shareView } from '@/lib/share';
 import { tr } from '@/i18n/tr';
-import { night, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius } from '@/theme';
 
 /** Verilen görünümü resim olarak paylaşan düğme. */
 export function ShareButton({ target, label, dialogTitle }: { target: RefObject<unknown>; label: string; dialogTitle: string }) {
+  const styles = useStyles();
   const [busy, setBusy] = useState(false);
   return (
     <Pressable
@@ -27,7 +28,7 @@ export function ShareButton({ target, label, dialogTitle }: { target: RefObject<
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   button: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', ...primaryGlow },
   text: { color: '#fff', fontWeight: '600', fontSize: 17 },
-});
+}));

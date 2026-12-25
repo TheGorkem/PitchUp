@@ -4,7 +4,7 @@ import { TEAM_COLORS } from '@/components/TeamBuilder';
 import { headlineFor, type Scorer } from '@/domain/headline';
 import type { TeamSide } from '@/domain/types';
 import { tr } from '@/i18n/tr';
-import { night } from '@/theme';
+import { makeStyles } from '@/theme';
 
 type Props = {
   matchId: string;
@@ -21,6 +21,7 @@ export const ResultShareCard = forwardRef<ComponentRef<typeof View>, Props>(func
   { matchId, venue, when, scoreA, scoreB, scorers, mvp },
   ref,
 ) {
+  const styles = useStyles();
   const { title } = headlineFor({ scoreA, scoreB, scorers, mvp, seed: matchId });
   const list = (s: TeamSide) =>
     scorers
@@ -66,7 +67,7 @@ export const ResultShareCard = forwardRef<ComponentRef<typeof View>, Props>(func
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   card: { width: 360, aspectRatio: 9 / 16, backgroundColor: night.bg, padding: 22, justifyContent: 'space-between' },
   block: { gap: 8 },
   paper: { color: night.text, fontSize: 20, fontWeight: '900', letterSpacing: 1 },
@@ -85,4 +86,4 @@ const styles = StyleSheet.create({
   line: { color: night.text, fontSize: 14, fontWeight: '600' },
   lineStat: { color: night.textMuted, fontWeight: '400' },
   brand: { color: night.textFaint, fontSize: 12, textAlign: 'center' },
-});
+}));

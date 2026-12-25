@@ -2,7 +2,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
-import { glass, night, radius } from '@/theme';
+import { makeStyles, radius } from '@/theme';
 import { participantName } from '@/api/matches';
 import { fetchGroupRatings, saveTeams } from '@/api/teams';
 import { useMatch } from '@/hooks/useMatch';
@@ -12,6 +12,7 @@ import { captainSide, saveMyTeam, setCaptains } from '@/api/captains';
 import { TeamBuilder, type Assignment, type Captains, type SlotAssignment } from '@/components/TeamBuilder';
 
 export default function TeamsScreen() {
+  const styles = useStyles();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const q = useMatch(matchId);
   const cards = useGroupCards(q.data?.match.group_id);
@@ -77,7 +78,7 @@ export default function TeamsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   share: { ...glass, borderRadius: radius.pill, height: 52, marginHorizontal: 16, marginBottom: 32, alignItems: 'center', justifyContent: 'center' },
   shareText: { color: night.text, fontWeight: '600', fontSize: 16 },
-});
+}));

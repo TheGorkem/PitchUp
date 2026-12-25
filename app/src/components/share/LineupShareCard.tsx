@@ -5,7 +5,7 @@ import { TEAM_COLORS } from '@/components/TeamBuilder';
 import { pitchSlots, type FormationKey } from '@/domain/formations';
 import type { TeamSide } from '@/domain/types';
 import { tr } from '@/i18n/tr';
-import { night } from '@/theme';
+import { makeStyles } from '@/theme';
 
 export type LineupTeam = { formation: FormationKey; players: PitchPlayer[]; captainId: string | null };
 
@@ -22,6 +22,7 @@ export function fullPitchPoint(side: TeamSide, p: { x: number; y: number }) {
 
 /** Paylaşılacak kadro resmi: iki takım tek sahada karşı karşıya, hikâye oranında (9:16). */
 export const LineupShareCard = forwardRef<ComponentRef<typeof View>, Props>(function LineupShareCard({ venue, when, teams }, ref) {
+  const styles = useStyles();
   const tokens = (side: TeamSide) => {
     const t = teams[side];
     const slots = pitchSlots(t.formation, t.players.map((p) => p.slot));
@@ -75,7 +76,7 @@ export const LineupShareCard = forwardRef<ComponentRef<typeof View>, Props>(func
 });
 
 const line = 'rgba(255,255,255,0.16)';
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   card: { width: 360, aspectRatio: 9 / 16, backgroundColor: night.bg, padding: 18, gap: 6 },
   kicker: { color: night.green, fontSize: 12, fontWeight: '800', letterSpacing: 2 },
   venue: { color: night.text, fontSize: 24, fontWeight: '800' },
@@ -102,4 +103,4 @@ const styles = StyleSheet.create({
     borderRadius: 7, overflow: 'hidden', paddingHorizontal: 4,
   },
   brand: { color: night.textFaint, fontSize: 12, textAlign: 'center' },
-});
+}));

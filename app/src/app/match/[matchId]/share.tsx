@@ -14,10 +14,11 @@ import { ShareButton } from '@/components/share/ShareButton';
 import { defaultFormation } from '@/domain/formations';
 import type { Scorer } from '@/domain/headline';
 import type { TeamSide } from '@/domain/types';
-import { night } from '@/theme';
+import { makeStyles } from '@/theme';
 
 /** Paylaşım resmi: ?kind=lineup kadro, ?kind=result maç sonu manşeti. */
 export default function ShareScreen() {
+  const styles = useStyles();
   const { matchId, kind } = useLocalSearchParams<{ matchId: string; kind?: string }>();
   const result = kind === 'result';
   const q = useMatch(matchId);
@@ -75,6 +76,7 @@ export default function ShareScreen() {
 }
 
 function Empty({ title, text }: { title: string; text: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title }} />
@@ -83,8 +85,8 @@ function Empty({ title, text }: { title: string; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { padding: 16, gap: 16 },
   frame: { alignSelf: 'center', borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: night.glassBorder },
   empty: { color: night.textSecondary, fontSize: 16, textAlign: 'center', marginTop: 40 },
-});
+}));

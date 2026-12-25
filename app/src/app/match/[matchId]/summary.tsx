@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { participantName } from '@/api/matches';
@@ -9,6 +9,7 @@ import { MatchResults } from '@/components/MatchResults';
 import { Awards } from '@/components/Awards';
 import { fetchAwards } from '@/api/predictions';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
+import { PrimaryButton } from '@/components/Night';
 import { makeStyles, radius, useTheme } from '@/theme';
 
 export default function SummaryScreen() {
@@ -61,6 +62,9 @@ export default function SummaryScreen() {
           return p ? participantName(p) : '?';
         }}
       />
+      {m.score_state === 'confirmed' ? (
+        <PrimaryButton label={tr.share.result} onPress={() => router.push(`/match/${matchId}/share?kind=result`)} />
+      ) : null}
       <MatchResults match={m} participants={participants} />
     </ScrollView>
   );
