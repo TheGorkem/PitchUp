@@ -75,6 +75,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"duel_votes": {
+                  Row: {
+                    "group_id": string,"player_hi": string,"player_lo": string,"updated_at": string,"voter": string,"winner": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_id": string,"player_hi": string,"player_lo": string,"updated_at"?: string,"voter": string,"winner": string
+                  }
+                  Update: {
+                    "group_id"?: string,"player_hi"?: string,"player_lo"?: string,"updated_at"?: string,"voter"?: string,"winner"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "duel_votes_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_player_hi_fkey"
+      columns: ["player_hi"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_player_lo_fkey"
+      columns: ["player_lo"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_voter_fkey"
+      columns: ["voter"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_winner_fkey"
+      columns: ["winner"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_disputes": {
                   Row: {
                     "closed_at": string | null,"created_at": string,"goal_event_id": string,"id": string,"note": string | null,"raised_by": string | null,"status": Database["public"]['Enums']["dispute_status"]
@@ -96,6 +140,32 @@ isOneToOne: false
     },{
       foreignKeyName: "event_disputes_raised_by_fkey"
       columns: ["raised_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fantasy_squads": {
+                  Row: {
+                    "created_at": string,"group_id": string,"month": string,"players": (string)[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"month": string,"players": (string)[],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"month"?: string,"players"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fantasy_squads_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fantasy_squads_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -930,6 +1000,11 @@ isOneToOne: false
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"duel_results":
+{ Args: { "p_group": string }; Returns: {
+              "loser": string,"winner": string
+            }[]
+                           },
 "end_match":
 { Args: { "p_match": string }; Returns: undefined
                            },
@@ -1101,6 +1176,9 @@ isOneToOne: false
 "set_captains":
 { Args: { "p_captain_a": string,"p_captain_b": string,"p_match": string }; Returns: undefined
                            },
+"set_fantasy_squad":
+{ Args: { "p_group": string,"p_players": (string)[] }; Returns: undefined
+                           },
 "set_fixture_result":
 { Args: { "p_away": number,"p_fixture": string,"p_home": number,"p_winner": string }; Returns: undefined
                            },
@@ -1208,7 +1286,10 @@ isOneToOne: false
         to: "matches"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"vote_duel":
+{ Args: { "p_group": string,"p_loser": string,"p_winner": string }; Returns: undefined
+                           }
           }
           Enums: {
             "attendance": "going"|"not_going"|"waitlist","dispute_status": "open"|"resolved"|"dismissed"|"expired","group_role": "admin"|"member","group_visibility": "closed"|"open","match_status": "planned"|"live"|"ended"|"finalized","participant_role": "player"|"guest"|"spectator","position": "gk"|"def"|"mid"|"fwd","team_side": "A"|"B"
