@@ -1,7 +1,8 @@
-import { Alert, ScrollView } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
+import { glass, night, radius } from '@/theme';
 import { participantName } from '@/api/matches';
 import { fetchGroupRatings, saveTeams } from '@/api/teams';
 import { useMatch } from '@/hooks/useMatch';
@@ -67,6 +68,16 @@ export default function TeamsScreen() {
         captainOf={myCaptainSide}
         onSaveMyTeam={(f, slots) => saveMine.mutate({ f, slots })}
       />
+      {players.some((p) => p.team) ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push(`/match/${matchId}/share?kind=lineup`)} style={styles.share}>
+          <Text style={styles.shareText}>{tr.share.lineup}</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  share: { ...glass, borderRadius: radius.pill, height: 52, marginHorizontal: 16, marginBottom: 32, alignItems: 'center', justifyContent: 'center' },
+  shareText: { color: night.text, fontWeight: '600', fontSize: 16 },
+});
