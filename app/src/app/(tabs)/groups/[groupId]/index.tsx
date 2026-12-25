@@ -100,7 +100,18 @@ export default function GroupScreen() {
           )
         ) : null}
 
-        {tab === 'ranking' ? <Ranking rows={board.data ?? []} /> : null}
+        {tab === 'ranking' ? (
+          <>
+            <PressScale onPress={() => router.push(`/groups/${groupId}/season`)} style={styles.seasonLink}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.seasonTitle}>{tr.season.open}</Text>
+                <Text style={styles.muted}>{tr.season.openHint}</Text>
+              </View>
+              <SymbolView name="chevron.right" tintColor={night.green} size={16} />
+            </PressScale>
+            <Ranking rows={board.data ?? []} />
+          </>
+        ) : null}
 
         {tab === 'members' ? (
           <GlassCard style={styles.listCard}>
@@ -269,6 +280,8 @@ function Ranking({ rows }: { rows: Parameters<typeof rankLeaderboard>[0] }) {
 }
 
 const useStyles = makeStyles((night, glass, primaryGlow) => ({
+  seasonLink: { ...glass, borderRadius: radius.row, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: night.greenTint, borderColor: night.greenTint },
+  seasonTitle: { color: night.green, fontSize: 16, fontWeight: '700' },
   cardPrompt: { margin: 6, padding: 14, borderRadius: radius.row, backgroundColor: night.greenTint, gap: 4 },
   cardPromptTitle: { color: night.green, fontSize: 16, fontWeight: '700' },
   cardPromptText: { color: night.textSecondary, fontSize: 13, lineHeight: 18 },
