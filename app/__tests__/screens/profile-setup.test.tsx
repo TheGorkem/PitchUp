@@ -16,5 +16,5 @@ test('geçerli adla kayıt kırpılmış adla çağrılır', async () => {
   await fireEvent.changeText(screen.getByLabelText(tr.profile.nameLabel), '  Emre ');
   await fireEvent.press(screen.getByText(tr.profile.positions.gk));
   await fireEvent.press(screen.getByText(tr.common.save));
-  expect(onSave).toHaveBeenCalledWith({ displayName: 'Emre', position: 'gk' });
+  expect(onSave).toHaveBeenCalledWith({ displayName: 'Emre', position: 'gk', nickname: null, shirtNumber: null });
 });

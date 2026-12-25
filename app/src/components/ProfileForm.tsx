@@ -10,32 +10,60 @@ const POSITIONS: Position[] = ['gk', 'def', 'mid', 'fwd'];
 type Props = { initial?: Partial<ProfileInput>; onSave: (p: ProfileInput) => void; saving?: boolean };
 
 export function ProfileForm({ initial, onSave, saving }: Props) {
-  const { night, glass, primaryGlow, nightText } = useTheme();
+  const { night, nightText, mode } = useTheme();
   const styles = useStyles();
   const [displayName, setDisplayName] = useState(initial?.displayName ?? '');
   const [position, setPosition] = useState<Position | null>(initial?.position ?? null);
+  const [nickname, setNickname] = useState(initial?.nickname ?? '');
+  const [number, setNumber] = useState(initial?.shirtNumber ? String(initial.shirtNumber) : '');
   const [error, setError] = useState<string | null>(null);
 
   const submit = () => {
-    const result = validateProfile({ displayName, position });
+    const shirtNumber = number.trim() === '' ? null : Number(number);
+    const nick = nickname.trim() || null;
+    const result = validateProfile({ displayName, position, nickname: nick, shirtNumber });
     if (!result.ok) {
-      setError(result.errors.displayName === 'too_long' ? tr.profile.nameTooLong : tr.profile.nameRequired);
+      const e = result.errors;
+      setError(
+        e.displayName === 'too_long' ? tr.profile.nameTooLong
+        : e.displayName ? tr.profile.nameRequired
+        : e.nickname ? tr.profile.nicknameTooLong
+        : tr.profile.numberRange,
+      );
       return;
     }
     setError(null);
-    onSave({ displayName: displayName.trim(), position });
+    onSave({ displayName: displayName.trim(), position, nickname: nick, shirtNumber });
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{tr.profile.nameLabel}</Text>
-      <TextInput placeholderTextColor={night.textFaint} keyboardAppearance="dark"
+      <TextInput placeholderTextColor={night.textFaint} keyboardAppearance={mode}
         accessibilityLabel={tr.profile.nameLabel}
         placeholder={tr.profile.namePlaceholder}
         value={displayName}
         onChangeText={setDisplayName}
         style={styles.input}
         maxLength={40}
+      />
+      <Text style={styles.label}>{tr.profile.nicknameLabel}</Text>
+      <TextInput placeholderTextColor={night.textFaint}
+        accessibilityLabel={tr.profile.nicknameLabel}
+        placeholder={tr.profile.nicknamePlaceholder}
+        value={nickname}
+        onChangeText={setNickname}
+        style={styles.input}
+        maxLength={30}
+      />
+      <Text style={styles.label}>{tr.profile.numberLabel}</Text>
+      <TextInput placeholderTextColor={night.textFaint}
+        accessibilityLabel={tr.profile.numberLabel}
+        placeholder="10"
+        value={number}
+        onChangeText={(t) => setNumber(t.replace(/[^0-9]/g, '').slice(0, 3))}
+        keyboardType="number-pad"
+        style={[styles.input, { width: 100 }]}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Text style={styles.label}>{tr.profile.positionLabel}</Text>

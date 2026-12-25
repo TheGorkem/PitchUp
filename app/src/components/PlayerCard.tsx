@@ -21,9 +21,12 @@ export type PlayerCardProps = {
   reasons: Partial<Record<Attr, string>>;
   status: 'provisional' | 'locked';
   windowMatches: number;
+  nickname?: string | null;
+  shirtNumber?: number | null;
+  photoUrl?: string | null;
 };
 
-export function PlayerCard({ name, id, position, base, drops, reasons, status, windowMatches }: PlayerCardProps) {
+export function PlayerCard({ name, id, position, base, drops, reasons, status, windowMatches, nickname, shirtNumber, photoUrl }: PlayerCardProps) {
   const { night, glass, primaryGlow } = useTheme();
   const styles = useStyles();
   const eff = effective(base, drops);
@@ -43,8 +46,18 @@ export function PlayerCard({ name, id, position, base, drops, reasons, status, w
         </View>
       </View>
       <View style={styles.who}>
-        <Avatar name={name} id={id} size={64} />
-        <Text style={styles.name} numberOfLines={1}>{name}</Text>
+        <View>
+          <Avatar name={name} id={id} size={64} photoUrl={photoUrl} />
+          {shirtNumber ? (
+            <View style={[styles.number, { backgroundColor: c.edge }]}>
+              <Text style={styles.numberText}>{String(shirtNumber)}</Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={{ alignItems: 'center' }}>
+          <Text style={styles.name} numberOfLines={1}>{name}</Text>
+          {nickname ? <Text style={styles.nickname} numberOfLines={1}>{`"${nickname}"`}</Text> : null}
+        </View>
       </View>
       <View style={styles.grid}>
         {ATTRS.map((a) => (
@@ -89,6 +102,9 @@ const useStyles = makeStyles((night, glass, primaryGlow) => ({
   badgeText: { fontSize: 12, fontWeight: '700' },
   who: { alignItems: 'center', gap: 8 },
   name: { color: night.text, fontSize: 22, fontWeight: '700' },
+  nickname: { color: night.textSecondary, fontSize: 14, fontStyle: 'italic' },
+  number: { position: 'absolute', right: -6, bottom: -4, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: night.bg },
+  numberText: { color: '#0F1513', fontSize: 13, fontWeight: '800' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 },
   attr: { width: '50%', paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   attrValue: { color: night.text, fontSize: 20, fontWeight: '800', width: 30, fontVariant: ['tabular-nums'] },

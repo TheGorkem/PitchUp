@@ -73,7 +73,7 @@ export default function MatchDetail() {
 
   const person = (p: Participant, i: number) => (
     <View key={p.id} style={[styles.listRow, i > 0 && styles.divider]}>
-      <Avatar name={participantName(p)} id={p.user_id ?? p.id} size={34} />
+      <Avatar name={participantName(p)} id={p.user_id ?? p.id} size={34} photoUrl={p.profiles?.avatar_url} />
       <Text style={styles.rowName}>
         {participantName(p)}
         {p.role === 'guest' ? <Text style={styles.muted}>{`  ${tr.match.guest}`}</Text> : null}

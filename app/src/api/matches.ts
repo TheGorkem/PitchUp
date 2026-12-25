@@ -6,7 +6,7 @@ import type { MatchInput } from '@/components/MatchForm';
 
 export type Match = Database['public']['Tables']['matches']['Row'];
 export type Participant = Database['public']['Tables']['match_participants']['Row'] & {
-  profiles: { display_name: string; preferred_position: Database['public']['Enums']['position'] | null } | null;
+  profiles: { display_name: string; preferred_position: Database['public']['Enums']['position'] | null; avatar_url?: string | null } | null;
 };
 export type AttendanceChoice = 'going' | 'not_going' | 'spectator';
 
@@ -47,7 +47,7 @@ export async function fetchMatch(matchId: string): Promise<{ match: Match; parti
     supabase.from('matches').select('*').eq('id', matchId).single(),
     supabase
       .from('match_participants')
-      .select('*, profiles!match_participants_user_id_fkey(display_name, preferred_position)')
+      .select('*, profiles!match_participants_user_id_fkey(display_name, preferred_position, avatar_url)')
       .eq('match_id', matchId)
       .order('responded_at'),
     supabase.rpc('can_manage_match', { m: matchId }),

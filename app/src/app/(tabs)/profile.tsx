@@ -28,6 +28,9 @@ export default function Profile() {
           </Pressable>
         </View>
       ))}
+      <Pressable onPress={() => router.push('/profile-edit')} style={[glass, styles.action]}>
+        <Text style={[styles.actionText, { color: night.green }]}>{tr.profile.editTitle}</Text>
+      </Pressable>
       <ThemePicker />
       <Pressable onPress={() => supabase.auth.signOut()} style={[glass, styles.action]}>
         <Text style={styles.actionText}>{tr.auth.signOut}</Text>

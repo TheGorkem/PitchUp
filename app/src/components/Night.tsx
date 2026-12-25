@@ -1,15 +1,25 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { initials, type Chip } from '@/domain/groupHub';
 import { makeStyles, radius, useTheme } from '@/theme';
 
 /** "Gece yeşili" temasının küçük yapı taşları. */
 
-export function Avatar({ name, id, size = 40 }: { name: string; id?: string; size?: number }) {
-  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+export function Avatar({ name, id, size = 40, photoUrl }: { name: string; id?: string; size?: number; photoUrl?: string | null }) {
+  const { avatarColors } = useTheme();
   const styles = useStyles();
   const c = avatarColors(id ?? name);
+  if (photoUrl) {
+    return (
+      <Image
+        testID="avatar-photo"
+        accessibilityLabel={name}
+        source={{ uri: photoUrl }}
+        style={[styles.avatar, { width: size, height: size, backgroundColor: c.bg }]}
+      />
+    );
+  }
   return (
     <View style={[styles.avatar, { width: size, height: size, backgroundColor: c.bg }]}>
       <Text style={{ color: c.fg, fontWeight: '700', fontSize: size * 0.32 }}>{initials(name)}</Text>

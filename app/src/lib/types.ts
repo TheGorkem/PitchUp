@@ -501,14 +501,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"display_name": string,"id": string,"preferred_position": Database["public"]['Enums']["position"] | null
+                    "avatar_url": string | null,"created_at": string,"display_name": string,"id": string,"nickname": string | null,"preferred_position": Database["public"]['Enums']["position"] | null,"shirt_number": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"display_name": string,"id": string,"preferred_position"?: Database["public"]['Enums']["position"] | null
+                    "avatar_url"?: string | null,"created_at"?: string,"display_name": string,"id": string,"nickname"?: string | null,"preferred_position"?: Database["public"]['Enums']["position"] | null,"shirt_number"?: number | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"preferred_position"?: Database["public"]['Enums']["position"] | null
+                    "avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"nickname"?: string | null,"preferred_position"?: Database["public"]['Enums']["position"] | null,"shirt_number"?: number | null
                   }
                   Relationships: [
                     

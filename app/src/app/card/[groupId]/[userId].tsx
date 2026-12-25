@@ -64,7 +64,8 @@ export default function CardScreen() {
 
       {card && !editing ? (
         <PlayerCard name={name} id={userId} position={card.position} base={card.base} drops={card.drops}
-          reasons={card.reasons} status={card.status} windowMatches={card.windowMatches} />
+          reasons={card.reasons} status={card.status} windowMatches={card.windowMatches}
+          nickname={member?.profiles?.nickname} shirtNumber={member?.profiles?.shirt_number} photoUrl={member?.profiles?.avatar_url} />
       ) : null}
 
       {cards.isSuccess && !card && !isMe ? <Text style={styles.muted}>{tr.cards.noCard}</Text> : null}

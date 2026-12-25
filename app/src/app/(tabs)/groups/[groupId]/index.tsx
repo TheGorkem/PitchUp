@@ -125,7 +125,7 @@ export default function GroupScreen() {
             {members.map((m, i) => (
               <Pressable key={m.user_id} accessibilityRole="button" onPress={() => router.push(`/card/${groupId}/${m.user_id}`)}
                 style={[styles.listRow, i > 0 && styles.divider]}>
-                <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} />
+                <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} photoUrl={m.profiles?.avatar_url} />
                 {cards.data?.[m.user_id] ? <OverallBadge value={cards.data[m.user_id].overall} /> : null}
                 <Text style={styles.rowName}>{m.profiles?.display_name}</Text>
                 {m.role === 'admin' ? (
