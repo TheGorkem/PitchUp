@@ -25,7 +25,7 @@ test('atlanan oyuncular gönderilmez', async () => {
   expect(onSubmit).toHaveBeenCalledWith([
     { ratee_participant_id: 'p2', score: 8 },
     { ratee_participant_id: 'g1', score: 6 },
-  ], null);
+  ], null, {});
 });
 
 test('hiç puan seçilmeden gönderilemez', async () => {
@@ -47,7 +47,7 @@ test('maçın oyuncusu seçilip puanlarla birlikte gönderilir', async () => {
   await fireEvent.press(screen.getByLabelText('Can: 8'));
   await fireEvent.press(screen.getByLabelText(tr.rate.mvpPick('Berk')));
   await fireEvent.press(screen.getByText(tr.rate.submit));
-  expect(onSubmit).toHaveBeenCalledWith([{ ratee_participant_id: 'p2', score: 8 }], 'p3');
+  expect(onSubmit).toHaveBeenCalledWith([{ ratee_participant_id: 'p2', score: 8 }], 'p3', {});
 });
 
 test('sadece maçın oyuncusu seçilerek de gönderilebilir', async () => {
@@ -55,5 +55,20 @@ test('sadece maçın oyuncusu seçilerek de gönderilebilir', async () => {
   await render(<RatingForm ratees={ratees} onSubmit={onSubmit} />);
   await fireEvent.press(screen.getByLabelText(tr.rate.mvpPick('Misafir Ahmet')));
   await fireEvent.press(screen.getByText(tr.rate.submit));
-  expect(onSubmit).toHaveBeenCalledWith([], 'g1');
+  expect(onSubmit).toHaveBeenCalledWith([], 'g1', {});
+});
+
+test('maç sonu eğlence oyları da gönderilir', async () => {
+  const onSubmit = jest.fn();
+  await render(<RatingForm ratees={ratees} onSubmit={onSubmit} />);
+  expect(screen.getByText(tr.awards.cat.ayaksiz)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(tr.rate.funPick(tr.awards.cat.balon, 'Can')));
+  await fireEvent.press(screen.getByLabelText(tr.rate.funPick(tr.awards.cat.ayaksiz, 'Berk')));
+  await fireEvent.press(screen.getByText(tr.rate.submit));
+  expect(onSubmit).toHaveBeenCalledWith([], null, { balon: 'p2', ayaksiz: 'p3' });
+});
+
+test('önceki eğlence oyları seçili gelir', async () => {
+  await render(<RatingForm ratees={ratees} onSubmit={jest.fn()} initialFun={{ surpriz: 'g1' }} />);
+  expect(screen.getByLabelText(tr.rate.funPick(tr.awards.cat.surpriz, 'Misafir Ahmet')).props.accessibilityState).toEqual({ selected: true });
 });

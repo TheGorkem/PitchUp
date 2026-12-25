@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
+import { FUN_CATEGORIES, type FunCategory } from '@/domain/awards';
 import { glass, night, primaryGlow, radius } from '@/theme';
 
 export type Ratee = { id: string; name: string };
@@ -8,17 +9,20 @@ export type RatingInput = { ratee_participant_id: string; score: number };
 
 type Props = {
   ratees: Ratee[];
-  onSubmit: (scores: RatingInput[], mvp: string | null) => void;
+  onSubmit: (scores: RatingInput[], mvp: string | null, fun: Partial<Record<FunCategory, string>>) => void;
   submitted?: boolean;
   saving?: boolean;
   initialMvp?: string | null;
+  initialFun?: Partial<Record<FunCategory, string>>;
 };
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = null }: Props) {
+export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = null, initialFun = {} }: Props) {
   const [scores, setScores] = useState<Record<string, number>>({});
   const [mvp, setMvp] = useState<string | null>(initialMvp);
+  const [fun, setFun] = useState<Partial<Record<FunCategory, string>>>(initialFun);
+  const anyFun = Object.keys(fun).length > 0;
   const chosen = ratees.filter((r) => scores[r.id] !== undefined).map((r) => ({ ratee_participant_id: r.id, score: scores[r.id] }));
   return (
     <View style={styles.container}>
@@ -55,12 +59,42 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
           ))}
         </View>
       </View>
+      <View style={[styles.ratee, styles.card]}>
+        <Text style={styles.name}>{tr.rate.funTitle}</Text>
+        <Text style={styles.muted}>{tr.rate.funHint}</Text>
+        {FUN_CATEGORIES.map((cat) => (
+          <View key={cat} style={{ gap: 6 }}>
+            <Text style={styles.cat}>{tr.awards.cat[cat]}</Text>
+            <Text style={styles.muted}>{tr.awards.hint[cat]}</Text>
+            <View style={styles.chips}>
+              {ratees.map((r) => {
+                const on = fun[cat] === r.id;
+                return (
+                  <Pressable
+                    key={r.id}
+                    accessibilityLabel={tr.rate.funPick(tr.awards.cat[cat], r.name)}
+                    accessibilityState={{ selected: on }}
+                    onPress={() =>
+                      setFun((f) => {
+                        const { [cat]: _, ...rest } = f;
+                        return on ? rest : { ...rest, [cat]: r.id };
+                      })
+                    }
+                    style={[styles.chip, on && styles.funOn]}>
+                    <Text style={on ? styles.mvpTextOn : styles.scoreText}>{r.name}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+      </View>
       {submitted ? <Text style={styles.done}>{tr.rate.afterSubmit}</Text> : null}
       <Pressable
         accessibilityRole="button"
         disabled={saving}
-        onPress={() => (chosen.length || mvp) && onSubmit(chosen, mvp)}
-        style={[styles.submit, primaryGlow, !chosen.length && !mvp && styles.disabled]}>
+        onPress={() => (chosen.length || mvp || anyFun) && onSubmit(chosen, mvp, fun)}
+        style={[styles.submit, primaryGlow, !chosen.length && !mvp && !anyFun && styles.disabled]}>
         <Text style={styles.submitText}>{tr.rate.submit}</Text>
       </Pressable>
     </View>
@@ -84,6 +118,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 8 },
   mvpOn: { backgroundColor: night.gold },
+  funOn: { backgroundColor: night.green },
+  cat: { color: night.textSecondary, fontWeight: '700', fontSize: 14, marginTop: 4 },
   mvpTextOn: { color: night.bg, fontWeight: '700' },
   submit: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
   submitText: { color: '#fff', fontWeight: '600', fontSize: 17 },

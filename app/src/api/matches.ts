@@ -47,7 +47,7 @@ export async function fetchMatch(matchId: string): Promise<{ match: Match; parti
     supabase.from('matches').select('*').eq('id', matchId).single(),
     supabase
       .from('match_participants')
-      .select('*, profiles(display_name, preferred_position)')
+      .select('*, profiles!match_participants_user_id_fkey(display_name, preferred_position)')
       .eq('match_id', matchId)
       .order('responded_at'),
     supabase.rpc('can_manage_match', { m: matchId }),

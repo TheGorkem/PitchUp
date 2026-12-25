@@ -6,6 +6,8 @@ import { participantName } from '@/api/matches';
 import { fetchScoreDetails } from '@/api/score';
 import { useMatch } from '@/hooks/useMatch';
 import { MatchResults } from '@/components/MatchResults';
+import { Awards } from '@/components/Awards';
+import { fetchAwards } from '@/api/predictions';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
 import { glass, night, radius } from '@/theme';
 
@@ -13,6 +15,7 @@ export default function SummaryScreen() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const match = useMatch(matchId);
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId) });
+  const awards = useQuery({ queryKey: ['awards', matchId], queryFn: () => fetchAwards(matchId) });
   if (!match.data || !details.data) return <Stack.Screen options={{ title: tr.match.summary }} />;
   const { match: m, participants } = match.data;
   const lines = details.data.lines
@@ -49,6 +52,13 @@ export default function SummaryScreen() {
           ))}
         </View>
       ) : null}
+      <Awards
+        awards={awards.data ?? []}
+        nameOf={(id) => {
+          const p = participants.find((x) => x.id === id);
+          return p ? participantName(p) : '?';
+        }}
+      />
       <MatchResults match={m} participants={participants} />
     </ScrollView>
   );

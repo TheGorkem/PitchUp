@@ -31,3 +31,19 @@ test('maç kesinleşmişse gerçek skor tahminin yanında', async () => {
   await render(<MatchPreview a={team('a', 70)} b={team('b', 70)} minutes={60} seed={2} actual={[3, 6]} />);
   expect(screen.getByText(/gerçek 3–6/)).toBeTruthy();
 });
+
+test('oyuncu başı beklenen gol ve asist tablosu görünür, dakika yazmaz', async () => {
+  const a = team('a', 60);
+  a[3] = { ...a[3], name: 'Golcü', values: { ...v(60), finishing: 99, shooting: 95 } };
+  await render(<MatchPreview a={a} b={team('b', 60)} minutes={60} seed={5} />);
+  expect(screen.getByText(tr.preview.whoTitle)).toBeTruthy();
+  const first = screen.getAllByTestId('outlook-row')[0];
+  expect(screen.getAllByTestId('outlook-name')[0].props.children).toBe('Golcü');
+  expect(first).toBeTruthy();
+  expect(screen.queryByText(/\d+' /)).toBeNull();
+});
+
+test('örnek maçta oyuncu başı gol ve asist listelenir', async () => {
+  await render(<MatchPreview a={team('a', 85)} b={team('b', 50)} minutes={60} seed={3} />);
+  expect(screen.getAllByTestId('sample-line').length).toBeGreaterThan(0);
+});

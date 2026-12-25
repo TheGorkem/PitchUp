@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { addGuest, participantName, removeParticipant, setAttendance, type AttendanceChoice, type Participant } from '@/api/matches';
 import { useMatch } from '@/hooks/useMatch';
 import { useGroupCards } from '@/hooks/useGroupCards';
 import { MatchPreviewFor } from '@/components/MatchPreview';
+import { PredictionsCard } from '@/components/Predictions';
+import { fetchPredictions, savePredictions, setFormaGoal } from '@/api/predictions';
 import { useSession } from '@/hooks/useSession';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { Pitch } from '@/components/Pitch';
@@ -30,6 +32,13 @@ export default function MatchDetail() {
   const attend = useMutation({ mutationFn: (c: AttendanceChoice) => setAttendance(matchId, c), onError, onSuccess: () => q.refetch() });
   const addG = useMutation({ mutationFn: () => addGuest(matchId, guest), onError, onSuccess: () => { setGuest(''); q.refetch(); } });
   const remove = useMutation({ mutationFn: removeParticipant, onError, onSuccess: () => q.refetch() });
+  const preds = useQuery({ queryKey: ['predictions', matchId], queryFn: () => fetchPredictions(matchId) });
+  const savePreds = useMutation({
+    mutationFn: ({ goals, forma }: { goals: Record<string, number>; forma: string | null }) => savePredictions(matchId, goals, forma),
+    onError,
+    onSuccess: () => preds.refetch(),
+  });
+  const forma = useMutation({ mutationFn: (pid: string | null) => setFormaGoal(matchId, pid), onError, onSuccess: () => preds.refetch() });
 
   if (!q.data) return <Stack.Screen options={{ title: '' }} />;
   const { match, participants, canManage } = q.data;
@@ -162,6 +171,21 @@ export default function MatchDetail() {
               nameOf={(p) => participantName(playing.find((x) => x.id === p.id)!)}
               minutes={Math.max(20, Math.round((new Date(match.ends_at).getTime() - new Date(match.starts_at).getTime()) / 60_000)) || 60}
               actual={match.score_state === 'confirmed' && match.score_a !== null && match.score_b !== null ? [match.score_a, match.score_b] : undefined}
+            />
+          </FadeInItem>
+        ) : null}
+
+        {preds.data && playing.length >= 2 && (me?.attendance === 'going' || !preds.data.open) ? (
+          <FadeInItem index={2}>
+            <PredictionsCard
+              summary={preds.data}
+              players={playing.map((p) => ({ id: p.id, name: participantName(p), team: p.team }))}
+              canManage={canManage}
+              ended={match.status === 'ended' || match.status === 'finalized'}
+              onSave={(goals, f) => savePreds.mutate({ goals, forma: f })}
+              onSetForma={(pid) => forma.mutate(pid)}
+              saving={savePreds.isPending}
+              saved={savePreds.isSuccess}
             />
           </FadeInItem>
         ) : null}
