@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "card_objections": {
+            "blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"card_objections": {
                   Row: {
                     "attribute": string,"closed_at": string | null,"created_at": string,"group_id": string,"id": string,"note": string,"raised_by": string | null,"status": string,"suggested": number | null,"user_id": string
                   }
@@ -565,6 +591,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"group_id": string | null,"id": string,"note": string | null,"reason": string,"reporter_id": string,"target_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id"?: string | null,"id"?: string,"note"?: string | null,"reason": string,"reporter_id": string,"target_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string | null,"id"?: string,"note"?: string | null,"reason"?: string,"reporter_id"?: string,"target_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_target_id_fkey"
+      columns: ["target_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"score_approvals": {
                   Row: {
                     "created_at": string,"decision": string,"match_id": string,"note": string | null,"participant_id": string,"version": number
@@ -690,6 +748,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"block_user":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "can_manage_match":
 { Args: { "m": string }; Returns: boolean
                            },
@@ -788,6 +849,9 @@ isOneToOne: false
 "match_predictions":
 { Args: { "p_match": string }; Returns: Json
                            },
+"my_blocks":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "my_fun_votes":
 { Args: { "p_match": string }; Returns: Json
                            },
@@ -859,6 +923,9 @@ isOneToOne: false
                            },
 "remove_participant":
 { Args: { "p_participant": string }; Returns: undefined
+                           },
+"report_user":
+{ Args: { "p_group": string,"p_note": string,"p_reason": string,"p_user": string }; Returns: undefined
                            },
 "resolve_dispute":
 { Args: { "p_action": string,"p_dispute": string }; Returns: undefined
@@ -980,6 +1047,9 @@ isOneToOne: false
       } },
 "transfer_scorekeeper":
 { Args: { "p_match": string,"p_to_user": string }; Returns: undefined
+                           },
+"unblock_user":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "update_match":
 { Args: { "p_ends_at": string,"p_fee_note": string,"p_map_url": string,"p_match": string,"p_players_per_team": number,"p_starts_at": string,"p_venue_address": string,"p_venue_name": string }; Returns: {

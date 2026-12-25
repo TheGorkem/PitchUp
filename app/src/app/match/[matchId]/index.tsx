@@ -1,3 +1,4 @@
+import { useBlocks } from '@/hooks/useBlocks';
 import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -26,6 +27,7 @@ type Action = { label: string; href: string };
 export default function MatchDetail() {
   const { night, glass, primaryGlow } = useTheme();
   const styles = useStyles();
+  const { isBlocked } = useBlocks();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const { session } = useSession();
   const q = useMatch(matchId);
@@ -73,7 +75,7 @@ export default function MatchDetail() {
 
   const person = (p: Participant, i: number) => (
     <View key={p.id} style={[styles.listRow, i > 0 && styles.divider]}>
-      <Avatar name={participantName(p)} id={p.user_id ?? p.id} size={34} photoUrl={p.profiles?.avatar_url} />
+      <Avatar name={participantName(p)} id={p.user_id ?? p.id} size={34} photoUrl={isBlocked(p.user_id) ? null : p.profiles?.avatar_url} />
       <Text style={styles.rowName}>
         {participantName(p)}
         {p.role === 'guest' ? <Text style={styles.muted}>{`  ${tr.match.guest}`}</Text> : null}

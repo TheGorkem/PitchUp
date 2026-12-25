@@ -31,6 +31,7 @@ const TEXTS: Record<string, (p: Record<string, unknown>) => [string, string]> = 
   score_pending: (p) => ['Skoru onayla', `Yeşiller ${p.score_a ?? '?'}–${p.score_b ?? '?'} Turuncular. Skor ve senin istatistiğin doğru mu?`],
   score_disputed: () => ['Skora itiraz', 'Bir oyuncu girdiğin skora itiraz etti; kontrol edip düzenle.'],
   results_ready: () => ['Puanlar açıklandı', "Maçın puanlarına ve MVP'ye bak."],
+  report: () => ['Yeni şikayet', 'Grubundaki bir oyuncu şikayet edildi. Göz atmak isteyebilirsin.'],
   dispute_raised: () => ['Gol kaydına itiraz', 'Bir gol kaydına itiraz edildi; kontrol et.'],
 };
 

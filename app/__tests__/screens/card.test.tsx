@@ -13,6 +13,7 @@ jest.mock('@/hooks/useGroupCards', () => ({
 }));
 jest.mock('@/api/cards', () => ({ fetchOpenObjections: async () => [], objectCard: jest.fn(), saveMyCard: jest.fn() }));
 jest.mock('@/api/profile', () => ({ fetchMyProfile: async () => null }));
+jest.mock('@/api/safety', () => ({ fetchMyBlocks: async () => [], reportUser: jest.fn(), blockUser: jest.fn(), unblockUser: jest.fn() }));
 
 import CardScreen from '@/app/card/[groupId]/[userId]';
 
@@ -28,4 +29,16 @@ test('kart ekranı klavye açılınca içeriği yukarı kaydırır', async () =>
   const sv = screen.getByTestId("card-screen");
   expect(sv.props.automaticallyAdjustKeyboardInsets).toBe(true);
   expect(sv.props.keyboardShouldPersistTaps).toBe('handled');
+});
+
+test('başkasının kartında şikayet ve engelle düğmeleri var, kendi kartımda yok', async () => {
+  const { tr } = jest.requireActual('@/i18n/tr');
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await render(
+    <QueryClientProvider client={qc}>
+      <CardScreen />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText(tr.safety.report)).toBeTruthy();
+  expect(screen.getByText(tr.safety.block)).toBeTruthy();
 });

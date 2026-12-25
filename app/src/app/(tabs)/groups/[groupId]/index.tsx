@@ -1,3 +1,4 @@
+import { useBlocks } from '@/hooks/useBlocks';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -26,6 +27,7 @@ const part = (iso: string, type: Intl.DateTimeFormatPartTypes) => partsFmt.forma
 export default function GroupScreen() {
   const { night, glass, primaryGlow } = useTheme();
   const styles = useStyles();
+  const { isBlocked } = useBlocks();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { session } = useSession();
   const q = useGroup(groupId);
@@ -125,7 +127,7 @@ export default function GroupScreen() {
             {members.map((m, i) => (
               <Pressable key={m.user_id} accessibilityRole="button" onPress={() => router.push(`/card/${groupId}/${m.user_id}`)}
                 style={[styles.listRow, i > 0 && styles.divider]}>
-                <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} photoUrl={m.profiles?.avatar_url} />
+                <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} photoUrl={isBlocked(m.user_id) ? null : m.profiles?.avatar_url} />
                 {cards.data?.[m.user_id] ? <OverallBadge value={cards.data[m.user_id].overall} /> : null}
                 <Text style={styles.rowName}>{m.profiles?.display_name}</Text>
                 {m.role === 'admin' ? (
