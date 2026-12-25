@@ -37,3 +37,107 @@ export function slotsFor(key: FormationKey): Slot[] {
   });
   return slots;
 }
+
+/** Serbest diziliş: kaleci kalede ('gk'), diğerleri sahada bırakıldıkları yerde ("c:x:y"). */
+export const CUSTOM: FormationKey = 'custom';
+export type Place = { team: 'A' | 'B' | null; slot: string | null };
+
+const clamp = (v: number) => Math.min(0.94, Math.max(0.06, v));
+const round2 = (v: number) => clamp(v).toFixed(2);
+
+export function customSlotId(x: number, y: number): string {
+  return `c:${round2(x)}:${round2(y)}`;
+}
+
+function customPosition(y: number): Position {
+  return y > 0.55 ? 'def' : y > 0.33 ? 'mid' : 'fwd';
+}
+
+/** Bir yerin sahadaki noktası; bilinmeyen yer için null. */
+export function slotPoint(formation: FormationKey, slotId: string | null): Slot | null {
+  if (!slotId) return null;
+  if (slotId === 'gk') return { id: 'gk', x: 0.5, y: 0.92, position: 'gk' };
+  const m = /^c:([\d.]+):([\d.]+)$/.exec(slotId);
+  if (m) {
+    const x = Number(m[1]);
+    const y = Number(m[2]);
+    return { id: slotId, x, y, position: customPosition(y) };
+  }
+  if (formation === CUSTOM) return null;
+  return slotsFor(formation).find((s) => s.id === slotId) ?? null;
+}
+
+/** Sahada çizilecek yerler. Serbest dizilişte kaleci yeri ve oyuncuların kendi yerleri. */
+export function pitchSlots(formation: FormationKey, playerSlots: (string | null)[]): Slot[] {
+  if (formation !== CUSTOM) return slotsFor(formation);
+  const own = playerSlots.filter((s): s is string => !!s && s !== 'gk');
+  return [slotPoint(CUSTOM, 'gk')!, ...own.map((s) => slotPoint(CUSTOM, s)).filter((s): s is Slot => !!s)];
+}
+
+/** Bırakılan noktaya en yakın yer. */
+export function nearestSlot(slots: Slot[], x: number, y: number): string {
+  let best = slots[0];
+  let bestD = Infinity;
+  for (const s of slots) {
+    const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+    if (d < bestD) {
+      best = s;
+      bestD = d;
+    }
+  }
+  return best.id;
+}
+
+/** Hazır dizilişten serbeste geçerken oyuncular durdukları yerde kalır. */
+export function toCustom(formation: FormationKey, slots: Record<string, string | null>): Record<string, string | null> {
+  return Object.fromEntries(
+    Object.entries(slots).map(([id, s]) => {
+      const p = slotPoint(formation, s);
+      return [id, !p ? null : p.id === 'gk' ? 'gk' : customSlotId(p.x, p.y)];
+    }),
+  );
+}
+
+/**
+ * Oyuncuyu bir yere bırakır. Yer doluysa: sürüklenen oyuncu bir takımdan geliyorsa iki oyuncu
+ * takım ve yer değiştirir; takımsızdan geliyorsa eski oyuncu takımında yersiz kalır.
+ */
+export function applyDrop(places: Record<string, Place>, playerId: string, target: Place): Record<string, Place> {
+  const from = places[playerId] ?? { team: null, slot: null };
+  const next = { ...places, [playerId]: target };
+  if (!target.team || !target.slot) return next;
+  const occupant = Object.keys(places).find(
+    (id) => id !== playerId && places[id].team === target.team && places[id].slot === target.slot,
+  );
+  if (occupant) next[occupant] = from.team ? { team: from.team, slot: from.slot } : { team: target.team, slot: null };
+  return next;
+}
+
+export type Rect = { x: number; y: number; width: number; height: number };
+export type DropZones = {
+  pitch: Partial<Record<'A' | 'B', Rect>>;
+  team: Partial<Record<'A' | 'B', Rect>>;
+  unassigned?: Rect | null;
+};
+
+const inside = (r: Rect | null | undefined, x: number, y: number) =>
+  !!r && x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;
+
+/**
+ * Sürüklenen oyuncunun bırakıldığı ekran noktasını takım ve yere çevirir.
+ * Önce saha, sonra takım kartı, sonra takımsızlar alanı; hiçbiri değilse undefined (bırakma iptal).
+ */
+export function resolveDrop(zones: DropZones, formations: Record<'A' | 'B', FormationKey>, x: number, y: number): Place | undefined {
+  for (const team of ['A', 'B'] as const) {
+    const r = zones.pitch[team];
+    if (!r || !inside(r, x, y)) continue;
+    const fx = (x - r.x) / r.width;
+    const fy = (y - r.y) / r.height;
+    if (formations[team] !== CUSTOM) return { team, slot: nearestSlot(slotsFor(formations[team]), fx, fy) };
+    const inGoal = fy > 0.82 && Math.abs(fx - 0.5) < 0.22;
+    return { team, slot: inGoal ? 'gk' : customSlotId(fx, fy) };
+  }
+  for (const team of ['A', 'B'] as const) if (inside(zones.team[team], x, y)) return { team, slot: null };
+  if (inside(zones.unassigned, x, y)) return { team: null, slot: null };
+  return undefined;
+}

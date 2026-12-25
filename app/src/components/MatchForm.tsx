@@ -4,7 +4,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { tr } from '@/i18n/tr';
 import { endFromPickedTime } from '@/domain/matchTime';
 import { formatDateTime, formatTime } from '@/lib/format';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export type MatchInput = {
   venueName: string;
@@ -36,6 +36,8 @@ function pick(value: Date, mode: 'date' | 'time', onChange: (d: Date) => void) {
 }
 
 export function MatchForm({ initial, onSubmit, saving }: Props) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   const [venueName, setVenueName] = useState(initial?.venueName ?? '');
   const [venueAddress, setVenueAddress] = useState(initial?.venueAddress ?? '');
   const [mapUrl, setMapUrl] = useState(initial?.mapUrl ?? '');
@@ -121,7 +123,7 @@ export function MatchForm({ initial, onSubmit, saving }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { gap: 12, padding: 20 },
   input: { ...glass, borderRadius: radius.control, padding: 14, color: night.text, fontSize: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -133,4 +135,4 @@ const styles = StyleSheet.create({
   error: { color: night.danger },
   button: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', marginTop: 8, ...primaryGlow },
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 17 },
-});
+}));

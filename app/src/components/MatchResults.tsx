@@ -4,7 +4,7 @@ import { tr } from '@/i18n/tr';
 import { fetchMatchScores, formatScore } from '@/api/stats';
 import { participantName, type Match, type Participant } from '@/api/matches';
 import { formatDateTime } from '@/lib/format';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export type ResultRow = { id: string; name: string; score: number; isMvp: boolean };
 const DAY = 24 * 3600_000;
@@ -20,6 +20,8 @@ export function ResultsView({
   rows: ResultRow[];
   mvpName?: string;
 }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   if (status !== 'finalized') {
     if (!endedAt) return null;
     return <Text style={styles.muted}>{tr.results.revealAt(formatDateTime(new Date(Date.parse(endedAt) + DAY).toISOString()))}</Text>;
@@ -45,6 +47,8 @@ export function ResultsView({
 }
 
 export function MatchResults({ match, participants }: { match: Match; participants: Participant[] }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const scores = useQuery({
     queryKey: ['scores', match.id],
     queryFn: () => fetchMatchScores(match.id),
@@ -63,7 +67,7 @@ export function MatchResults({ match, participants }: { match: Match; participan
   return <ResultsView status={match.status} endedAt={match.score_confirmed_at} rows={rows} mvpName={mvp ? name(mvp.participant_id) : undefined} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   list: { gap: 8, ...glass, borderRadius: radius.card, padding: 18 },
   h: { fontSize: 13, fontWeight: '600', color: night.textMuted, letterSpacing: 0.6, textTransform: 'uppercase' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
@@ -72,4 +76,4 @@ const styles = StyleSheet.create({
   score: { fontWeight: '700', minWidth: 36, textAlign: 'right', color: night.text, fontSize: 16 },
   muted: { color: night.textMuted },
   mvpHeadline: { fontSize: 20, fontWeight: '800', color: night.gold, backgroundColor: night.goldTint, borderRadius: radius.row, padding: 16, overflow: 'hidden', textAlign: 'center' },
-});
+}));

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { persister } from '@/lib/offline';
 
 /**
  * Oturum açıkken kapanırsa (Çıkış yap, Hesabımı sil, süresi dolan oturum) giriş ekranına
@@ -19,6 +20,7 @@ export function useSignOutRedirect(session: Session | null) {
     if (!had.current) return;
     had.current = false;
     qc.clear();
+    void persister.removeClient();
     router.replace('/sign-in');
   }, [session, qc]);
 }

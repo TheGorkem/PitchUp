@@ -62,3 +62,11 @@ test('itiraz notsuz gönderilmez, notla özellik ve değer gider', async () => {
   await fireEvent.press(screen.getByText(tr.cards.objectSend));
   expect(onSubmit).toHaveBeenCalledWith({ attribute: 'shooting', note: 'Şut 85 fazla', suggested: 70 });
 });
+
+test('kartta forma numarası, lakap ve fotoğraf görünür', async () => {
+  await render(<PlayerCard name="Kerem" id="u6" position="fwd" base={base} drops={none} reasons={{}} status="locked" windowMatches={3}
+    nickname="Kartal" shirtNumber={9} photoUrl="https://example.com/k.jpg" />);
+  expect(screen.getByText('9')).toBeTruthy();
+  expect(screen.getByText('"Kartal"')).toBeTruthy();
+  expect(screen.getByTestId('avatar-photo').props.source).toEqual({ uri: 'https://example.com/k.jpg' });
+});

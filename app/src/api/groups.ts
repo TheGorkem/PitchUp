@@ -36,7 +36,7 @@ export async function fetchMyGroups(): Promise<Group[]> {
 export async function fetchGroup(groupId: string) {
   const [group, members, matches, past] = await Promise.all([
     supabase.from('groups').select('*').eq('id', groupId).single(),
-    supabase.from('group_members').select('role, user_id, profiles(display_name, preferred_position)').eq('group_id', groupId),
+    supabase.from('group_members').select('role, user_id, profiles(display_name, preferred_position, nickname, shirt_number, avatar_url)').eq('group_id', groupId),
     supabase
       .from('matches')
       .select('*')

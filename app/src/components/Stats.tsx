@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { formatRating, formatScore, MIN_RATED_MATCHES } from '@/api/stats';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export type Stats = {
   rating: number | null;
@@ -15,6 +15,8 @@ export type Stats = {
 };
 
 export function StatsCard({ stats, title }: { stats: Stats; title?: string }) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       {title ? <Text style={styles.title}>{title}</Text> : null}
@@ -52,6 +54,8 @@ export function rankLeaderboard(rows: LeaderRow[]): LeaderRow[] {
 }
 
 export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   const ranked = isRanked;
   const sorted = rankLeaderboard(rows);
   return (
@@ -69,15 +73,15 @@ export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   card: { gap: 10, ...glass, borderRadius: radius.card, padding: 18 },
   title: { fontSize: 16, fontWeight: '700', color: night.text },
   row: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   big: { fontSize: 36, fontWeight: '800', color: night.green },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   muted: { color: night.textMuted },
-  lbRow: { flexDirection: 'row', paddingVertical: 10, gap: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  lbRow: { flexDirection: 'row', paddingVertical: 10, gap: 8, borderBottomWidth: 1, borderColor: night.fill },
   rank: { width: 24, color: night.textMuted },
   name: { flex: 1, color: night.text },
   bold: { fontWeight: '700', color: night.text },
-});
+}));

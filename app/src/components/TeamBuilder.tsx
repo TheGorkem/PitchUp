@@ -1,11 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { tr } from '@/i18n/tr';
 import { balanceTeams, randomTeams, type Pair, type Teams } from '@/domain/balance';
-import { defaultFormation, formationsFor, slotsFor, type FormationKey } from '@/domain/formations';
+import {
+  applyDrop, CUSTOM, defaultFormation, formationsFor, resolveDrop, slotsFor, toCustom,
+  type DropZones, type FormationKey, type Place, type Rect,
+} from '@/domain/formations';
 import type { Position, TeamSide } from '@/domain/types';
 import { Pitch } from './Pitch';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { defaultCard, type CardValues } from '@/domain/cards';
 import { previewMatch } from '@/domain/simulate';
 
@@ -18,7 +23,11 @@ export type BuilderPlayer = {
   slot: string | null;
   /** Oyuncu kartının etkin değerleri; kartı yoksa 60 sayılır. */
   card?: CardValues | null;
+  /** Uygulamada hesabı var mı (misafir değil); yalnızca bunlar kaptan olabilir. */
+  hasAccount?: boolean;
 };
+export type Captains = Record<TeamSide, string | null>;
+export type SlotAssignment = { participant_id: string; slot: string | null };
 export type Assignment = { participant_id: string; team: TeamSide; slot: string | null };
 
 type Props = {
@@ -27,15 +36,24 @@ type Props = {
   groupMean: number;
   editable: boolean;
   initialFormations?: { A: FormationKey | null; B: FormationKey | null };
-  onSave: (assignments: Assignment[], formationA: FormationKey, formationB: FormationKey) => void;
+  onSave: (assignments: Assignment[], formationA: FormationKey, formationB: FormationKey, captains: Captains) => void;
   saving?: boolean;
+  /** Seçili kaptanlar (katılımcı id). */
+  captains?: Captains;
+  /** Kullanıcı bu takımın kaptanıysa ve yönetici değilse: yalnızca kendi takımını dizer. */
+  captainOf?: TeamSide | null;
+  onSaveMyTeam?: (formation: FormationKey, slots: SlotAssignment[]) => void;
 };
 
-type Place = { team: TeamSide | null; slot: string | null };
 export const TEAM_COLORS: Record<TeamSide, string> = { A: '#5BE3A6', B: '#F5A25D' };
 
 /** Takım üyelerini dizilişin yerlerine mevki tercihine göre yerleştirir. */
 export function autoPlace(members: { id: string; position: Position | null }[], formation: FormationKey): Record<string, string | null> {
+  // Serbest dizilişte önce takım boyuna uygun hazır dizilişe yerleştir, sonra o noktaları serbest yer yap.
+  if (formation === CUSTOM) {
+    const base = defaultFormation(Math.max(members.length, 2));
+    return toCustom(base, autoPlace(members, base));
+  }
   const free = slotsFor(formation);
   const out: Record<string, string | null> = {};
   const take = (pred: (pos: Position) => boolean) => {
@@ -52,8 +70,44 @@ export function autoPlace(members: { id: string; position: Position | null }[], 
   return out;
 }
 
-export function TeamBuilder({ players, playersPerTeam, groupMean, editable, initialFormations, onSave, saving }: Props) {
-  const options = formationsFor(playersPerTeam);
+type ViewRef = ComponentRef<typeof View>;
+type DragHandlers = {
+  onStart: (id: string, x: number, y: number) => void;
+  onMove: (x: number, y: number) => void;
+  onEnd: (x: number, y: number, canceled: boolean) => void;
+};
+
+/** Basılı tutunca (200 ms) sürüklemeye başlar; kısa dokunuş içteki düğmeye gider. */
+function Draggable({ id, enabled, handlers, children }: { id: string; enabled: boolean; handlers: DragHandlers; children: ReactNode }) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
+  const pan = usePanGesture({
+    enabled,
+    activateAfterLongPress: 200,
+    runOnJS: true,
+    onActivate: (e) => handlers.onStart(id, e.absoluteX, e.absoluteY),
+    onUpdate: (e) => handlers.onMove(e.absoluteX, e.absoluteY),
+    onDeactivate: (e) => handlers.onEnd(e.absoluteX, e.absoluteY, e.canceled),
+  });
+  return (
+    <GestureDetector gesture={pan}>
+      <View collapsable={false}>{children}</View>
+    </GestureDetector>
+  );
+}
+
+export function TeamBuilder({
+  players, playersPerTeam, groupMean, editable, initialFormations, onSave, saving, captains: initialCaptains, captainOf, onSaveMyTeam,
+}: Props) {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
+  // Kaptan modu: yönetici değil ama bir takımın kaptanı; yalnızca o takımın dizilişi ve yerleri değişir.
+  const captainMode = !editable && !!captainOf;
+  const canEdit = (side: TeamSide | null) => editable || (captainMode && side === captainOf);
+  const [captains, setCaptains] = useState<Captains>(initialCaptains ?? { A: null, B: null });
+  const [captainPick, setCaptainPick] = useState<TeamSide | null>(null);
+  const [captainError, setCaptainError] = useState(false);
+  const options = [...formationsFor(playersPerTeam), CUSTOM];
   const [formation, setFormation] = useState<Record<TeamSide, FormationKey>>({
     A: initialFormations?.A ?? defaultFormation(playersPerTeam),
     B: initialFormations?.B ?? defaultFormation(playersPerTeam),
@@ -65,6 +119,54 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [pairing, setPairing] = useState<string | null | false>(false); // false: kapalı, null: ilk oyuncu bekleniyor
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+
+  // Sürükle bırak: bırakma alanları sürükleme başlarken ölçülür, hayalet rozet parmağı izler.
+  const [dragging, setDragging] = useState<string | null>(null);
+  const dragId = useRef<string | null>(null);
+  const containerRef = useRef<ViewRef>(null);
+  const pitchRefs = { A: useRef<ViewRef>(null), B: useRef<ViewRef>(null) };
+  const teamRefs = { A: useRef<ViewRef>(null), B: useRef<ViewRef>(null) };
+  const unassignedRef = useRef<ViewRef>(null);
+  const zones = useRef<DropZones>({ pitch: {}, team: {} });
+  const origin = useRef({ x: 0, y: 0 });
+  const gx = useSharedValue(0);
+  const gy = useSharedValue(0);
+  const ghostStyle = useAnimatedStyle(() => ({ transform: [{ translateX: gx.value - 40 }, { translateY: gy.value - 18 }] }));
+
+  const measure = (ref: RefObject<ViewRef | null>, set: (r: Rect) => void) =>
+    ref.current?.measureInWindow((x, y, width, height) => set({ x, y, width, height }));
+  const drag: DragHandlers = {
+    onStart: (id, x, y) => {
+      setSelected(null);
+      dragId.current = id;
+      setDragging(id);
+      zones.current = { pitch: {}, team: {} };
+      measure(containerRef, (r) => {
+        origin.current = { x: r.x, y: r.y };
+        gx.value = x - r.x;
+        gy.value = y - r.y;
+      });
+      for (const t of ['A', 'B'] as const) {
+        measure(pitchRefs[t], (r) => (zones.current.pitch[t] = r));
+        measure(teamRefs[t], (r) => (zones.current.team[t] = r));
+      }
+      measure(unassignedRef, (r) => (zones.current.unassigned = r));
+    },
+    onMove: (x, y) => {
+      gx.value = x - origin.current.x;
+      gy.value = y - origin.current.y;
+    },
+    onEnd: (x, y, canceled) => {
+      const id = dragId.current;
+      dragId.current = null;
+      setDragging(null);
+      if (!id || canceled) return;
+      const target = resolveDrop(zones.current, formation, x, y);
+      if (!target) return;
+      if (captainMode && (target.team !== captainOf || !target.slot)) return;
+      setPlaces((prev) => applyDrop(prev, id, target));
+    },
+  };
 
   const applyTeams = (t: Teams) => {
     const next: Record<string, Place> = Object.fromEntries(players.map((p) => [p.id, { team: null, slot: null }]));
@@ -92,51 +194,92 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
   const changeFormation = (side: TeamSide, f: FormationKey) => {
     setFormation((prev) => ({ ...prev, [side]: f }));
     const members = players.filter((p) => places[p.id]?.team === side);
-    const slots = autoPlace(members, f);
+    // Serbeste geçerken herkes durduğu yerde kalır; diğer geçişlerde dizilişe yeniden yerleşir.
+    const slots =
+      f === CUSTOM && formation[side] !== CUSTOM
+        ? toCustom(formation[side], Object.fromEntries(members.map((m) => [m.id, places[m.id].slot])))
+        : autoPlace(members, f);
     setPlaces((prev) => ({ ...prev, ...Object.fromEntries(members.map((m) => [m.id, { team: side, slot: slots[m.id] }])) }));
   };
 
+  const isCaptain = (id: string) => captains.A === id || captains.B === id;
+  const pickCaptain = (p: BuilderPlayer) => {
+    const side = captainPick!;
+    if (p.hasAccount === false) return setCaptainError(true);
+    setCaptainError(false);
+    setCaptains((prev) => ({ A: prev.A === p.id ? null : prev.A, B: prev.B === p.id ? null : prev.B, [side]: p.id }));
+    // Kaptan kendi takımında oynar.
+    if (places[p.id]?.team !== side) setPlaces((prev) => applyDrop(prev, p.id, { team: side, slot: null }));
+    setCaptainPick(null);
+  };
+
   const chip = (p: BuilderPlayer) => (
+    <Draggable key={p.id} id={p.id} enabled={canEdit(places[p.id]?.team ?? null) && pairing === false && !captainPick} handlers={drag}>
     <Pressable
-      key={p.id}
-      disabled={!editable}
+      disabled={!canEdit(places[p.id]?.team ?? null)}
+      accessibilityLabel={isCaptain(p.id) ? tr.captain.badge(p.name) : undefined}
       onPress={() => {
+        if (captainPick) return pickCaptain(p);
         if (pairing === false) return setSelected(selected === p.id ? null : p.id);
         if (pairing === null) return setPairing(p.id);
         if (pairing !== p.id) setPairs((prev) => [...prev, [pairing, p.id]]);
         setPairing(false);
       }}
-      style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn]}>
+      style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn, dragging === p.id && { opacity: 0.3 }]}>
       <Text testID="player-name" style={nightText}>{p.name}</Text>
+      {isCaptain(p.id) ? <Text style={styles.armband}>C</Text> : null}
     </Pressable>
+    </Draggable>
   );
 
   const team = (side: TeamSide) => {
     const members = players.filter((p) => places[p.id]?.team === side);
     return (
-      <View key={side} style={styles.team}>
+      <View key={side} ref={teamRefs[side]} collapsable={false} style={styles.team}>
         <View style={styles.teamHeader}>
           <Text style={[styles.teamName, { color: TEAM_COLORS[side] }]}>
             {tr.teams.teamName[side]} · {members.length}
           </Text>
-          {editable && selected ? (
-            <Pressable accessibilityLabel={tr.teams.moveTo(side)} onPress={() => placeSelected(side, null)} style={styles.small}>
-              <Text style={nightText}>+</Text>
-            </Pressable>
-          ) : null}
+          <View style={styles.headerActions}>
+            {editable ? (
+              <Pressable
+                accessibilityLabel={tr.captain.pick(side)}
+                onPress={() => {
+                  setSelected(null);
+                  setCaptainError(false);
+                  setCaptainPick(captainPick === side ? null : side);
+                }}
+                style={[styles.formation, captainPick === side && styles.chipOn]}>
+                <Text style={nightText}>{tr.captain.pickShort}</Text>
+              </Pressable>
+            ) : null}
+            {editable && selected ? (
+              <Pressable accessibilityLabel={tr.teams.moveTo(side)} onPress={() => placeSelected(side, null)} style={styles.small}>
+                <Text style={nightText}>+</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
+        {captainMode && side !== captainOf ? <Text style={styles.hint}>{tr.captain.otherTeam}</Text> : null}
+        {captainPick === side ? <Text style={styles.pickHint}>{tr.captain.pickHint}</Text> : null}
+        {captainPick === side && captainError ? <Text style={styles.error}>{tr.captain.needsAccount}</Text> : null}
         <View style={styles.row}>
           {options.map((f) => (
-            <Pressable key={f} disabled={!editable} onPress={() => changeFormation(side, f)} style={[styles.formation, formation[side] === f && styles.chipOn]}>
-              <Text style={nightText}>{f}</Text>
+            <Pressable key={f} disabled={!canEdit(side)} onPress={() => changeFormation(side, f)} style={[styles.formation, formation[side] === f && styles.chipOn]}>
+              <Text style={nightText}>{f === CUSTOM ? tr.teams.custom : f}</Text>
             </Pressable>
           ))}
         </View>
+        {canEdit(side) && formation[side] === CUSTOM ? <Text style={styles.hint}>{tr.teams.customHint}</Text> : null}
         <Pitch
+          ref={pitchRefs[side]}
           formation={formation[side]}
           color={TEAM_COLORS[side]}
           players={members.map((m) => ({ id: m.id, name: m.name, slot: places[m.id].slot }))}
-          onSlotPress={editable && selected ? (slot) => placeSelected(side, slot) : undefined}
+          onSlotPress={canEdit(side) && selected && (!captainMode || places[selected]?.team === side) ? (slot) => placeSelected(side, slot) : undefined}
+          draggingId={dragging}
+          captainIds={[captains.A, captains.B]}
+          wrapToken={canEdit(side) ? (id, token) => <Draggable id={id} enabled={pairing === false && !captainPick} handlers={drag}>{token}</Draggable> : undefined}
         />
         <View style={styles.row} testID={`team-${side}`}>
           {members.map(chip)}
@@ -161,25 +304,34 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeKey]);
 
+  const saveMine = () => {
+    const side = captainOf!;
+    const slots = players.filter((p) => places[p.id]?.team === side).map((p) => ({ participant_id: p.id, slot: places[p.id].slot }));
+    onSaveMyTeam?.(formation[side], slots);
+  };
+
   const save = () => {
     const assignments: Assignment[] = players
       .filter((p) => places[p.id]?.team)
       .map((p) => ({ participant_id: p.id, team: places[p.id].team!, slot: places[p.id].slot }));
-    onSave(assignments, formation.A, formation.B);
+    onSave(assignments, formation.A, formation.B, captains);
   };
 
+  const ghost = dragging ? byId.get(dragging) : null;
+
   return (
-    <View style={styles.container}>
+    <View ref={containerRef} collapsable={false} style={styles.container}>
       {odds ? (
         <View style={{ gap: 6 }}>
           <View style={styles.oddsBar}>
             <View style={{ flex: odds.pA, backgroundColor: TEAM_COLORS.A }} />
-            <View style={{ flex: odds.pDraw, backgroundColor: 'rgba(255,255,255,0.25)' }} />
+            <View style={{ flex: odds.pDraw, backgroundColor: night.textFaint }} />
             <View style={{ flex: odds.pB, backgroundColor: TEAM_COLORS.B }} />
           </View>
           <Text testID="odds" style={styles.hint}>{tr.teams.odds(odds.pA, odds.pDraw, odds.pB)}</Text>
         </View>
       ) : null}
+      {captainMode ? <Text style={styles.hint}>{tr.captain.yourTeam(tr.teams.teamName[captainOf!])}</Text> : null}
       {editable ? (
         <>
           <Text style={styles.hint}>{tr.teams.hint}</Text>
@@ -216,8 +368,8 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
           ) : null}
         </>
       ) : null}
-      {unassigned.length ? (
-        <View>
+      {unassigned.length || dragging ? (
+        <View ref={unassignedRef} collapsable={false} style={dragging ? styles.dropZone : undefined}>
           <View style={styles.teamHeader}>
             <Text style={styles.teamName}>{tr.match.unassigned}</Text>
             {editable && selected ? (
@@ -233,17 +385,22 @@ export function TeamBuilder({ players, playersPerTeam, groupMean, editable, init
       ) : null}
       {team('A')}
       {team('B')}
-      {editable ? (
-        <Pressable accessibilityRole="button" disabled={saving} onPress={save} style={styles.save}>
+      {editable || captainMode ? (
+        <Pressable accessibilityRole="button" disabled={saving} onPress={captainMode ? saveMine : save} style={styles.save}>
           <Text style={styles.saveText}>{tr.common.save}</Text>
         </Pressable>
+      ) : null}
+      {ghost ? (
+        <Animated.View pointerEvents="none" style={[styles.ghost, ghostStyle]}>
+          <Text numberOfLines={1} style={styles.ghostText}>{ghost.name}</Text>
+        </Animated.View>
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  oddsBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.08)' },
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
+  oddsBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: night.fill },
   container: { gap: 16, padding: 20 },
   hint: { color: night.textMuted },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -253,9 +410,22 @@ const styles = StyleSheet.create({
   teamName: { fontSize: 17, fontWeight: '700', color: night.text },
   small: { ...glass, borderRadius: 16, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   formation: { ...glass, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
-  chip: { ...glass, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { ...glass, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center' },
   pair: { flexDirection: 'row', gap: 6 },
   chipOn: { backgroundColor: night.greenTint, borderColor: night.green },
   save: { backgroundColor: night.greenSolid, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center', ...primaryGlow },
   saveText: { color: '#fff', fontWeight: '600', fontSize: 17 },
-});
+  headerActions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  armband: {
+    marginLeft: 6, fontSize: 11, fontWeight: '800', color: '#0F1513', backgroundColor: '#F2C94C',
+    borderRadius: 8, overflow: 'hidden', paddingHorizontal: 5, paddingVertical: 1,
+  },
+  error: { color: '#F28B82' },
+  pickHint: { color: '#F2C94C', fontWeight: '600' },
+  dropZone: { borderWidth: 1, borderStyle: 'dashed', borderColor: night.textMuted, borderRadius: radius.card, padding: 10, minHeight: 56 },
+  ghost: {
+    position: 'absolute', left: 0, top: 0, width: 80, height: 36, borderRadius: 18, backgroundColor: night.green,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, boxShadow: '0px 6px 18px rgba(0,0,0,0.45)',
+  },
+  ghostText: { color: '#0F1513', fontWeight: '800', fontSize: 13 },
+}));

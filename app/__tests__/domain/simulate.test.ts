@@ -1,4 +1,4 @@
-import { mulberry32, previewMatch, simulateMatch, teamPower, type SimPlayer } from '@/domain/simulate';
+import { mulberry32, previewMatch, simulateMatch, tallyMatch, teamPower, type SimPlayer } from '@/domain/simulate';
 import type { CardValues } from '@/domain/cards';
 
 const vals = (n: number): CardValues => ({ pace: n, stamina: n, shooting: n, finishing: n, passing: n, defending: n });
@@ -65,5 +65,44 @@ describe('teamPower', () => {
     const withGk = team('a', 60);
     withGk[0] = { ...withGk[0], values: { ...vals(60), defending: 60, pace: 99, stamina: 99, shooting: 99, finishing: 99, passing: 99 } };
     expect(teamPower(withGk).defense).toBeGreaterThan(teamPower(team('a', 60)).defense);
+  });
+
+  it('her oyuncu için ortalama gol, asist ve gol atma ihtimali verir', () => {
+    const a = team('a', 60);
+    a[3] = { ...a[3], name: 'Golcü', values: { ...vals(60), finishing: 99, shooting: 95 } };
+    a[4] = { ...a[4], name: 'Pasör', values: { ...vals(60), passing: 99 } };
+    const p = previewMatch(a, team('b', 60), 60, 1000, 5);
+    expect(p.players).toHaveLength(14);
+    const top = p.players[0];
+    expect(top.name).toBe('Golcü');
+    expect(top.side).toBe('A');
+    expect(top.goals).toBeGreaterThan(0.5);
+    expect(top.scoreChance).toBeGreaterThan(30);
+    expect(top.scoreChance).toBeLessThanOrEqual(100);
+    const passer = p.players.find((x) => x.name === 'Pasör')!;
+    const others = p.players.filter((x) => x.side === 'A' && x.name !== 'Pasör');
+    expect(passer.assists).toBeGreaterThan(Math.max(...others.map((x) => x.assists)));
+  });
+
+  it('oyuncular beklenen gol+asiste göre sıralı', () => {
+    const p = previewMatch(team('a', 70), team('b', 60), 60, 300, 9);
+    for (let i = 1; i < p.players.length; i++) {
+      expect(p.players[i - 1].goals + p.players[i - 1].assists).toBeGreaterThanOrEqual(p.players[i].goals + p.players[i].assists);
+    }
+  });
+});
+
+describe('tallyMatch', () => {
+  it('olayları dakikasız oyuncu başı gol ve asiste çevirir, gol sayısına göre sıralar', () => {
+    const t = tallyMatch([
+      { minute: 3, side: 'A', scorerId: 'k', scorer: 'Kerem', assistId: 'o', assist: 'Onur' },
+      { minute: 9, side: 'B', scorerId: 'c', scorer: 'Cem', assistId: null, assist: null },
+      { minute: 20, side: 'A', scorerId: 'k', scorer: 'Kerem', assistId: null, assist: null },
+    ]);
+    expect(t).toEqual([
+      { id: 'k', name: 'Kerem', side: 'A', goals: 2, assists: 0 },
+      { id: 'c', name: 'Cem', side: 'B', goals: 1, assists: 0 },
+      { id: 'o', name: 'Onur', side: 'A', goals: 0, assists: 1 },
+    ]);
   });
 });

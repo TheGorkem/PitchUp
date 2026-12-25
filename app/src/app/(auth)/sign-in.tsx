@@ -4,9 +4,11 @@ import { router, Stack } from 'expo-router';
 import { tr } from '@/i18n/tr';
 import { appleAvailable, signInAsTestUser, signInWithApple, signInWithGoogle } from '@/api/auth';
 import { DEV_PASSWORD, DevLogin, devLoginEnabled } from '@/components/DevLogin';
-import { glass, night, nightText, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export default function SignIn() {
+  const { night, glass, primaryGlow, nightText } = useTheme();
+  const styles = useStyles();
   const [busy, setBusy] = useState(false);
   const run = (fn: () => Promise<boolean>) => async () => {
     setBusy(true);
@@ -38,11 +40,11 @@ export default function SignIn() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: night.bg },
   title: { fontSize: 36, fontWeight: '800', textAlign: 'center', color: night.green },
   subtitle: { textAlign: 'center', marginBottom: 28, color: night.textMuted, fontSize: 15 },
   button: { ...glass, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
   apple: { backgroundColor: '#fff', borderColor: '#fff' },
   appleText: { color: '#000', fontWeight: '600', fontSize: 16 },
-});
+}));

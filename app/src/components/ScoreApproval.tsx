@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr } from '@/i18n/tr';
-import { glass, night, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 import { ProgressBar } from '@/components/Night';
 
 export type ApprovalRow = { id: string; name: string; decision: 'ok' | 'dispute' | null; note: string | null };
@@ -22,6 +22,8 @@ type Props = {
 };
 
 export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confirmed, myLine, myDecision, onRespond, onEdit, onRate, saving }: Props) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const [disputing, setDisputing] = useState(false);
   const [note, setNote] = useState('');
   const okCount = rows.filter((r) => r.decision === 'ok').length;
@@ -101,7 +103,7 @@ export function ScoreApproval({ scoreA, scoreB, submitterName, need, rows, confi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { padding: 20, gap: 14 },
   sub: { color: night.textMuted },
   text: { color: night.text, fontSize: 15 },
@@ -110,9 +112,9 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   bold: { fontWeight: '700', color: night.text, fontSize: 16 },
   muted: { color: night.textMuted, fontSize: 13 },
-  bar: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  bar: { height: 8, borderRadius: 4, backgroundColor: night.line, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: night.green },
-  person: { paddingVertical: 8, gap: 2, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
+  person: { paddingVertical: 8, gap: 2, borderBottomWidth: 1, borderBottomColor: night.fill },
   rowGap: { flexDirection: 'row', gap: 10 },
   input: { ...glass, borderRadius: radius.control, padding: 12, minHeight: 72, color: night.text },
   primary: { flex: 1, backgroundColor: night.greenSolid, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
@@ -126,4 +128,4 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   linkButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   link: { color: night.green, fontWeight: '600' },
-});
+}));

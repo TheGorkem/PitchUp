@@ -1,38 +1,55 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSession } from '@/hooks/useSession';
 import { usePush } from '@/hooks/usePush';
 import { useSignOutRedirect } from '@/hooks/useSignOutRedirect';
-import { night, nightStackOptions } from '@/theme';
+import { useTheme } from '@/theme';
+import { AppThemeProvider } from '@/hooks/useAppTheme';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { CACHE_BUSTER, PERSIST_MAX_AGE, persister, shouldPersist, wireOnlineManager } from '@/lib/offline';
 
-/** Gece yeşili: gezinme çubukları, sekmeler ve geri düğmesi koyu temada. */
-const navTheme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, primary: night.green, background: night.bg, card: night.bg, text: night.text, border: 'rgba(255,255,255,0.05)' },
-};
-
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
+// Çevrimdışı kullanım: son veriler telefona kaydedilir (7 gün), bağlantı yokken onlar gösterilir.
+// gcTime saklama süresinden kısa olursa kaydedilen veri hemen atılır.
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, gcTime: PERSIST_MAX_AGE } } });
+wireOnlineManager();
+const persistOptions = { persister, maxAge: PERSIST_MAX_AGE, buster: CACHE_BUSTER, dehydrateOptions: { shouldDehydrateQuery: shouldPersist } };
 
 export default function RootLayout() {
+  return (
+    <AppThemeProvider>
+      <Root />
+    </AppThemeProvider>
+  );
+}
+
+function Root() {
+  const { night, stackOptions, mode } = useTheme();
   const { session } = useSession();
   usePush(!!session);
+  // Gezinme çubukları, sekmeler ve geri düğmesi seçilen temada.
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = { ...base, colors: { ...base.colors, primary: night.green, background: night.bg, card: night.bg, text: night.text, border: night.glassBorder } };
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: night.bg }}>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions} onSuccess={() => queryClient.resumePausedMutations()}>
+        <OfflineBanner />
         <SignOutRedirect session={session} />
         <ThemeProvider value={navTheme}>
-          <Stack screenOptions={{ ...nightStackOptions, headerBackButtonDisplayMode: 'minimal' }}>
+          <Stack screenOptions={{ ...stackOptions, headerBackButtonDisplayMode: 'minimal' }}>
             {/* Sekmeler kendi başlıklarını gösteriyor; dış başlık "(tabs)" yazıp içeriği örtüyordu. */}
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>
         </ThemeProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
 }
 
-/** useSignOutRedirect önbelleğe erişmek için QueryClientProvider'ın içinde çalışmalı. */
+/** useSignOutRedirect önbelleğe erişmek için PersistQueryClientProvider'ın içinde çalışmalı. */
 function SignOutRedirect({ session }: { session: ReturnType<typeof useSession>['session'] }) {
   useSignOutRedirect(session);
   return null;

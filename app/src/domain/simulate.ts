@@ -80,33 +80,66 @@ export function simulateMatch(a: SimPlayer[], b: SimPlayer[], minutes: number, r
   return { score, events };
 }
 
+export type PlayerTally = { id: string; name: string; side: Side; goals: number; assists: number };
+
+/** Bir maçın olaylarını dakikasız, oyuncu başı gol ve asist sayısına çevirir. */
+export function tallyMatch(events: SimEvent[]): PlayerTally[] {
+  const t = new Map<string, PlayerTally>();
+  const get = (id: string, name: string, side: Side) => {
+    const x = t.get(id) ?? { id, name, side, goals: 0, assists: 0 };
+    t.set(id, x);
+    return x;
+  };
+  for (const e of events) {
+    get(e.scorerId, e.scorer, e.side).goals++;
+    if (e.assistId) get(e.assistId, e.assist!, e.side).assists++;
+  }
+  return [...t.values()].sort((x, y) => y.goals - x.goals || y.assists - x.assists);
+}
+
+export type PlayerOutlook = PlayerTally & { scoreChance: number };
+
 export function previewMatch(a: SimPlayer[], b: SimPlayer[], minutes: number, runs = 1000, seed = Date.now()) {
   const rng = mulberry32(seed);
   let wa = 0;
   let wb = 0;
   const scores = new Map<string, number>();
-  const goals = new Map<string, { id: string; name: string; goals: number }>();
+  const stats = new Map<string, { goals: number; assists: number; scored: number }>();
+  for (const p of [...a, ...b]) stats.set(p.id, { goals: 0, assists: 0, scored: 0 });
   for (let i = 0; i < runs; i++) {
     const r = simulateMatch(a, b, minutes, rng);
     if (r.score[0] > r.score[1]) wa++;
     else if (r.score[1] > r.score[0]) wb++;
     const key = `${r.score[0]}-${r.score[1]}`;
     scores.set(key, (scores.get(key) ?? 0) + 1);
+    const scoredNow = new Set<string>();
     for (const e of r.events) {
-      const g = goals.get(e.scorerId) ?? { id: e.scorerId, name: e.scorer, goals: 0 };
-      g.goals++;
-      goals.set(e.scorerId, g);
+      stats.get(e.scorerId)!.goals++;
+      scoredNow.add(e.scorerId);
+      if (e.assistId) stats.get(e.assistId)!.assists++;
     }
+    for (const id of scoredNow) stats.get(id)!.scored++;
   }
   const pA = Math.round((wa / runs) * 100);
   const pB = Math.round((wb / runs) * 100);
   const [likely] = [...scores.entries()].sort((x, y) => y[1] - x[1]);
-  const top = [...goals.values()].sort((x, y) => y.goals - x.goals)[0];
+  const round2 = (x: number) => Math.round(x * 100) / 100;
+  const players: PlayerOutlook[] = [
+    ...a.map((p) => ({ p, side: 'A' as Side })),
+    ...b.map((p) => ({ p, side: 'B' as Side })),
+  ]
+    .map(({ p, side }) => {
+      const s = stats.get(p.id)!;
+      return { id: p.id, name: p.name, side, goals: round2(s.goals / runs), assists: round2(s.assists / runs), scoreChance: Math.round((s.scored / runs) * 100) };
+    })
+    .sort((x, y) => y.goals + y.assists - (x.goals + x.assists) || y.goals - x.goals);
+  const top = [...players].sort((x, y) => y.goals - x.goals)[0];
   return {
     pA,
     pB,
     pDraw: 100 - pA - pB,
     likelyScore: (likely ? likely[0].split('-').map(Number) : [0, 0]) as [number, number],
-    topScorer: top ? { id: top.id, name: top.name, goals: top.goals / runs } : null,
+    topScorer: top && top.goals > 0 ? { id: top.id, name: top.name, goals: top.goals } : null,
+    players,
   };
 }

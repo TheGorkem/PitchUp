@@ -1,13 +1,25 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { initials, type Chip } from '@/domain/groupHub';
-import { avatarColors, chipColors, glass, night, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 /** "Gece yeşili" temasının küçük yapı taşları. */
 
-export function Avatar({ name, id, size = 40 }: { name: string; id?: string; size?: number }) {
+export function Avatar({ name, id, size = 40, photoUrl }: { name: string; id?: string; size?: number; photoUrl?: string | null }) {
+  const { avatarColors } = useTheme();
+  const styles = useStyles();
   const c = avatarColors(id ?? name);
+  if (photoUrl) {
+    return (
+      <Image
+        testID="avatar-photo"
+        accessibilityLabel={name}
+        source={{ uri: photoUrl }}
+        style={[styles.avatar, { width: size, height: size, backgroundColor: c.bg }]}
+      />
+    );
+  }
   return (
     <View style={[styles.avatar, { width: size, height: size, backgroundColor: c.bg }]}>
       <Text style={{ color: c.fg, fontWeight: '700', fontSize: size * 0.32 }}>{initials(name)}</Text>
@@ -16,6 +28,8 @@ export function Avatar({ name, id, size = 40 }: { name: string; id?: string; siz
 }
 
 export function StatusChip({ chip }: { chip: Chip }) {
+  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+  const styles = useStyles();
   const c = chipColors[chip.tone];
   return (
     <View style={[styles.chip, { backgroundColor: c.bg }]}>
@@ -25,6 +39,8 @@ export function StatusChip({ chip }: { chip: Chip }) {
 }
 
 export function GlassCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+  const styles = useStyles();
   return <View style={[glass, styles.card, style]}>{children}</View>;
 }
 
@@ -46,6 +62,8 @@ export function PressScale({
   scaleTo?: number;
   accessibilityLabel?: string;
 }) {
+  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+  const styles = useStyles();
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
@@ -62,6 +80,8 @@ export function PressScale({
 }
 
 export function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+  const styles = useStyles();
   return (
     <PressScale onPress={onPress} disabled={disabled} style={[styles.primary, primaryGlow, disabled && { opacity: 0.6 }]}>
       <Text style={styles.primaryText}>{label}</Text>
@@ -71,11 +91,16 @@ export function PrimaryButton({ label, onPress, disabled }: { label: string; onP
 
 /** Listelerde sırayla aşağıdan süzülerek gelen öğe. */
 export function FadeInItem({ index = 0, children }: { index?: number; children: ReactNode }) {
+  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+  const styles = useStyles();
   return <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 55).springify().damping(18)}>{children}</Animated.View>;
 }
 
 /** Değer değişince yumuşakça dolan çubuk (0–1). */
-export function ProgressBar({ value, color = night.green, testID }: { value: number; color?: string; testID?: string }) {
+export function ProgressBar({ value, color: colorProp, testID }: { value: number; color?: string; testID?: string }) {
+  const { night } = useTheme();
+  const color = colorProp ?? night.green;
+  const styles = useStyles();
   const v = Math.max(0, Math.min(1, value));
   const [w, setW] = useState(0);
   const width = useSharedValue(0);
@@ -111,6 +136,8 @@ export function PillSwitch<T extends string>({
   height?: number;
   strong?: boolean;
 }) {
+  const { night, glass, primaryGlow, chipColors, avatarColors } = useTheme();
+  const styles = useStyles();
   const [w, setW] = useState(0);
   const idx = options.findIndex((o) => o.value === value);
   const seg = options.length ? (w - 8 - 4 * (options.length - 1)) / options.length : 0;
@@ -137,7 +164,7 @@ export function PillSwitch<T extends string>({
             disabled={disabled}
             onPress={() => onChange(o.value)}
             style={styles.pill}>
-            <Text style={[styles.pillText, on && styles.pillTextOn]}>{o.label}</Text>
+            <Text style={[styles.pillText, on && (strong ? styles.pillTextOn : styles.pillTextOnSoft)]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -145,7 +172,7 @@ export function PillSwitch<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   avatar: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   chipText: { fontSize: 12, fontWeight: '600' },
@@ -154,11 +181,12 @@ const styles = StyleSheet.create({
   primaryText: { color: '#fff', fontSize: 17, fontWeight: '600' },
   pillTrack: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
   indicator: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: radius.pill },
-  track: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  track: { height: 8, borderRadius: 4, backgroundColor: night.line, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
   pill: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   pillOnStrong: { backgroundColor: night.greenSolid },
   pillOn: { backgroundColor: night.glassStrong },
   pillText: { color: night.textSecondary, fontSize: 15, fontWeight: '500' },
   pillTextOn: { color: '#fff', fontWeight: '600' },
-});
+  pillTextOnSoft: { color: night.text, fontWeight: '600' },
+}));

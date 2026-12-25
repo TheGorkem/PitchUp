@@ -1,3 +1,4 @@
+import { useBlocks } from '@/hooks/useBlocks';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -15,7 +16,7 @@ import { useSession } from '@/hooks/useSession';
 import { matchChip, nextMatch, scoreLine, type HubMatch, type MyParticipation } from '@/domain/groupHub';
 import { isRanked, rankLeaderboard } from '@/components/Stats';
 import { Avatar, FadeInItem, GlassCard, PillSwitch, PressScale, PrimaryButton, ProgressBar, StatusChip } from '@/components/Night';
-import { glass, night, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 type Tab = 'matches' | 'ranking' | 'members';
 
@@ -24,6 +25,9 @@ const timeFmt = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', 
 const part = (iso: string, type: Intl.DateTimeFormatPartTypes) => partsFmt.formatToParts(new Date(iso)).find((p) => p.type === type)?.value ?? '';
 
 export default function GroupScreen() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
+  const { isBlocked } = useBlocks();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { session } = useSession();
   const q = useGroup(groupId);
@@ -98,7 +102,32 @@ export default function GroupScreen() {
           )
         ) : null}
 
-        {tab === 'ranking' ? <Ranking rows={board.data ?? []} /> : null}
+        {tab === 'ranking' ? (
+          <>
+            <PressScale onPress={() => router.push(`/groups/${groupId}/season`)} style={styles.seasonLink}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.seasonTitle}>{tr.season.open}</Text>
+                <Text style={styles.muted}>{tr.season.openHint}</Text>
+              </View>
+              <SymbolView name="chevron.right" tintColor={night.green} size={16} />
+            </PressScale>
+            <PressScale onPress={() => router.push(`/groups/${groupId}/games`)} style={styles.seasonLink}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.seasonTitle}>{tr.games.title}</Text>
+                <Text style={styles.muted}>{tr.games.hint}</Text>
+              </View>
+              <SymbolView name="chevron.right" tintColor={night.green} size={16} />
+            </PressScale>
+            <PressScale onPress={() => router.push(`/groups/${groupId}/tournaments`)} style={styles.seasonLink}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.seasonTitle}>{tr.tournament.list}</Text>
+                <Text style={styles.muted}>{tr.tournament.listHint}</Text>
+              </View>
+              <SymbolView name="chevron.right" tintColor={night.green} size={16} />
+            </PressScale>
+            <Ranking rows={board.data ?? []} />
+          </>
+        ) : null}
 
         {tab === 'members' ? (
           <GlassCard style={styles.listCard}>
@@ -112,7 +141,7 @@ export default function GroupScreen() {
             {members.map((m, i) => (
               <Pressable key={m.user_id} accessibilityRole="button" onPress={() => router.push(`/card/${groupId}/${m.user_id}`)}
                 style={[styles.listRow, i > 0 && styles.divider]}>
-                <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} />
+                <Avatar name={m.profiles?.display_name ?? '?'} id={m.user_id} size={36} photoUrl={isBlocked(m.user_id) ? null : m.profiles?.avatar_url} />
                 {cards.data?.[m.user_id] ? <OverallBadge value={cards.data[m.user_id].overall} /> : null}
                 <Text style={styles.rowName}>{m.profiles?.display_name}</Text>
                 {m.role === 'admin' ? (
@@ -139,6 +168,8 @@ export default function GroupScreen() {
 
 /** Sıradaki maç kartı + hızlı katılım cevabı. */
 function NextMatchCard({ matchId, groupId }: { matchId: string; groupId: string }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const { session } = useSession();
   const qc = useQueryClient();
   const q = useMatch(matchId);
@@ -208,6 +239,8 @@ function NextMatchCard({ matchId, groupId }: { matchId: string; groupId: string 
 }
 
 function InfoLine({ icon, text }: { icon: string; text: string }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.infoLine}>
       <View style={styles.infoIcon}>
@@ -219,6 +252,8 @@ function InfoLine({ icon, text }: { icon: string; text: string }) {
 }
 
 function MatchRow({ match, venue, chip }: { match: HubMatch; venue: string; chip: ReturnType<typeof matchChip> }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const score = scoreLine(match);
   return (
     <PressScale onPress={() => router.push(`/match/${match.id}`)} style={[glass, styles.matchRow]}>
@@ -240,6 +275,8 @@ function MatchRow({ match, venue, chip }: { match: HubMatch; venue: string; chip
 }
 
 function Ranking({ rows }: { rows: Parameters<typeof rankLeaderboard>[0] }) {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   if (rows.length === 0) return <Text style={styles.muted}>{tr.groups.noRanking}</Text>;
   const sorted = rankLeaderboard(rows);
   return (
@@ -258,7 +295,9 @@ function Ranking({ rows }: { rows: Parameters<typeof rankLeaderboard>[0] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
+  seasonLink: { ...glass, borderRadius: radius.row, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: night.greenTint, borderColor: night.greenTint },
+  seasonTitle: { color: night.green, fontSize: 16, fontWeight: '700' },
   cardPrompt: { margin: 6, padding: 14, borderRadius: radius.row, backgroundColor: night.greenTint, gap: 4 },
   cardPromptTitle: { color: night.green, fontSize: 16, fontWeight: '700' },
   cardPromptText: { color: night.textSecondary, fontSize: 13, lineHeight: 18 },
@@ -270,20 +309,20 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   bigDate: { color: night.text, fontSize: 26, fontWeight: '700', marginBottom: 12 },
   infoLine: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: night.fill, alignItems: 'center', justifyContent: 'center' },
   infoText: { color: night.textSecondary, fontSize: 15, flex: 1 },
   rosterTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 8 },
   rosterText: { color: night.text, fontSize: 15, fontWeight: '600' },
   avatarStack: { flexDirection: 'row' },
-  stacked: { borderWidth: 2, borderColor: '#16201C', borderRadius: 999 },
-  more: { marginLeft: -8, width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  stacked: { borderWidth: 2, borderColor: night.bgRaised, borderRadius: 999 },
+  more: { marginLeft: -8, width: 34, height: 34, backgroundColor: night.line, alignItems: 'center', justifyContent: 'center' },
   moreText: { color: night.textSecondary, fontSize: 11, fontWeight: '700' },
-  progressTrack: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  progressTrack: { height: 8, borderRadius: 4, backgroundColor: night.line, overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 4, backgroundColor: night.green, boxShadow: '0px 0px 12px rgba(91,227,166,0.6)' },
   tabsRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
   roundBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   matchRow: { borderRadius: radius.row, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
-  dateBlock: { width: 56, height: 68, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  dateBlock: { width: 56, height: 68, borderRadius: 16, backgroundColor: night.fill, alignItems: 'center', justifyContent: 'center' },
   dateMonth: { color: night.orange, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   dateDay: { color: night.text, fontSize: 22, fontWeight: '700' },
   dateWeekday: { color: night.textMuted, fontSize: 11, fontWeight: '500' },
@@ -292,12 +331,12 @@ const styles = StyleSheet.create({
   listCard: { paddingVertical: 6, paddingHorizontal: 16 },
   listCaption: { color: night.textMuted, fontSize: 13, paddingTop: 10, paddingBottom: 4 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  divider: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
+  divider: { borderTopWidth: 1, borderTopColor: night.fill },
   rowName: { color: night.text, fontSize: 16, fontWeight: '500', flex: 1 },
-  tag: { backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  tag: { backgroundColor: night.line, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   tagText: { color: night.textMuted, fontSize: 12, fontWeight: '600' },
   link: { color: night.green, fontSize: 14, fontWeight: '600' },
   rank: { color: night.textMuted, width: 18, fontSize: 14, fontWeight: '600' },
   rating: { color: night.text, fontSize: 15, fontWeight: '700' },
-  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, backgroundColor: 'rgba(15,21,19,0.92)' },
-});
+  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, backgroundColor: night.overlay },
+}));

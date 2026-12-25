@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "card_objections": {
+            "blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"card_objections": {
                   Row: {
                     "attribute": string,"closed_at": string | null,"created_at": string,"group_id": string,"id": string,"note": string,"raised_by": string | null,"status": string,"suggested": number | null,"user_id": string
                   }
@@ -44,6 +70,50 @@ isOneToOne: false
     },{
       foreignKeyName: "card_objections_raised_by_fkey"
       columns: ["raised_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"duel_votes": {
+                  Row: {
+                    "group_id": string,"player_hi": string,"player_lo": string,"updated_at": string,"voter": string,"winner": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_id": string,"player_hi": string,"player_lo": string,"updated_at"?: string,"voter": string,"winner": string
+                  }
+                  Update: {
+                    "group_id"?: string,"player_hi"?: string,"player_lo"?: string,"updated_at"?: string,"voter"?: string,"winner"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "duel_votes_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_player_hi_fkey"
+      columns: ["player_hi"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_player_lo_fkey"
+      columns: ["player_lo"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_voter_fkey"
+      columns: ["voter"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "duel_votes_winner_fkey"
+      columns: ["winner"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -72,6 +142,96 @@ isOneToOne: false
       columns: ["raised_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fantasy_squads": {
+                  Row: {
+                    "created_at": string,"group_id": string,"month": string,"players": (string)[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"month": string,"players": (string)[],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"month"?: string,"players"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fantasy_squads_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fantasy_squads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"forma_predictions": {
+                  Row: {
+                    "match_id": string,"target_participant_id": string,"voter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "match_id": string,"target_participant_id": string,"voter_id": string
+                  }
+                  Update: {
+                    "match_id"?: string,"target_participant_id"?: string,"voter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "forma_predictions_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "forma_predictions_target_participant_id_fkey"
+      columns: ["target_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "forma_predictions_voter_id_fkey"
+      columns: ["voter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fun_votes": {
+                  Row: {
+                    "category": string,"match_id": string,"nominee_participant_id": string,"voter_participant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"match_id": string,"nominee_participant_id": string,"voter_participant_id": string
+                  }
+                  Update: {
+                    "category"?: string,"match_id"?: string,"nominee_participant_id"?: string,"voter_participant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fun_votes_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fun_votes_nominee_participant_id_fkey"
+      columns: ["nominee_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fun_votes_voter_participant_id_fkey"
+      columns: ["voter_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
       referencedColumns: ["id"]
     }
                   ]
@@ -116,6 +276,38 @@ isOneToOne: false
       columns: ["scorer_id"]
 isOneToOne: false
       referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"goal_predictions": {
+                  Row: {
+                    "goals": number,"match_id": string,"target_participant_id": string,"voter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "goals": number,"match_id": string,"target_participant_id": string,"voter_id": string
+                  }
+                  Update: {
+                    "goals"?: number,"match_id"?: string,"target_participant_id"?: string,"voter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goal_predictions_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "goal_predictions_target_participant_id_fkey"
+      columns: ["target_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "goal_predictions_voter_id_fkey"
+      columns: ["voter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -245,21 +437,39 @@ isOneToOne: false
                   ]
                 },"matches": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"ended_at": string | null,"ends_at": string,"fee_note": string | null,"formation_a": string | null,"formation_b": string | null,"group_id": string,"id": string,"map_url": string | null,"players_per_team": number,"reminder_sent_at": string | null,"score_a": number | null,"score_b": number | null,"score_confirmed_at": string | null,"score_state": string,"score_submitted_at": string | null,"score_submitted_by": string | null,"score_version": number,"scorekeeper_id": string | null,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"teams_locked": boolean,"venue_address": string | null,"venue_name": string
+                    "captain_a": string | null,"captain_b": string | null,"created_at": string,"created_by": string | null,"ended_at": string | null,"ends_at": string,"fee_note": string | null,"forma_goal_participant_id": string | null,"formation_a": string | null,"formation_b": string | null,"group_id": string,"id": string,"map_url": string | null,"players_per_team": number,"reminder_sent_at": string | null,"reminder_soon_sent_at": string | null,"score_a": number | null,"score_b": number | null,"score_confirmed_at": string | null,"score_state": string,"score_submitted_at": string | null,"score_submitted_by": string | null,"score_version": number,"scorekeeper_id": string | null,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"teams_locked": boolean,"venue_address": string | null,"venue_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at": string,"fee_note"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id": string,"id"?: string,"map_url"?: string | null,"players_per_team": number,"reminder_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name": string
+                    "captain_a"?: string | null,"captain_b"?: string | null,"created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at": string,"fee_note"?: string | null,"forma_goal_participant_id"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id": string,"id"?: string,"map_url"?: string | null,"players_per_team": number,"reminder_sent_at"?: string | null,"reminder_soon_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at"?: string,"fee_note"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id"?: string,"id"?: string,"map_url"?: string | null,"players_per_team"?: number,"reminder_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name"?: string
+                    "captain_a"?: string | null,"captain_b"?: string | null,"created_at"?: string,"created_by"?: string | null,"ended_at"?: string | null,"ends_at"?: string,"fee_note"?: string | null,"forma_goal_participant_id"?: string | null,"formation_a"?: string | null,"formation_b"?: string | null,"group_id"?: string,"id"?: string,"map_url"?: string | null,"players_per_team"?: number,"reminder_sent_at"?: string | null,"reminder_soon_sent_at"?: string | null,"score_a"?: number | null,"score_b"?: number | null,"score_confirmed_at"?: string | null,"score_state"?: string,"score_submitted_at"?: string | null,"score_submitted_by"?: string | null,"score_version"?: number,"scorekeeper_id"?: string | null,"started_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"teams_locked"?: boolean,"venue_address"?: string | null,"venue_name"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "matches_captain_a_fkey"
+      columns: ["captain_a"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "matches_captain_b_fkey"
+      columns: ["captain_b"]
+isOneToOne: false
+      referencedRelation: "match_participants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "matches_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "matches_forma_goal_participant_id_fkey"
+      columns: ["forma_goal_participant_id"]
+isOneToOne: false
+      referencedRelation: "match_participants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "matches_group_id_fkey"
@@ -387,14 +597,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"display_name": string,"id": string,"preferred_position": Database["public"]['Enums']["position"] | null
+                    "avatar_url": string | null,"created_at": string,"display_name": string,"id": string,"nickname": string | null,"preferred_position": Database["public"]['Enums']["position"] | null,"shirt_number": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"display_name": string,"id": string,"preferred_position"?: Database["public"]['Enums']["position"] | null
+                    "avatar_url"?: string | null,"created_at"?: string,"display_name": string,"id": string,"nickname"?: string | null,"preferred_position"?: Database["public"]['Enums']["position"] | null,"shirt_number"?: number | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"preferred_position"?: Database["public"]['Enums']["position"] | null
+                    "avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"nickname"?: string | null,"preferred_position"?: Database["public"]['Enums']["position"] | null,"shirt_number"?: number | null
                   }
                   Relationships: [
                     
@@ -451,6 +661,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"group_id": string | null,"id": string,"note": string | null,"reason": string,"reporter_id": string,"target_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id"?: string | null,"id"?: string,"note"?: string | null,"reason": string,"reporter_id": string,"target_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string | null,"id"?: string,"note"?: string | null,"reason"?: string,"reporter_id"?: string,"target_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_target_id_fkey"
+      columns: ["target_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"score_approvals": {
                   Row: {
                     "created_at": string,"decision": string,"match_id": string,"note": string | null,"participant_id": string,"version": number
@@ -477,13 +719,126 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tournament_fixtures": {
+                  Row: {
+                    "away_score": number | null,"away_team": string | null,"home_score": number | null,"home_team": string | null,"id": string,"round": number,"slot": number,"tournament_id": string,"winner_team": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "away_score"?: number | null,"away_team"?: string | null,"home_score"?: number | null,"home_team"?: string | null,"id"?: string,"round": number,"slot": number,"tournament_id": string,"winner_team"?: string | null
+                  }
+                  Update: {
+                    "away_score"?: number | null,"away_team"?: string | null,"home_score"?: number | null,"home_team"?: string | null,"id"?: string,"round"?: number,"slot"?: number,"tournament_id"?: string,"winner_team"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_fixtures_away_team_fkey"
+      columns: ["away_team"]
+isOneToOne: false
+      referencedRelation: "tournament_teams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_fixtures_home_team_fkey"
+      columns: ["home_team"]
+isOneToOne: false
+      referencedRelation: "tournament_teams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_fixtures_tournament_id_fkey"
+      columns: ["tournament_id"]
+isOneToOne: false
+      referencedRelation: "tournaments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_fixtures_winner_team_fkey"
+      columns: ["winner_team"]
+isOneToOne: false
+      referencedRelation: "tournament_teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournament_team_members": {
+                  Row: {
+                    "team_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "team_id": string,"user_id": string
+                  }
+                  Update: {
+                    "team_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_team_members_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "tournament_teams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_team_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournament_teams": {
+                  Row: {
+                    "id": string,"idx": number,"name": string,"tournament_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"idx": number,"name": string,"tournament_id": string
+                  }
+                  Update: {
+                    "id"?: string,"idx"?: number,"name"?: string,"tournament_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_teams_tournament_id_fkey"
+      columns: ["tournament_id"]
+isOneToOne: false
+      referencedRelation: "tournaments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournaments": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"format": string,"group_id": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"format": string,"group_id": string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"format"?: string,"group_id"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournaments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournaments_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "_after_leave":
+            "_advance_knockout":
+{ Args: { "p_fixture": string }; Returns: undefined
+                           },
+"_after_leave":
 { Args: { "p_had_team": boolean,"p_match": string }; Returns: undefined
                            },
 "_auto_end_matches":
@@ -521,6 +876,9 @@ isOneToOne: false
                            },
 "_in_review_window":
 { Args: { "p_match": string }; Returns: boolean
+                           },
+"_is_playing":
+{ Args: { "p_match": string,"p_participant": string }; Returns: boolean
                            },
 "_mark_notifications_sent":
 { Args: { "p_ids": (number)[] }; Returns: undefined
@@ -573,6 +931,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"block_user":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "can_manage_match":
 { Args: { "m": string }; Returns: boolean
                            },
@@ -593,11 +954,14 @@ isOneToOne: false
       } },
 "create_match":
 { Args: { "p_ends_at": string,"p_fee_note": string,"p_group": string,"p_map_url": string,"p_players_per_team": number,"p_starts_at": string,"p_venue_address": string,"p_venue_name": string }; Returns: {
-              "created_at": string,
+              "captain_a": string | null,
+"captain_b": string | null,
+"created_at": string,
 "created_by": string | null,
 "ended_at": string | null,
 "ends_at": string,
 "fee_note": string | null,
+"forma_goal_participant_id": string | null,
 "formation_a": string | null,
 "formation_b": string | null,
 "group_id": string,
@@ -605,6 +969,7 @@ isOneToOne: false
 "map_url": string | null,
 "players_per_team": number,
 "reminder_sent_at": string | null,
+"reminder_soon_sent_at": string | null,
 "score_a": number | null,
 "score_b": number | null,
 "score_confirmed_at": string | null,
@@ -626,11 +991,19 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_tournament":
+{ Args: { "p_fixtures": Json,"p_format": string,"p_group": string,"p_name": string,"p_teams": Json }; Returns: string
+                           },
 "delete_goal":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"duel_results":
+{ Args: { "p_group": string }; Returns: {
+              "loser": string,"winner": string
+            }[]
                            },
 "end_match":
 { Args: { "p_match": string }; Returns: undefined
@@ -658,6 +1031,20 @@ isOneToOne: false
       } },
 "link_guest":
 { Args: { "p_participant": string,"p_user": string }; Returns: undefined
+                           },
+"match_awards":
+{ Args: { "p_match": string }; Returns: {
+              "category": string,"nominee_participant_id": string,"votes": number
+            }[]
+                           },
+"match_predictions":
+{ Args: { "p_match": string }; Returns: Json
+                           },
+"my_blocks":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"my_fun_votes":
+{ Args: { "p_match": string }; Returns: Json
                            },
 "my_mvp_vote":
 { Args: { "p_match": string }; Returns: string
@@ -728,6 +1115,9 @@ isOneToOne: false
 "remove_participant":
 { Args: { "p_participant": string }; Returns: undefined
                            },
+"report_user":
+{ Args: { "p_group": string,"p_note": string,"p_reason": string,"p_user": string }; Returns: undefined
+                           },
 "resolve_dispute":
 { Args: { "p_action": string,"p_dispute": string }; Returns: undefined
                            },
@@ -756,6 +1146,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"save_my_team":
+{ Args: { "p_formation": string,"p_match": string,"p_slots": Json }; Returns: undefined
+                           },
+"save_predictions":
+{ Args: { "p_forma": string,"p_goals": Json,"p_match": string }; Returns: undefined
+                           },
 "save_teams":
 { Args: { "p_assignments": Json,"p_formation_a": string,"p_formation_b": string,"p_match": string }; Returns: undefined
                            },
@@ -777,6 +1173,18 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_captains":
+{ Args: { "p_captain_a": string,"p_captain_b": string,"p_match": string }; Returns: undefined
+                           },
+"set_fantasy_squad":
+{ Args: { "p_group": string,"p_players": (string)[] }; Returns: undefined
+                           },
+"set_fixture_result":
+{ Args: { "p_away": number,"p_fixture": string,"p_home": number,"p_winner": string }; Returns: undefined
+                           },
+"set_forma_goal":
+{ Args: { "p_match": string,"p_participant": string }; Returns: undefined
+                           },
 "set_member_role":
 { Args: { "p_group": string,"p_role": Database["public"]['Enums']["group_role"],"p_user": string }; Returns: undefined
                            },
@@ -786,6 +1194,9 @@ isOneToOne: false
 "start_match":
 { Args: { "p_match": string }; Returns: undefined
                            },
+"submit_fun_votes":
+{ Args: { "p_match": string,"p_votes": Json }; Returns: undefined
+                           },
 "submit_mvp_vote":
 { Args: { "p_match": string,"p_nominee": string }; Returns: undefined
                            },
@@ -794,11 +1205,14 @@ isOneToOne: false
                            },
 "submit_score":
 { Args: { "p_lines": Json,"p_match": string }; Returns: {
-              "created_at": string,
+              "captain_a": string | null,
+"captain_b": string | null,
+"created_at": string,
 "created_by": string | null,
 "ended_at": string | null,
 "ends_at": string,
 "fee_note": string | null,
+"forma_goal_participant_id": string | null,
 "formation_a": string | null,
 "formation_b": string | null,
 "group_id": string,
@@ -806,6 +1220,7 @@ isOneToOne: false
 "map_url": string | null,
 "players_per_team": number,
 "reminder_sent_at": string | null,
+"reminder_soon_sent_at": string | null,
 "score_a": number | null,
 "score_b": number | null,
 "score_confirmed_at": string | null,
@@ -830,13 +1245,19 @@ isOneToOne: false
 "transfer_scorekeeper":
 { Args: { "p_match": string,"p_to_user": string }; Returns: undefined
                            },
+"unblock_user":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "update_match":
 { Args: { "p_ends_at": string,"p_fee_note": string,"p_map_url": string,"p_match": string,"p_players_per_team": number,"p_starts_at": string,"p_venue_address": string,"p_venue_name": string }; Returns: {
-              "created_at": string,
+              "captain_a": string | null,
+"captain_b": string | null,
+"created_at": string,
 "created_by": string | null,
 "ended_at": string | null,
 "ends_at": string,
 "fee_note": string | null,
+"forma_goal_participant_id": string | null,
 "formation_a": string | null,
 "formation_b": string | null,
 "group_id": string,
@@ -844,6 +1265,7 @@ isOneToOne: false
 "map_url": string | null,
 "players_per_team": number,
 "reminder_sent_at": string | null,
+"reminder_soon_sent_at": string | null,
 "score_a": number | null,
 "score_b": number | null,
 "score_confirmed_at": string | null,
@@ -864,7 +1286,10 @@ isOneToOne: false
         to: "matches"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"vote_duel":
+{ Args: { "p_group": string,"p_loser": string,"p_winner": string }; Returns: undefined
+                           }
           }
           Enums: {
             "attendance": "going"|"not_going"|"waitlist","dispute_status": "open"|"resolved"|"dismissed"|"expired","group_role": "admin"|"member","group_visibility": "closed"|"open","match_status": "planned"|"live"|"ended"|"finalized","participant_role": "player"|"guest"|"spectator","position": "gk"|"def"|"mid"|"fwd","team_side": "A"|"B"

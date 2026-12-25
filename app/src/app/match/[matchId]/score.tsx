@@ -6,9 +6,10 @@ import { participantName } from '@/api/matches';
 import { fetchScoreDetails, submitScore } from '@/api/score';
 import { useMatch } from '@/hooks/useMatch';
 import { ScoreEntry, type LineInput } from '@/components/ScoreEntry';
-import { nightText } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function ScoreScreen() {
+  const { nightText } = useTheme();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const match = useMatch(matchId);
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId) });

@@ -89,6 +89,40 @@ begin
     perform public._recompute_player_stats(g, ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid);
   end loop;
 
+  -- Son geçmiş maçta tahminler, forma golü, maçın oyuncusu ve geyik oyları (özette "Maçın ödülleri").
+  select id into pm from public.matches where group_id = g and status = 'finalized' order by starts_at desc limit 1;
+  update public.matches set forma_goal_participant_id = (select id from public.match_participants where match_id = pm and user_id = 'd0000000-0000-0000-0000-000000000013') where id = pm;
+  insert into public.goal_predictions (match_id, voter_id, target_participant_id, goals)
+    select pm, v.uid, p.id, v.goals from (values
+      ('d0000000-0000-0000-0000-000000000001'::uuid, 'd0000000-0000-0000-0000-000000000006'::uuid, 1),
+      ('d0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000006', 2),
+      ('d0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000013', 1),
+      ('d0000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000006', 3)) v(uid, target, goals)
+    join public.match_participants p on p.match_id = pm and p.user_id = v.target;
+  insert into public.forma_predictions (match_id, voter_id, target_participant_id)
+    select pm, v.uid, p.id from (values
+      ('d0000000-0000-0000-0000-000000000001'::uuid, 'd0000000-0000-0000-0000-000000000013'::uuid),
+      ('d0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000006')) v(uid, target)
+    join public.match_participants p on p.match_id = pm and p.user_id = v.target;
+  insert into public.match_player_scores (match_id, participant_id, score, rater_count, counts_for_rating, is_mvp)
+    select pm, id, 8.4, 6, true, true from public.match_participants where match_id = pm and user_id = 'd0000000-0000-0000-0000-000000000006';
+  insert into public.mvp_votes (match_id, voter_participant_id, nominee_participant_id)
+    select pm, v.id, n.id from public.match_participants v, public.match_participants n
+    where v.match_id = pm and n.match_id = pm and n.user_id = 'd0000000-0000-0000-0000-000000000006'
+      and v.user_id in ('d0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000007');
+  insert into public.fun_votes (match_id, voter_participant_id, category, nominee_participant_id)
+    select pm, v.id, x.cat, n.id from (values
+      ('balon', 'd0000000-0000-0000-0000-000000000005'::uuid, array[2, 3, 4, 6, 7]),
+      ('surpriz', 'd0000000-0000-0000-0000-000000000014', array[8, 9, 10, 11]),
+      ('ayaksiz', 'd0000000-0000-0000-0000-000000000010', array[1, 2, 3])) x(cat, nominee, voters)
+    join public.match_participants n on n.match_id = pm and n.user_id = x.nominee
+    join public.match_participants v on v.match_id = pm
+      and v.user_id in (select ('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid from unnest(x.voters) i);
+  -- Maç 1 (gelecek hafta): birkaç kişi tahmin yaptı; maç başlayana kadar sadece kendi tahminini görür.
+  insert into public.goal_predictions (match_id, voter_id, target_participant_id, goals)
+    select m1, ('d0000000-0000-0000-0000-' || lpad(v::text, 12, '0'))::uuid, p.id, 1 + (v % 2)
+    from generate_series(2, 5) v join public.match_participants p on p.match_id = m1 and p.user_id = 'd0000000-0000-0000-0000-000000000006';
+
   -- Maç 2'de oyuncular sahada yerlerinde (2-3-1): önce kaleci, sonra sırayla.
   update public.matches set formation_a = '2-3-1', formation_b = '2-3-1' where id = m2;
   update public.match_participants p set slot = (array['gk','l0-0','l0-1','l1-0','l1-1','l1-2','l2-0'])[x.rn]

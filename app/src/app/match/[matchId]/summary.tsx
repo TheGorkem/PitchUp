@@ -1,18 +1,24 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { participantName } from '@/api/matches';
 import { fetchScoreDetails } from '@/api/score';
 import { useMatch } from '@/hooks/useMatch';
 import { MatchResults } from '@/components/MatchResults';
+import { Awards } from '@/components/Awards';
+import { fetchAwards } from '@/api/predictions';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
-import { glass, night, radius } from '@/theme';
+import { PrimaryButton } from '@/components/Night';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export default function SummaryScreen() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const match = useMatch(matchId);
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId) });
+  const awards = useQuery({ queryKey: ['awards', matchId], queryFn: () => fetchAwards(matchId) });
   if (!match.data || !details.data) return <Stack.Screen options={{ title: tr.match.summary }} />;
   const { match: m, participants } = match.data;
   const lines = details.data.lines
@@ -49,20 +55,30 @@ export default function SummaryScreen() {
           ))}
         </View>
       ) : null}
+      <Awards
+        awards={awards.data ?? []}
+        nameOf={(id) => {
+          const p = participants.find((x) => x.id === id);
+          return p ? participantName(p) : '?';
+        }}
+      />
+      {m.score_state === 'confirmed' ? (
+        <PrimaryButton label={tr.share.result} onPress={() => router.push(`/match/${matchId}/share?kind=result`)} />
+      ) : null}
       <MatchResults match={m} participants={participants} />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   container: { padding: 20, gap: 16 },
   scoreCard: { ...glass, borderRadius: radius.card, padding: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   side: { flex: 1, alignItems: 'center' },
   teamName: { fontSize: 15, fontWeight: '700' },
   score: { fontSize: 44, fontWeight: '800', color: night.text },
   table: { ...glass, borderRadius: radius.card, overflow: 'hidden' },
-  tr: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  tr: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: night.fill },
   th: { fontWeight: '700', color: night.textMuted, fontSize: 12 },
   name: { flex: 1, fontSize: 15, fontWeight: '600' },
   num: { width: 40, textAlign: 'center', color: night.text, fontSize: 15 },
-});
+}));

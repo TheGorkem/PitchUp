@@ -7,9 +7,11 @@ import { tr } from '@/i18n/tr';
 import { createGroup } from '@/api/groups';
 import { useMyGroups } from '@/hooks/useGroups';
 import { Avatar, FadeInItem, PressScale } from '@/components/Night';
-import { glass, night, primaryGlow, radius } from '@/theme';
+import { makeStyles, radius, useTheme } from '@/theme';
 
 export default function Groups() {
+  const { night, glass, primaryGlow } = useTheme();
+  const styles = useStyles();
   const groups = useMyGroups();
   const qc = useQueryClient();
   const [name, setName] = useState('');
@@ -66,7 +68,7 @@ export default function Groups() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((night, glass, primaryGlow) => ({
   screen: { flex: 1, backgroundColor: night.bg },
   list: { padding: 20, gap: 12 },
   empty: { color: night.textMuted, marginTop: 24, textAlign: 'center', fontSize: 15, lineHeight: 22 },
@@ -76,6 +78,6 @@ const styles = StyleSheet.create({
   inputWrap: { borderRadius: radius.pill, height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 18, paddingRight: 6, gap: 8 },
   input: { flex: 1, color: night.text, fontSize: 16 },
   button: { height: 44, borderRadius: radius.pill, paddingHorizontal: 18, justifyContent: 'center', backgroundColor: night.greenSolid },
-  buttonOff: { backgroundColor: 'rgba(255,255,255,0.08)' },
+  buttonOff: { backgroundColor: night.fill },
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 15 },
-});
+}));
