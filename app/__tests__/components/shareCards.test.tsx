@@ -45,3 +45,16 @@ test('tek sahada Yeşiller alt yarıda, Turuncular üst yarıda ve aynalanmış'
   expect(fullPitchPoint('A', { x: 0.5, y: 0 })).toEqual({ x: 0.5, y: 0.5 });
   expect(fullPitchPoint('B', { x: 0.2, y: 1 })).toEqual({ x: 0.8, y: 0 });
 });
+
+test('ifşa kartı açılış cümlesini, rezili, kurtarıcıyı ve mahkeme kararını gösterir', async () => {
+  const { ExposeShareCard } = jest.requireActual('@/components/share/ExposeShareCard');
+  await render(
+    <ExposeShareCard venue="Yıldız" when="Cuma 20:00" scoreA={5} scoreB={1}
+      expose={{ opener: "Bugün sahada 10 kişiydik, 1'i hayaletti.", villain: 'Ahmet', hero: 'Direk', badges: [{ badge: 'oksijen', names: 'Ahmet' }], guilty: 'Can' }} />,
+  );
+  expect(screen.getByText("Bugün sahada 10 kişiydik, 1'i hayaletti.")).toBeTruthy();
+  expect(screen.getByText(tr.share.villain)).toBeTruthy();
+  expect(screen.getByText('Direk')).toBeTruthy();
+  expect(screen.getByText(tr.badges.name.oksijen)).toBeTruthy();
+  expect(screen.getByText(`⚖️ ${tr.share.guilty('Can')}`)).toBeTruthy();
+});

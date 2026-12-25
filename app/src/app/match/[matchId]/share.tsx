@@ -6,6 +6,10 @@ import { tr } from '@/i18n/tr';
 import { participantName } from '@/api/matches';
 import { fetchScoreDetails } from '@/api/score';
 import { fetchMatchScores } from '@/api/stats';
+import { fetchAwards } from '@/api/predictions';
+import { fetchCourt } from '@/api/court';
+import { buildExpose } from '@/domain/expose';
+import { ExposeShareCard } from '@/components/share/ExposeShareCard';
 import { useMatch } from '@/hooks/useMatch';
 import { formatDateTime } from '@/lib/format';
 import { LineupShareCard, type LineupTeam } from '@/components/share/LineupShareCard';
@@ -16,18 +20,21 @@ import type { Scorer } from '@/domain/headline';
 import type { TeamSide } from '@/domain/types';
 import { makeStyles } from '@/theme';
 
-/** Paylaşım resmi: ?kind=lineup kadro, ?kind=result maç sonu manşeti. */
+/** Paylaşım resmi: ?kind=lineup kadro, ?kind=result maç sonu manşeti, ?kind=expose ifşa. */
 export default function ShareScreen() {
   const styles = useStyles();
   const { matchId, kind } = useLocalSearchParams<{ matchId: string; kind?: string }>();
   const result = kind === 'result';
+  const expose = kind === 'expose';
   const q = useMatch(matchId);
   const confirmed = q.data?.match.score_state === 'confirmed';
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId), enabled: result && confirmed });
   const scores = useQuery({ queryKey: ['match-scores', matchId], queryFn: () => fetchMatchScores(matchId), enabled: result && confirmed });
+  const awards = useQuery({ queryKey: ['awards', matchId], queryFn: () => fetchAwards(matchId), enabled: expose });
+  const court = useQuery({ queryKey: ['court', matchId], queryFn: () => fetchCourt(matchId), enabled: expose });
   const card = useRef<ComponentRef<typeof View>>(null);
 
-  const title = result ? tr.share.result : tr.share.lineup;
+  const title = expose ? tr.share.exposeTitle : result ? tr.share.result : tr.share.lineup;
   if (!q.data) return <Stack.Screen options={{ title }} />;
   const { match: m, participants } = q.data;
   const when = formatDateTime(m.starts_at);
@@ -35,7 +42,25 @@ export default function ShareScreen() {
   const byId = new Map(participants.map((p) => [p.id, p]));
 
   let body;
-  if (!result) {
+  if (expose) {
+    if (!confirmed || m.score_a === null || m.score_b === null) return <Empty title={title} text={tr.share.noExpose} />;
+    if (awards.isError || court.isError) return <Empty title={title} text={tr.common.error} />;
+    if (!awards.data || !court.data) return <Stack.Screen options={{ title }} />;
+    const nameOf = (id: string | null) => {
+      if (id === null) return tr.awards.post;
+      const p = byId.get(id);
+      return p ? participantName(p) : '?';
+    };
+    const content = buildExpose({
+      playerCount: players.length,
+      startsAt: m.starts_at,
+      awards: awards.data,
+      guilty: court.data.filter((c) => c.verdict === 'suclu').map((c) => nameOf(c.accused)),
+      nameOf,
+    });
+    if (!content) return <Empty title={title} text={tr.share.noExpose} />;
+    body = <ExposeShareCard ref={card} expose={content} venue={m.venue_name} when={when} scoreA={m.score_a} scoreB={m.score_b} />;
+  } else if (!result) {
     const team = (s: TeamSide): LineupTeam => ({
       formation: (s === 'A' ? m.formation_a : m.formation_b) ?? defaultFormation(m.players_per_team),
       players: players.filter((p) => p.team === s).map((p) => ({ id: p.id, name: participantName(p), slot: p.slot })),
@@ -70,7 +95,7 @@ export default function ShareScreen() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title }} />
       <View style={styles.frame}>{body}</View>
-      <ShareButton target={card} label={title} dialogTitle={title} />
+      <ShareButton target={card} label={expose ? tr.share.expose : title} dialogTitle={title} />
     </ScrollView>
   );
 }

@@ -81,3 +81,25 @@ describe('effective', () => {
     expect(e.defending).toBe(1);
   });
 });
+
+describe('formSwing: kartın çöküşü ve yükselişi', () => {
+  const { formSwing, shownOverall } = jest.requireActual('@/domain/cards');
+  const at = new Date('2026-12-25T12:00:00Z');
+  const L = (days: number, rating: number | null) => ({ date: new Date(at.getTime() - days * 86_400_000), goals: 0, assists: 0, keyPasses: 0, rating });
+  test('son maç 1,5+ düşükse çöküş, genel puan geçici düşer', () => {
+    const f = formSwing([L(30, 8), L(1, 6), L(8, 8), L(15, 7), L(3, null)], at);
+    expect(f).toMatchObject({ kind: 'crash', last: 6, points: 8 });
+    expect(shownOverall(82, f)).toBe(74);
+  });
+  test('1,5+ yüksekse yükseliş, puan artmaz', () => {
+    const f = formSwing([L(1, 9), L(8, 7), L(15, 7), L(22, 7)], at);
+    expect(f.kind).toBe('rise');
+    expect(shownOverall(82, f)).toBe(82);
+  });
+  test('az fark, az maç ya da eski maçta değişim yok; düşüş en çok 15', () => {
+    expect(formSwing([L(1, 6), L(8, 7), L(15, 7), L(22, 7)], at)).toBeNull();
+    expect(formSwing([L(1, 2), L(8, 9), L(15, 9)], at)).toBeNull();
+    expect(formSwing([L(31, 2), L(38, 9), L(45, 9), L(52, 9)], at)).toBeNull();
+    expect(formSwing([L(1, 1), L(8, 9), L(15, 9), L(22, 9)], at).points).toBe(15);
+  });
+});

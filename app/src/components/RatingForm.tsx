@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@/i18n/tr';
-import { FUN_CATEGORIES, type FunCategory } from '@/domain/awards';
+import { FUN_CATEGORIES, POST, type FunVotes } from '@/domain/awards';
+import { BadgePicker } from './Badges';
 import { makeStyles, radius, useTheme } from '@/theme';
 
 export type Ratee = { id: string; name: string };
@@ -9,11 +10,11 @@ export type RatingInput = { ratee_participant_id: string; score: number };
 
 type Props = {
   ratees: Ratee[];
-  onSubmit: (scores: RatingInput[], mvp: string | null, fun: Partial<Record<FunCategory, string>>) => void;
+  onSubmit: (scores: RatingInput[], mvp: string | null, fun: FunVotes) => void;
   submitted?: boolean;
   saving?: boolean;
   initialMvp?: string | null;
-  initialFun?: Partial<Record<FunCategory, string>>;
+  initialFun?: FunVotes;
 };
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -23,7 +24,7 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
   const styles = useStyles();
   const [scores, setScores] = useState<Record<string, number>>({});
   const [mvp, setMvp] = useState<string | null>(initialMvp);
-  const [fun, setFun] = useState<Partial<Record<FunCategory, string>>>(initialFun);
+  const [fun, setFun] = useState<FunVotes>(initialFun);
   const anyFun = Object.keys(fun).length > 0;
   const chosen = ratees.filter((r) => scores[r.id] !== undefined).map((r) => ({ ratee_participant_id: r.id, score: scores[r.id] }));
   return (
@@ -69,7 +70,7 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
             <Text style={styles.cat}>{tr.awards.cat[cat]}</Text>
             <Text style={styles.muted}>{tr.awards.hint[cat]}</Text>
             <View style={styles.chips}>
-              {ratees.map((r) => {
+              {(cat === 'kurtarici' ? [...ratees, { id: POST, name: tr.awards.post }] : ratees).map((r) => {
                 const on = fun[cat] === r.id;
                 return (
                   <Pressable
@@ -91,6 +92,7 @@ export function RatingForm({ ratees, onSubmit, submitted, saving, initialMvp = n
           </View>
         ))}
       </View>
+      <BadgePicker ratees={ratees} votes={fun} onChange={setFun} />
       {submitted ? <Text style={styles.done}>{tr.rate.afterSubmit}</Text> : null}
       <Pressable
         accessibilityRole="button"

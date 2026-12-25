@@ -72,3 +72,20 @@ test('önceki eğlence oyları seçili gelir', async () => {
   await render(<RatingForm ratees={ratees} onSubmit={jest.fn()} initialFun={{ surpriz: 'g1' }} />);
   expect(screen.getByLabelText(tr.rate.funPick(tr.awards.cat.surpriz, 'Misafir Ahmet')).props.accessibilityState).toEqual({ selected: true });
 });
+
+test('rozet: açılır, oyuncu seçilir, tekrar dokununca geri alınır; kurtarıcı Direk olabilir', async () => {
+  const onSubmit = jest.fn();
+  const oksijen = tr.badges.name.oksijen;
+  await render(<RatingForm ratees={ratees} onSubmit={onSubmit} />);
+  expect(screen.queryByLabelText(tr.badges.pick(oksijen, 'Can'))).toBeNull();
+  await fireEvent.press(screen.getByLabelText(oksijen));
+  await fireEvent.press(screen.getByLabelText(tr.badges.pick(oksijen, 'Can')));
+  await fireEvent.press(screen.getByLabelText(tr.badges.name.direk));
+  await fireEvent.press(screen.getByLabelText(tr.badges.pick(tr.badges.name.direk, 'Berk')));
+  await fireEvent.press(screen.getByLabelText(tr.badges.name.direk));
+  await fireEvent.press(screen.getByLabelText(tr.badges.pick(tr.badges.name.direk, 'Berk')));
+  await fireEvent.press(screen.getByLabelText(tr.rate.funPick(tr.awards.cat.kurtarici, tr.awards.post)));
+  expect(screen.queryByLabelText(tr.rate.funPick(tr.awards.cat.rezil, tr.awards.post))).toBeNull();
+  await fireEvent.press(screen.getByText(tr.rate.submit));
+  expect(onSubmit).toHaveBeenCalledWith([], null, { oksijen: 'p2', kurtarici: 'direk' });
+});

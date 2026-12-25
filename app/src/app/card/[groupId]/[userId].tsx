@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tr } from "@/i18n/tr";
 import { fetchOpenObjections, objectCard, saveMyCard } from "@/api/cards";
 import { fetchMyProfile } from "@/api/profile";
+import { fetchBadgeCollection } from "@/api/predictions";
+import { BadgeCollection } from "@/components/Badges";
 import { useGroup } from "@/hooks/useGroups";
 import { groupCardsKey, useGroupCards } from "@/hooks/useGroupCards";
 import { useSession } from "@/hooks/useSession";
@@ -42,6 +44,10 @@ export default function CardScreen() {
   const objections = useQuery({
     queryKey: ["objections", groupId, userId],
     queryFn: () => fetchOpenObjections(groupId, userId),
+  });
+  const badges = useQuery({
+    queryKey: ["badge-collection", groupId, userId],
+    queryFn: () => fetchBadgeCollection(groupId, userId),
   });
   const [editing, setEditing] = useState(false);
   const [objecting, setObjecting] = useState(false);
@@ -127,6 +133,7 @@ export default function CardScreen() {
           reasons={card.reasons}
           status={card.status}
           windowMatches={card.windowMatches}
+          form={card.form}
           nickname={blocked ? null : member?.profiles?.nickname}
           shirtNumber={member?.profiles?.shirt_number}
           photoUrl={blocked ? null : member?.profiles?.avatar_url}
@@ -199,6 +206,8 @@ export default function CardScreen() {
           ))}
         </GlassCard>
       ) : null}
+
+      {badges.data ? <BadgeCollection counts={badges.data} /> : null}
 
       {blocked ? <Text style={styles.muted}>{tr.safety.blocked}</Text> : null}
 

@@ -1,6 +1,6 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
 import { participantName } from '@/api/matches';
 import { fetchScoreDetails } from '@/api/score';
@@ -8,6 +8,9 @@ import { useMatch } from '@/hooks/useMatch';
 import { MatchResults } from '@/components/MatchResults';
 import { Awards } from '@/components/Awards';
 import { fetchAwards } from '@/api/predictions';
+import { fetchExcuses, saveExcuse } from '@/api/excuses';
+import { Excuses } from '@/components/Excuses';
+import { useSession } from '@/hooks/useSession';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
 import { PrimaryButton } from '@/components/Night';
 import { makeStyles, radius, useTheme } from '@/theme';
@@ -19,14 +22,27 @@ export default function SummaryScreen() {
   const match = useMatch(matchId);
   const details = useQuery({ queryKey: ['score', matchId], queryFn: () => fetchScoreDetails(matchId) });
   const awards = useQuery({ queryKey: ['awards', matchId], queryFn: () => fetchAwards(matchId) });
+  const { session } = useSession();
+  const excuses = useQuery({ queryKey: ['excuses', matchId], queryFn: () => fetchExcuses(matchId) });
+  const excuse = useMutation({
+    mutationFn: (body: string) => saveExcuse(matchId, body),
+    onError: (e: Error) => Alert.alert(e.message),
+    onSuccess: () => excuses.refetch(),
+  });
   if (!match.data || !details.data) return <Stack.Screen options={{ title: tr.match.summary }} />;
   const { match: m, participants } = match.data;
   const lines = details.data.lines
     .map((l) => ({ ...l, p: participants.find((p) => p.id === l.participant_id) }))
     .filter((l) => l.p)
     .sort((a, b) => b.goals - a.goals || b.assists - a.assists);
+  const nameOf = (id: string | null) => {
+    if (id === null) return tr.awards.post;
+    const p = participants.find((x) => x.id === id);
+    return p ? participantName(p) : '?';
+  };
+  const me = participants.find((p) => p.user_id === session?.user.id && p.role === 'player' && p.attendance === 'going');
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: tr.match.summary }} />
       <View style={styles.scoreCard}>
         <View style={styles.side}>
@@ -57,13 +73,21 @@ export default function SummaryScreen() {
       ) : null}
       <Awards
         awards={awards.data ?? []}
-        nameOf={(id) => {
-          const p = participants.find((x) => x.id === id);
-          return p ? participantName(p) : '?';
-        }}
+        nameOf={nameOf}
       />
+      {m.status === 'finalized' ? (
+        <PrimaryButton label={tr.share.expose} onPress={() => router.push(`/match/${matchId}/share?kind=expose`)} />
+      ) : null}
       {m.score_state === 'confirmed' ? (
         <PrimaryButton label={tr.share.result} onPress={() => router.push(`/match/${matchId}/share?kind=result`)} />
+      ) : null}
+      {excuses.data ? (
+        <Excuses
+          excuses={excuses.data.map((e) => ({ id: e.participant_id, name: nameOf(e.participant_id), body: e.body }))}
+          mine={me ? (excuses.data.find((e) => e.participant_id === me.id)?.body ?? '') : null}
+          busy={excuse.isPending}
+          onSave={(b) => excuse.mutate(b)}
+        />
       ) : null}
       <MatchResults match={m} participants={participants} />
     </ScrollView>
