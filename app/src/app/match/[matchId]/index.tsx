@@ -10,6 +10,7 @@ import { useGroupCards } from '@/hooks/useGroupCards';
 import { MatchPreviewFor } from '@/components/MatchPreview';
 import { PredictionsCard } from '@/components/Predictions';
 import { fetchPredictions, savePredictions, setFormaGoal } from '@/api/predictions';
+import { captainSide } from '@/api/captains';
 import { useSession } from '@/hooks/useSession';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { Pitch } from '@/components/Pitch';
@@ -59,6 +60,9 @@ export default function MatchDetail() {
   // Ana işlem altta; ikincil işlemler listede.
   const actions: Action[] = [];
   if (canManage && planned) actions.push({ label: tr.match.buildTeams, href: `/match/${matchId}/teams` });
+  if (!canManage && planned && !match.teams_locked && captainSide(match, participants, session?.user.id)) {
+    actions.push({ label: tr.captain.arrange, href: `/match/${matchId}/teams` });
+  }
   if (phase === 'enterScore' && canManage) actions.push({ label: tr.match.enterScore, href: `/match/${matchId}/score` });
   if (phase === 'rating' && iPlayed) actions.push({ label: tr.match.rate, href: `/match/${matchId}/rate` });
   if (phase === 'pending' || phase === 'rating') actions.push({ label: tr.match.approveScore, href: `/match/${matchId}/approve` });
@@ -150,6 +154,7 @@ export default function MatchDetail() {
                   formation={(t === 'A' ? match.formation_a : match.formation_b) ?? defaultFormation(match.players_per_team)}
                   color={TEAM_COLORS[t]}
                   players={playing.filter((p) => p.team === t).map((p) => ({ id: p.id, name: participantName(p), slot: p.slot }))}
+                  captainIds={[match.captain_a, match.captain_b]}
                 />
               </View>
             ))}
