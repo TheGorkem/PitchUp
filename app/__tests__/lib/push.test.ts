@@ -21,6 +21,7 @@ beforeEach(() => jest.clearAllMocks());
 test('bildirime dokununca ilgili maç ekranı', () => {
   expect(routeForNotification({ match_id: 'm1', kind: 'rating_open' })).toBe('/match/m1/rate');
   expect(routeForNotification({ match_id: 'm1', kind: 'results_ready' })).toBe('/match/m1/summary');
+  expect(routeForNotification({ match_id: 'm1', kind: 'captain' })).toBe('/match/m1/teams');
   expect(routeForNotification({ match_id: 'm1', kind: 'teams_need_update' })).toBe('/match/m1/teams');
   expect(routeForNotification({ match_id: 'm1', kind: 'reminder' })).toBe('/match/m1');
   expect(routeForNotification({ match_id: 'm1', kind: 'score_pending' })).toBe('/match/m1/approve');

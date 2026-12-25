@@ -102,3 +102,65 @@ test('ipucu sürükleyerek yerleştirmeyi anlatır', async () => {
   expect(screen.getByText(tr.teams.hint)).toBeTruthy();
   expect(tr.teams.hint).toMatch(/sürükle/i);
 });
+
+describe('kaptanlar', () => {
+  const placed: BuilderPlayer[] = players.map((p, i) => ({ ...p, team: i < 3 ? 'A' : 'B', slot: null, hasAccount: p.id !== 'p6' }));
+
+  test('yönetici her takıma kaptan seçer, kaptanlar kayıtla gönderilir', async () => {
+    const onSave = jest.fn();
+    await render(<TeamBuilder players={placed} playersPerTeam={4} groupMean={6} editable onSave={onSave} />);
+    await fireEvent.press(screen.getByLabelText(tr.captain.pick('A')));
+    expect(screen.getByText(tr.captain.pickHint)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Berk'));
+    await fireEvent.press(screen.getByLabelText(tr.captain.pick('B')));
+    await fireEvent.press(screen.getByText('Deniz'));
+    expect(screen.getByLabelText(tr.captain.badge('Berk'))).toBeTruthy();
+    await fireEvent.press(screen.getByText(tr.common.save));
+    expect(onSave.mock.calls[0][3]).toEqual({ A: 'p2', B: 'p4' });
+  });
+
+  test('hesabı olmayan misafir kaptan seçilemez', async () => {
+    const onSave = jest.fn();
+    await render(<TeamBuilder players={placed} playersPerTeam={4} groupMean={6} editable onSave={onSave} />);
+    await fireEvent.press(screen.getByLabelText(tr.captain.pick('B')));
+    await fireEvent.press(screen.getByText('Fatih'));
+    expect(screen.queryByLabelText(tr.captain.badge('Fatih'))).toBeNull();
+    expect(screen.getByText(tr.captain.needsAccount)).toBeTruthy();
+  });
+
+  test('kaptan yalnızca kendi takımını dizer: takım kurma düğmeleri yok, kendi dizilişini kaydeder', async () => {
+    const onSaveMyTeam = jest.fn();
+    await render(
+      <TeamBuilder
+        players={placed}
+        playersPerTeam={4}
+        groupMean={6}
+        editable={false}
+        captains={{ A: 'p2', B: 'p4' }}
+        captainOf="A"
+        onSave={jest.fn()}
+        onSaveMyTeam={onSaveMyTeam}
+      />,
+    );
+    expect(screen.queryByText(tr.teams.balance)).toBeNull();
+    expect(screen.getByText(tr.captain.yourTeam(tr.teams.teamName.A))).toBeTruthy();
+    // A takımında 2-1, B takımının seçicisi kapalı
+    await fireEvent.press(screen.getAllByText(tr.teams.custom)[0]);
+    await fireEvent.press(screen.getByText('Ali'));
+    await fireEvent.press(screen.getAllByLabelText('slot-gk')[0]);
+    await fireEvent.press(screen.getByText(tr.common.save));
+    const [formation, slots] = onSaveMyTeam.mock.calls[0];
+    expect(formation).toBe('custom');
+    expect(slots).toEqual(expect.arrayContaining([{ participant_id: 'p1', slot: 'gk' }]));
+    expect(slots.map((s: { participant_id: string }) => s.participant_id).sort()).toEqual(['p1', 'p2', 'p3']);
+  });
+
+  test('kaptan rakip takımın oyuncusunu seçemez', async () => {
+    await render(
+      <TeamBuilder players={placed} playersPerTeam={4} groupMean={6} editable={false} captains={{ A: 'p2', B: 'p4' }} captainOf="A" onSave={jest.fn()} onSaveMyTeam={jest.fn()} />,
+    );
+    await fireEvent.press(screen.getByText('Emre'));
+    // B sahasının yerleri kaptana kapalı kalır
+    expect(screen.getAllByLabelText('slot-gk')[1].props.accessibilityState?.disabled ?? true).toBe(true);
+  });
+});

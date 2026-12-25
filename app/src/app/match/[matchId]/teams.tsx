@@ -6,7 +6,9 @@ import { participantName } from '@/api/matches';
 import { fetchGroupRatings, saveTeams } from '@/api/teams';
 import { useMatch } from '@/hooks/useMatch';
 import { useGroupCards } from '@/hooks/useGroupCards';
-import { TeamBuilder, type Assignment } from '@/components/TeamBuilder';
+import { useSession } from '@/hooks/useSession';
+import { captainSide, saveMyTeam, setCaptains } from '@/api/captains';
+import { TeamBuilder, type Assignment, type Captains, type SlotAssignment } from '@/components/TeamBuilder';
 
 export default function TeamsScreen() {
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
@@ -14,10 +16,22 @@ export default function TeamsScreen() {
   const cards = useGroupCards(q.data?.match.group_id);
   const groupId = q.data?.match.group_id;
   const ratings = useQuery({ queryKey: ['ratings', groupId], queryFn: () => fetchGroupRatings(groupId!), enabled: !!groupId });
+  const { session } = useSession();
   const save = useMutation({
-    mutationFn: ({ a, fa, fb }: { a: Assignment[]; fa: string; fb: string }) => saveTeams(matchId, a, fa, fb),
+    mutationFn: async ({ a, fa, fb, c }: { a: Assignment[]; fa: string; fb: string; c: Captains }) => {
+      await saveTeams(matchId, a, fa, fb);
+      await setCaptains(matchId, c);
+    },
     onSuccess: () => {
       Alert.alert(tr.teams.saved);
+      router.back();
+    },
+    onError: (e: Error) => Alert.alert(e.message),
+  });
+  const saveMine = useMutation({
+    mutationFn: ({ f, slots }: { f: string; slots: SlotAssignment[] }) => saveMyTeam(matchId, f, slots),
+    onSuccess: () => {
+      Alert.alert(tr.captain.saved);
       router.back();
     },
     onError: (e: Error) => Alert.alert(e.message),
@@ -34,18 +48,24 @@ export default function TeamsScreen() {
       team: p.team,
       slot: p.slot,
       card: p.user_id ? cards.data?.[p.user_id]?.values ?? null : null,
+      hasAccount: !!p.user_id,
     }));
+  const open = !match.teams_locked && match.status === 'planned';
+  const myCaptainSide = open && !canManage ? captainSide(match, participants, session?.user.id) : null;
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic">
-      <Stack.Screen options={{ title: tr.teams.title }} />
+      <Stack.Screen options={{ title: myCaptainSide ? tr.captain.arrange : tr.teams.title }} />
       <TeamBuilder
         players={players}
         playersPerTeam={match.players_per_team}
         groupMean={ratings.data.mean}
-        editable={canManage && !match.teams_locked}
+        editable={canManage && open}
         initialFormations={{ A: match.formation_a, B: match.formation_b }}
-        saving={save.isPending}
-        onSave={(a, fa, fb) => save.mutate({ a, fa, fb })}
+        saving={save.isPending || saveMine.isPending}
+        onSave={(a, fa, fb, c) => save.mutate({ a, fa, fb, c })}
+        captains={{ A: match.captain_a, B: match.captain_b }}
+        captainOf={myCaptainSide}
+        onSaveMyTeam={(f, slots) => saveMine.mutate({ f, slots })}
       />
     </ScrollView>
   );

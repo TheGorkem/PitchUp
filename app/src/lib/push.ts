@@ -20,6 +20,7 @@ export function routeForNotification(data: PushData): string | null {
       return `${base}/approve`;
     case 'teams_final':
     case 'teams_need_update':
+    case 'captain':
       return `${base}/teams`;
     default:
       return base;

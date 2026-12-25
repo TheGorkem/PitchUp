@@ -79,6 +79,11 @@ Deno.test('her tür için Türkçe metin ve maç verisi', () => {
   assertMatch(messageFor('reminder', { match_id: 'm1', venue: 'Yıldız', starts_at: '2026-12-19T17:00:00Z' }).body, /Yıldız.*20:00/);
 });
 
+Deno.test('kaptan bildirimi takımı söyler', () => {
+  assertMatch(messageFor('captain', { match_id: 'm1', team: 'B' }).body, /Turuncular/);
+  assertEquals(messageFor('captain', { match_id: 'm1', team: 'A' }).data, { match_id: 'm1', kind: 'captain' });
+});
+
 Deno.test('skor onayı bildirimleri', () => {
   assertMatch(messageFor('score_pending', { match_id: 'm1', score_a: 5, score_b: 3 }).body, /5–3/);
   assertEquals(messageFor('score_pending', { match_id: 'm1' }).data, { match_id: 'm1', kind: 'score_pending' });

@@ -13,11 +13,13 @@ type Props = {
   wrapToken?: (playerId: string, token: ReactNode) => ReactNode;
   /** Sürüklenmekte olan oyuncu: yerinde soluk görünür. */
   draggingId?: string | null;
+  /** Kaptanların katılımcı id'leri: rozetlerinde kaptan bandı görünür. */
+  captainIds?: (string | null)[];
   testID?: string;
 };
 
 /** Bir takımın yarı sahası: kale altta, oyuncular diziliş yerlerinde (serbest dizilişte bırakıldıkları yerde). */
-export const Pitch = forwardRef<ComponentRef<typeof View>, Props>(function Pitch({ formation, players, color, onSlotPress, wrapToken, draggingId, testID }, ref) {
+export const Pitch = forwardRef<ComponentRef<typeof View>, Props>(function Pitch({ formation, players, color, onSlotPress, wrapToken, draggingId, captainIds, testID }, ref) {
   const slots = pitchSlots(formation, players.map((p) => p.slot));
   return (
     <View ref={ref} style={styles.pitch} testID={testID} collapsable={false}>
@@ -34,6 +36,7 @@ export const Pitch = forwardRef<ComponentRef<typeof View>, Props>(function Pitch
             <Text numberOfLines={1} style={[styles.slotText, p && styles.slotTextOn]}>
               {p ? p.name : s.position === 'gk' ? 'K' : '+'}
             </Text>
+            {p && captainIds?.includes(p.id) ? <Text style={styles.armband}>C</Text> : null}
           </Pressable>
         );
         return (
@@ -56,6 +59,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(15,21,19,0.85)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
   },
   ghosted: { opacity: 0.3 },
+  armband: {
+    position: 'absolute', top: -7, right: -4, fontSize: 10, fontWeight: '800', color: '#0F1513', backgroundColor: '#F2C94C',
+    borderRadius: 7, overflow: 'hidden', paddingHorizontal: 4,
+  },
   slotText: { fontSize: 12, color: '#EEF3F0' },
   slotTextOn: { color: '#0F1513', fontWeight: '700' },
 });
