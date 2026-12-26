@@ -10,7 +10,8 @@ export default function ProfileSetup() {
   const save = useMutation({
     mutationFn: saveMyProfile,
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['me'] });
+      // Açılış ekranı kapalı olduğu için 'me' etkin değil; tazelenmezse eski "profil yok" yanıtı buraya geri döndürür.
+      await qc.invalidateQueries({ queryKey: ['me'], refetchType: 'all' });
       router.replace('/');
     },
     onError: () => Alert.alert(tr.common.error),
