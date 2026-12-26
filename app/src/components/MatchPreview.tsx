@@ -19,9 +19,8 @@ export function MatchPreview({ a, b, minutes, seed = Date.now(), actual, noCardC
   const { night, glass, primaryGlow } = useTheme();
   const styles = useStyles();
   const p = useMemo(() => previewMatch(a, b, minutes, 1000, seed), [a, b, minutes, seed]);
-  const [run, setRun] = useState(0);
   const [all, setAll] = useState(false);
-  const sample = useMemo(() => simulateMatch(a, b, minutes, mulberry32(seed + 7919 * (run + 1))), [a, b, minutes, seed, run]);
+  const sample = useMemo(() => simulateMatch(a, b, minutes, mulberry32(seed + 7919)), [a, b, minutes, seed]);
   const tally = useMemo(() => tallyMatch(sample.events), [sample]);
   const outlook = all ? p.players : p.players.slice(0, 6);
   const seg = (flex: number, color: string) => (flex > 0 ? <View style={{ flex, backgroundColor: color }} /> : null);
@@ -102,9 +101,6 @@ export function MatchPreview({ a, b, minutes, seed = Date.now(), actual, noCardC
         ) : (
           <Text style={styles.muted}>{tr.preview.noGoals}</Text>
         )}
-        <PressScale style={styles.replay} onPress={() => setRun((r) => r + 1)}>
-          <Text style={styles.replayText}>{tr.preview.replay}</Text>
-        </PressScale>
       </View>
       {noCardCount > 0 ? <Text style={styles.muted}>{tr.preview.noCardNote}</Text> : null}
     </GlassCard>
@@ -143,8 +139,6 @@ const useStyles = makeStyles((night, glass, primaryGlow) => ({
   cellName: { flex: 1, color: night.text, fontSize: 14, fontWeight: '600' },
   cell: { width: 48, textAlign: 'right', color: night.textSecondary, fontSize: 14, fontVariant: ['tabular-nums'] },
   more: { color: night.green, fontWeight: '600', paddingVertical: 4 },
-  replay: { alignSelf: 'flex-start', marginTop: 4, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: night.glassStrong },
-  replayText: { color: night.text, fontWeight: '600' },
 }));
 
 /** Maç detayındaki katılımcılardan ve grup kartlarından önizleme kurar. */

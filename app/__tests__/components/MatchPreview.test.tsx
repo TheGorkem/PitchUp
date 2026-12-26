@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 jest.mock('@/lib/supabase', () => ({ supabase: { rpc: jest.fn(), from: jest.fn() } }));
 import { MatchPreview } from '@/components/MatchPreview';
 import type { SimPlayer } from '@/domain/simulate';
@@ -16,15 +16,13 @@ test('kazanma yüzdeleri toplamı 100 ve en olası skor görünür', async () =>
   expect(screen.getByText(tr.preview.likely)).toBeTruthy();
 });
 
-test('Tekrar oynat yeni bir örnek maç çıkarır', async () => {
-  await render(<MatchPreview a={team('a', 70)} b={team('b', 70)} minutes={60} seed={1} />);
+test('örnek maç bir kez gösterilir: yeniden çizilince aynı kalır, tekrar düğmesi yok', async () => {
+  const [a, b] = [team('a', 70), team('b', 70)];
+  const view = await render(<MatchPreview a={a} b={b} minutes={60} seed={1} />);
   const before = screen.getByTestId('sample-score').props.children;
-  let changed = false;
-  for (let i = 0; i < 5 && !changed; i++) {
-    await fireEvent.press(screen.getByText(tr.preview.replay));
-    changed = screen.getByTestId('sample-score').props.children !== before;
-  }
-  expect(changed).toBe(true);
+  await view.rerender(<MatchPreview a={[...a]} b={[...b]} minutes={60} seed={1} />);
+  expect(screen.getByTestId('sample-score').props.children).toBe(before);
+  expect(screen.queryByText(/tekrar/i)).toBeNull();
 });
 
 test('maç kesinleşmişse gerçek skor tahminin yanında', async () => {

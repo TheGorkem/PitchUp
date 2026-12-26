@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentRef, type ReactNode } from 'react';
+import { forwardRef, useRef, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { pitchSlots, type FormationKey } from '@/domain/formations';
 
@@ -9,6 +9,10 @@ type Props = {
   players: PitchPlayer[];
   color: string;
   onSlotPress?: (slotId: string) => void;
+  /** Sahanın boş bir yerine dokunma; x ve y 0–1 aralığında. */
+  onPitchPress?: (x: number, y: number) => void;
+  /** Dokunarak seçilmiş oyuncu: rozeti beyaz çerçeveli görünür. */
+  selectedId?: string | null;
   /** Takım kurarken oyuncu rozetini sürüklenebilir yapmak için sarar. */
   wrapToken?: (playerId: string, token: ReactNode) => ReactNode;
   /** Sürüklenmekte olan oyuncu: yerinde soluk görünür. */
@@ -19,20 +23,31 @@ type Props = {
 };
 
 /** Bir takımın yarı sahası: kale altta, oyuncular diziliş yerlerinde (serbest dizilişte bırakıldıkları yerde). */
-export const Pitch = forwardRef<ComponentRef<typeof View>, Props>(function Pitch({ formation, players, color, onSlotPress, wrapToken, draggingId, captainIds, testID }, ref) {
+export const Pitch = forwardRef<ComponentRef<typeof View>, Props>(function Pitch({ formation, players, color, onSlotPress, onPitchPress, selectedId, wrapToken, draggingId, captainIds, testID }, ref) {
   const slots = pitchSlots(formation, players.map((p) => p.slot));
+  const size = useRef({ width: 1, height: 1 });
   return (
-    <View ref={ref} style={styles.pitch} testID={testID} collapsable={false}>
+    <View ref={ref} style={styles.pitch} testID={testID} collapsable={false} onLayout={(e) => (size.current = e.nativeEvent.layout)}>
       <View style={styles.box} />
       <View style={styles.goal} />
+      {onPitchPress ? (
+        <Pressable
+          testID={testID ? `${testID}-field` : undefined}
+          accessible={false}
+          style={StyleSheet.absoluteFill}
+          onPress={(e) => onPitchPress(e.nativeEvent.locationX / size.current.width, e.nativeEvent.locationY / size.current.height)}
+        />
+      ) : null}
       {slots.map((s) => {
         const p = players.find((x) => x.slot === s.id);
         const token = (
           <Pressable
             disabled={!onSlotPress}
+            hitSlop={8}
             onPress={() => onSlotPress?.(s.id)}
             accessibilityLabel={`slot-${s.id}`}
-            style={[styles.slot, { borderColor: color }, p && { backgroundColor: color }, p && p.id === draggingId && styles.ghosted]}>
+            accessibilityState={{ selected: !!p && p.id === selectedId, disabled: !onSlotPress }}
+            style={[styles.slot, { borderColor: color }, p && { backgroundColor: color }, p && p.id === selectedId && styles.selected, p && p.id === draggingId && styles.ghosted]}>
             <Text numberOfLines={1} style={[styles.slotText, p && styles.slotTextOn]}>
               {p ? p.name : s.position === 'gk' ? 'K' : '+'}
             </Text>
@@ -59,6 +74,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(15,21,19,0.85)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
   },
   ghosted: { opacity: 0.3 },
+  selected: { borderColor: '#fff', borderWidth: 3 },
   armband: {
     position: 'absolute', top: -7, right: -4, fontSize: 10, fontWeight: '800', color: '#0F1513', backgroundColor: '#F2C94C',
     borderRadius: 7, overflow: 'hidden', paddingHorizontal: 4,

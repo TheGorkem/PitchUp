@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { GestureDetector, usePanGesture, type NativeGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { tr } from '@/i18n/tr';
 import { balanceTeams, randomTeams, type Pair, type Teams } from '@/domain/balance';
 import {
-  applyDrop, CUSTOM, defaultFormation, formationsFor, resolveDrop, slotsFor, toCustom,
+  applyDrop, CUSTOM, defaultFormation, formationsFor, pitchPlace, resolveDrop, slotsFor, toCustom,
   type DropZones, type FormationKey, type Place, type Rect,
 } from '@/domain/formations';
 import type { Position, TeamSide } from '@/domain/types';
@@ -43,7 +43,13 @@ type Props = {
   /** Kullanıcı bu takımın kaptanıysa ve yönetici değilse: yalnızca kendi takımını dizer. */
   captainOf?: TeamSide | null;
   onSaveMyTeam?: (formation: FormationKey, slots: SlotAssignment[]) => void;
+  /** İçinde durduğu kaydırma alanı: sürükleme onu bekletir, kenara gelince kaydırır. */
+  scroll?: BuilderScroll;
 };
+
+export type BuilderScroll = { gesture: NativeGesture; by: (dy: number) => void };
+/** Kendiliğinden kaydırmanın başladığı kenar payı. */
+const EDGE = 110;
 
 export const TEAM_COLORS: Record<TeamSide, string> = { A: '#5BE3A6', B: '#F5A25D' };
 
@@ -77,13 +83,12 @@ type DragHandlers = {
   onEnd: (x: number, y: number, canceled: boolean) => void;
 };
 
-/** Basılı tutunca (200 ms) sürüklemeye başlar; kısa dokunuş içteki düğmeye gider. */
-function Draggable({ id, enabled, handlers, children }: { id: string; enabled: boolean; handlers: DragHandlers; children: ReactNode }) {
-  const { night, glass, primaryGlow, nightText } = useTheme();
-  const styles = useStyles();
+/** Parmak biraz kayınca sürüklemeye başlar, sayfa kaymaz; kısa dokunuş içteki düğmeye gider. */
+function Draggable({ id, enabled, handlers, scroll, children }: { id: string; enabled: boolean; handlers: DragHandlers; scroll?: BuilderScroll; children: ReactNode }) {
   const pan = usePanGesture({
     enabled,
-    activateAfterLongPress: 200,
+    minDistance: 6,
+    block: scroll?.gesture,
     runOnJS: true,
     onActivate: (e) => handlers.onStart(id, e.absoluteX, e.absoluteY),
     onUpdate: (e) => handlers.onMove(e.absoluteX, e.absoluteY),
@@ -97,7 +102,7 @@ function Draggable({ id, enabled, handlers, children }: { id: string; enabled: b
 }
 
 export function TeamBuilder({
-  players, playersPerTeam, groupMean, editable, initialFormations, onSave, saving, captains: initialCaptains, captainOf, onSaveMyTeam,
+  players, playersPerTeam, groupMean, editable, initialFormations, onSave, saving, captains: initialCaptains, captainOf, onSaveMyTeam, scroll,
 }: Props) {
   const { night, glass, primaryGlow, nightText } = useTheme();
   const styles = useStyles();
@@ -127,44 +132,77 @@ export function TeamBuilder({
   const pitchRefs = { A: useRef<ViewRef>(null), B: useRef<ViewRef>(null) };
   const teamRefs = { A: useRef<ViewRef>(null), B: useRef<ViewRef>(null) };
   const unassignedRef = useRef<ViewRef>(null);
-  const zones = useRef<DropZones>({ pitch: {}, team: {} });
   const origin = useRef({ x: 0, y: 0 });
   const gx = useSharedValue(0);
   const gy = useSharedValue(0);
   const ghostStyle = useAnimatedStyle(() => ({ transform: [{ translateX: gx.value - 40 }, { translateY: gy.value - 18 }] }));
 
+  const finger = useRef({ x: 0, y: 0 });
+  const startY = useRef(0);
+  const scrollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const windowHeight = useWindowDimensions().height;
+
   const measure = (ref: RefObject<ViewRef | null>, set: (r: Rect) => void) =>
     ref.current?.measureInWindow((x, y, width, height) => set({ x, y, width, height }));
+  const moveGhost = () => {
+    gx.value = finger.current.x - origin.current.x;
+    gy.value = finger.current.y - origin.current.y;
+  };
+  const measureOrigin = () =>
+    measure(containerRef, (r) => {
+      origin.current = { x: r.x, y: r.y };
+      moveGhost();
+    });
+  const stopScroll = () => {
+    if (scrollTimer.current) clearInterval(scrollTimer.current);
+    scrollTimer.current = null;
+  };
+  useEffect(() => stopScroll, []);
+  // Parmak ekranın üst ya da alt kenarındayken sayfa kayar; öteki takımın sahasına da sürüklenebilir.
+  const scrollAtEdge = () => {
+    const { y } = finger.current;
+    // Kenarda duran oyuncu ters yöne çekilirken sayfa kaymasın diye yalnızca kenara doğru gidişte.
+    const dir = y < EDGE && y < startY.current - 20 ? -1 : y > windowHeight - EDGE && y > startY.current + 20 ? 1 : 0;
+    if (!dir || !scroll) return stopScroll();
+    if (scrollTimer.current) return;
+    scrollTimer.current = setInterval(() => {
+      scroll.by(finger.current.y < EDGE ? -10 : 10);
+      measureOrigin();
+    }, 16);
+  };
   const drag: DragHandlers = {
     onStart: (id, x, y) => {
       setSelected(null);
       dragId.current = id;
       setDragging(id);
-      zones.current = { pitch: {}, team: {} };
-      measure(containerRef, (r) => {
-        origin.current = { x: r.x, y: r.y };
-        gx.value = x - r.x;
-        gy.value = y - r.y;
-      });
-      for (const t of ['A', 'B'] as const) {
-        measure(pitchRefs[t], (r) => (zones.current.pitch[t] = r));
-        measure(teamRefs[t], (r) => (zones.current.team[t] = r));
-      }
-      measure(unassignedRef, (r) => (zones.current.unassigned = r));
+      finger.current = { x, y };
+      startY.current = y;
+      measureOrigin();
     },
     onMove: (x, y) => {
-      gx.value = x - origin.current.x;
-      gy.value = y - origin.current.y;
+      finger.current = { x, y };
+      moveGhost();
+      scrollAtEdge();
     },
     onEnd: (x, y, canceled) => {
+      stopScroll();
       const id = dragId.current;
       dragId.current = null;
       setDragging(null);
       if (!id || canceled) return;
-      const target = resolveDrop(zones.current, formation, x, y);
-      if (!target) return;
-      if (captainMode && (target.team !== captainOf || !target.slot)) return;
-      setPlaces((prev) => applyDrop(prev, id, target));
+      // Alanlar bırakma anında ölçülür: sürüklerken sayfa kaymış olabilir.
+      const zones: DropZones = { pitch: {}, team: {} };
+      for (const t of ['A', 'B'] as const) {
+        measure(pitchRefs[t], (r) => (zones.pitch[t] = r));
+        measure(teamRefs[t], (r) => (zones.team[t] = r));
+      }
+      measure(unassignedRef, (r) => (zones.unassigned = r));
+      setTimeout(() => {
+        const target = resolveDrop(zones, formation, x, y);
+        if (!target) return;
+        if (captainMode && (target.team !== captainOf || !target.slot)) return;
+        setPlaces((prev) => applyDrop(prev, id, target));
+      }, 0);
     },
   };
 
@@ -180,14 +218,7 @@ export function TeamBuilder({
 
   const placeSelected = (team: TeamSide | null, slot: string | null) => {
     if (!selected) return;
-    setPlaces((prev) => {
-      const next = { ...prev };
-      if (team && slot) {
-        for (const [id, pl] of Object.entries(next)) if (pl.team === team && pl.slot === slot) next[id] = { team, slot: null };
-      }
-      next[selected] = { team, slot };
-      return next;
-    });
+    setPlaces((prev) => applyDrop(prev, selected, { team, slot }));
     setSelected(null);
   };
 
@@ -213,18 +244,28 @@ export function TeamBuilder({
     setCaptainPick(null);
   };
 
+  const pressPlayer = (p: BuilderPlayer) => {
+    if (captainPick) return pickCaptain(p);
+    if (pairing === false) return setSelected(selected === p.id ? null : p.id);
+    if (pairing === null) return setPairing(p.id);
+    if (pairing !== p.id) setPairs((prev) => [...prev, [pairing, p.id]]);
+    setPairing(false);
+  };
+
+  /** Sahadaki yere dokunma: seçili oyuncu oraya gider (doluysa yer değiştirirler), seçili yoksa oradaki oyuncu seçilir. */
+  const pressSlot = (side: TeamSide, slot: string) => {
+    const there = players.find((p) => places[p.id]?.team === side && places[p.id].slot === slot);
+    const canMove = selected && selected !== there?.id && (!captainMode || places[selected]?.team === side);
+    if (canMove && !captainPick && pairing === false) return placeSelected(side, slot);
+    if (there) pressPlayer(there);
+  };
+
   const chip = (p: BuilderPlayer) => (
-    <Draggable key={p.id} id={p.id} enabled={canEdit(places[p.id]?.team ?? null) && pairing === false && !captainPick} handlers={drag}>
+    <Draggable key={p.id} id={p.id} enabled={canEdit(places[p.id]?.team ?? null) && pairing === false && !captainPick} handlers={drag} scroll={scroll}>
     <Pressable
       disabled={!canEdit(places[p.id]?.team ?? null)}
       accessibilityLabel={isCaptain(p.id) ? tr.captain.badge(p.name) : undefined}
-      onPress={() => {
-        if (captainPick) return pickCaptain(p);
-        if (pairing === false) return setSelected(selected === p.id ? null : p.id);
-        if (pairing === null) return setPairing(p.id);
-        if (pairing !== p.id) setPairs((prev) => [...prev, [pairing, p.id]]);
-        setPairing(false);
-      }}
+      onPress={() => pressPlayer(p)}
       style={[styles.chip, (selected === p.id || pairing === p.id) && styles.chipOn, dragging === p.id && { opacity: 0.3 }]}>
       <Text testID="player-name" style={nightText}>{p.name}</Text>
       {isCaptain(p.id) ? <Text style={styles.armband}>C</Text> : null}
@@ -276,10 +317,13 @@ export function TeamBuilder({
           formation={formation[side]}
           color={TEAM_COLORS[side]}
           players={members.map((m) => ({ id: m.id, name: m.name, slot: places[m.id].slot }))}
-          onSlotPress={canEdit(side) && selected && (!captainMode || places[selected]?.team === side) ? (slot) => placeSelected(side, slot) : undefined}
+          testID={`pitch-${side}`}
+          selectedId={selected}
+          onSlotPress={canEdit(side) ? (slot) => pressSlot(side, slot) : undefined}
+          onPitchPress={canEdit(side) && selected ? (x, y) => pressSlot(side, pitchPlace(formation[side], x, y)) : undefined}
           draggingId={dragging}
           captainIds={[captains.A, captains.B]}
-          wrapToken={canEdit(side) ? (id, token) => <Draggable id={id} enabled={pairing === false && !captainPick} handlers={drag}>{token}</Draggable> : undefined}
+          wrapToken={canEdit(side) ? (id, token) => <Draggable id={id} enabled={pairing === false && !captainPick} handlers={drag} scroll={scroll}>{token}</Draggable> : undefined}
         />
         <View style={styles.row} testID={`team-${side}`}>
           {members.map(chip)}
@@ -368,8 +412,9 @@ export function TeamBuilder({
           ) : null}
         </>
       ) : null}
-      {unassigned.length || dragging ? (
-        <View ref={unassignedRef} collapsable={false} style={dragging ? styles.dropZone : undefined}>
+      {editable || unassigned.length ? (
+        // Hep yerinde durur: sürükleme başlayınca belirseydi sahalar parmağın altından kayardı.
+        <View ref={unassignedRef} collapsable={false} style={[styles.dropZone, dragging && styles.dropZoneOn]}>
           <View style={styles.teamHeader}>
             <Text style={styles.teamName}>{tr.match.unassigned}</Text>
             {editable && selected ? (
@@ -379,7 +424,7 @@ export function TeamBuilder({
             ) : null}
           </View>
           <View style={styles.row} testID="unassigned">
-            {unassigned.map(chip)}
+            {unassigned.length ? unassigned.map(chip) : <Text style={styles.hint}>{tr.teams.allPlaced}</Text>}
           </View>
         </View>
       ) : null}
@@ -422,7 +467,8 @@ const useStyles = makeStyles((night, glass, primaryGlow) => ({
   },
   error: { color: '#F28B82' },
   pickHint: { color: '#F2C94C', fontWeight: '600' },
-  dropZone: { borderWidth: 1, borderStyle: 'dashed', borderColor: night.textMuted, borderRadius: radius.card, padding: 10, minHeight: 56 },
+  dropZone: { borderWidth: 1, borderStyle: 'dashed', borderColor: 'transparent', borderRadius: radius.card, padding: 10, gap: 8, minHeight: 56 },
+  dropZoneOn: { borderColor: night.textMuted },
   ghost: {
     position: 'absolute', left: 0, top: 0, width: 80, height: 36, borderRadius: 18, backgroundColor: night.green,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, boxShadow: '0px 6px 18px rgba(0,0,0,0.45)',
