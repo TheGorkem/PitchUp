@@ -3,11 +3,16 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { supabase } from '@/lib/supabase';
+import { AppError } from '@/lib/errors';
+import { tr } from '@/i18n/tr';
 
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
 });
+
+/** Google kimlikleri girilmemişse düğme gösterilmez. */
+export const googleAvailable = !!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
 export const appleAvailable = Platform.OS === 'ios';
 
@@ -37,6 +42,23 @@ export async function signInWithGoogle(): Promise<boolean> {
   if (!res.data.idToken) throw new Error('no_id_token');
   const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: res.data.idToken });
   if (error) throw error;
+  return true;
+}
+
+const authError = (code: string | undefined) =>
+  new AppError(code ?? 'unknown', (tr.auth.errors as Record<string, string>)[code ?? ''] ?? tr.auth.failed);
+
+export async function signInWithEmail(email: string, password: string): Promise<boolean> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw authError(error.code);
+  return true;
+}
+
+/** Yeni hesap. Supabase'de e-posta onayı açıksa oturum gelmez, önce onay istenir. */
+export async function signUpWithEmail(email: string, password: string): Promise<boolean> {
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) throw authError(error.code);
+  if (!data.session) throw authError('email_not_confirmed');
   return true;
 }
 
