@@ -6,13 +6,13 @@ import { supabase } from '@/lib/supabase';
 import { AppError } from '@/lib/errors';
 import { tr } from '@/i18n/tr';
 
-GoogleSignin.configure({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-});
+const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
-/** Google kimlikleri girilmemişse düğme gösterilmez. */
-export const googleAvailable = !!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+/** Google kimlikleri girilmemişse düğme gösterilmez; iOS'ta kimliksiz configure uygulamayı hataya düşürür. */
+export const googleAvailable = !!webClientId && (Platform.OS !== 'ios' || !!iosClientId);
+
+if (googleAvailable) GoogleSignin.configure({ webClientId, iosClientId });
 
 export const appleAvailable = Platform.OS === 'ios';
 
