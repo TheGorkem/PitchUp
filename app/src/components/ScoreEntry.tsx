@@ -4,6 +4,7 @@ import { tr } from '@/i18n/tr';
 import { lineWarnings, scoreFromLines, type StatLine } from '@/domain/score';
 import type { TeamSide } from '@/domain/types';
 import { TEAM_COLORS } from '@/components/TeamBuilder';
+import { ToggleRow } from '@/components/Night';
 import { makeStyles, radius, useTheme } from '@/theme';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
@@ -83,10 +84,7 @@ export function ScoreEntry({ players, initial, onSubmit, saving }: Props) {
           </Pressable>
         ))}
       </View>
-      <Pressable accessibilityRole="switch" accessibilityState={{ checked: keyOn }} onPress={() => setKeyOn(!keyOn)} style={styles.toggle}>
-        <Text style={styles.name}>{tr.score.keyPassToggle}</Text>
-        <View style={[styles.track, keyOn && styles.trackOn]} />
-      </Pressable>
+      <ToggleRow label={tr.score.keyPassToggle} hint={tr.score.keyPassHint} value={keyOn} onChange={setKeyOn} />
       {players
         .filter((p) => p.team === tab)
         .map((p) => (
@@ -127,17 +125,15 @@ const useStyles = makeStyles((night, glass, primaryGlow) => ({
   tabs: { ...glass, flexDirection: 'row', borderRadius: radius.pill, padding: 4 },
   tab: { flex: 1, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: night.glassStrong },
-  toggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
-  track: { width: 44, height: 26, borderRadius: 13, backgroundColor: night.line },
-  trackOn: { backgroundColor: night.greenSolid },
   row: { ...glass, gap: 10, borderRadius: radius.row, padding: 14 },
-  steppers: { flexDirection: 'row', justifyContent: 'space-between' },
-  name: { flex: 1, fontWeight: '600', color: night.text, fontSize: 15 },
-  stepper: { alignItems: 'center', gap: 4 },
+  steppers: { flexDirection: 'row', gap: 8 },
+  name: { fontWeight: '600', color: night.text, fontSize: 15 },
+  // Sütunlar satırı eşit paylaşır; kilit pas kapanınca kalan ikisi boşluğu doldurur.
+  stepper: { flex: 1, alignItems: 'center', gap: 6 },
   small: { fontSize: 11, color: night.textMuted, fontWeight: '600' },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  minus: { width: 36, height: 40, borderRadius: 12, backgroundColor: night.fill, alignItems: 'center', justifyContent: 'center' },
-  plus: { width: 36, height: 40, borderRadius: 12, backgroundColor: night.green, alignItems: 'center', justifyContent: 'center' },
+  stepRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 12, backgroundColor: night.fill },
+  minus: { width: 36, flexShrink: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 36, flexShrink: 1, height: 40, borderRadius: 12, backgroundColor: night.green, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontSize: 18, fontWeight: '700', color: night.text },
   count: { minWidth: 22, textAlign: 'center', fontWeight: '700', color: night.text, fontSize: 16 },
   warn: { color: night.orange, backgroundColor: night.orangeTint, borderRadius: radius.control, padding: 12 },
