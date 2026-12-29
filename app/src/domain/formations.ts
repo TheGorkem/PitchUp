@@ -123,6 +123,12 @@ export type DropZones = {
 const inside = (r: Rect | null | undefined, x: number, y: number) =>
   !!r && x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;
 
+/** Sahadaki bir noktanın (0–1) takım dizilişinde karşılığı: hazır dizilişte en yakın yer, serbestte o nokta. */
+export function pitchPlace(formation: FormationKey, fx: number, fy: number): string {
+  if (formation !== CUSTOM) return nearestSlot(slotsFor(formation), fx, fy);
+  return fy > 0.82 && Math.abs(fx - 0.5) < 0.22 ? 'gk' : customSlotId(fx, fy);
+}
+
 /**
  * Sürüklenen oyuncunun bırakıldığı ekran noktasını takım ve yere çevirir.
  * Önce saha, sonra takım kartı, sonra takımsızlar alanı; hiçbiri değilse undefined (bırakma iptal).
@@ -131,11 +137,7 @@ export function resolveDrop(zones: DropZones, formations: Record<'A' | 'B', Form
   for (const team of ['A', 'B'] as const) {
     const r = zones.pitch[team];
     if (!r || !inside(r, x, y)) continue;
-    const fx = (x - r.x) / r.width;
-    const fy = (y - r.y) / r.height;
-    if (formations[team] !== CUSTOM) return { team, slot: nearestSlot(slotsFor(formations[team]), fx, fy) };
-    const inGoal = fy > 0.82 && Math.abs(fx - 0.5) < 0.22;
-    return { team, slot: inGoal ? 'gk' : customSlotId(fx, fy) };
+    return { team, slot: pitchPlace(formations[team], (x - r.x) / r.width, (y - r.y) / r.height) };
   }
   for (const team of ['A', 'B'] as const) if (inside(zones.team[team], x, y)) return { team, slot: null };
   if (inside(zones.unassigned, x, y)) return { team: null, slot: null };

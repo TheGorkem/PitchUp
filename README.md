@@ -42,6 +42,12 @@ Test hesapları `test1@halisaha.test` … `test14@halisaha.test`, şifre `test12
 denemek için Profil → Çıkış yap, sonra başka test hesabı seç. Verileri sıfırlamak için
 `npx supabase db reset`.
 
+## Mac'te bulutla deneme (Docker'sız)
+
+`app/.env` içinde `EXPO_PUBLIC_SUPABASE_URL` ve `EXPO_PUBLIC_SUPABASE_ANON_KEY` bulut projesinin değerleri olsun, `EXPO_PUBLIC_DEV_LOGIN` satırını sil,
+sonra `app` klasöründe `npx expo run:ios`. Test hesapları bulutta yoktur; giriş ekranından e-postayla hesap aç
+(Supabase'de Authentication → Sign In / Providers → Email → "Confirm email" kapalıysa onay e-postası beklenmez).
+
 ## Yayına alma
 
 Bu adımlar hesap gerektirir (Supabase, Expo/EAS, Apple Developer, Google Play Console).

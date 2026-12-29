@@ -5,7 +5,7 @@ Son güncelleme: <tarih>
 Halısaha uygulaması ("uygulama") arkadaş gruplarının maç düzenlemesi için yapılmıştır. Bu metin hangi bilgileri neden topladığımızı anlatır.
 
 ## Topladığımız bilgiler
-- **Hesap bilgisi:** Apple veya Google ile giriş yaptığında hesap kimliğin ve (paylaşırsan) e-posta adresin. Şifre tutmayız.
+- **Hesap bilgisi:** e-posta ve şifreyle hesap açarsan e-posta adresin ve şifrenin geri çözülemeyen özeti; Apple veya Google ile girersen hesap kimliğin ve (paylaşırsan) e-posta adresin.
 - **Profil:** görünen adın, isteğe bağlı fotoğrafın ve tercih ettiğin mevki.
 - **Grup ve maç verisi:** üyesi olduğun gruplar, maçlara katılım durumun, takım ve mevki atamaların, kaydedilen goller, asistler ve kilit paslar.
 - **Puanlar:** verdiğin puanlar anonimdir; tek tek puanları kimse, grup yöneticisi de dahil, göremez. Yalnızca hesaplanan ortalama gösterilir.

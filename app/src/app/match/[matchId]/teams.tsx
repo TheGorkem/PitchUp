@@ -1,4 +1,6 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { useRef, type ComponentRef } from 'react';
+import { Alert, Pressable, ScrollView, Text } from 'react-native';
+import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
@@ -38,6 +40,16 @@ export default function TeamsScreen() {
     },
     onError: (e: Error) => Alert.alert(e.message),
   });
+  const scrollGesture = useNativeGesture({ disallowInterruption: true, shouldCancelWhenOutside: false });
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const view = useRef({ y: 0, content: 0, height: 0 });
+  const scrollBy = (dy: number) => {
+    const v = view.current;
+    const next = Math.min(Math.max(v.content - v.height, 0), Math.max(Math.min(v.y, 0), v.y + dy));
+    if (next === v.y) return;
+    v.y = next;
+    scrollRef.current?.scrollTo({ y: next, animated: false });
+  };
   if (!q.data || !ratings.data) return <Stack.Screen options={{ title: tr.teams.title }} />;
   const { match, participants, canManage } = q.data;
   const players = participants
@@ -55,7 +67,14 @@ export default function TeamsScreen() {
   const open = !match.teams_locked && match.status === 'planned';
   const myCaptainSide = open && !canManage ? captainSide(match, participants, session?.user.id) : null;
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic">
+    <GestureDetector gesture={scrollGesture}>
+    <ScrollView
+      ref={scrollRef}
+      contentInsetAdjustmentBehavior="automatic"
+      scrollEventThrottle={16}
+      onScroll={(e) => (view.current.y = e.nativeEvent.contentOffset.y)}
+      onLayout={(e) => (view.current.height = e.nativeEvent.layout.height)}
+      onContentSizeChange={(_, h) => (view.current.content = h)}>
       <Stack.Screen options={{ title: myCaptainSide ? tr.captain.arrange : tr.teams.title }} />
       <TeamBuilder
         players={players}
@@ -67,6 +86,7 @@ export default function TeamsScreen() {
         onSave={(a, fa, fb, c) => save.mutate({ a, fa, fb, c })}
         captains={{ A: match.captain_a, B: match.captain_b }}
         captainOf={myCaptainSide}
+        scroll={{ gesture: scrollGesture, by: scrollBy }}
         onSaveMyTeam={(f, slots) => saveMine.mutate({ f, slots })}
       />
       {players.some((p) => p.team) ? (
@@ -75,6 +95,7 @@ export default function TeamsScreen() {
         </Pressable>
       ) : null}
     </ScrollView>
+    </GestureDetector>
   );
 }
 

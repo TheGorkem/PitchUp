@@ -103,6 +103,44 @@ test('ipucu sürükleyerek yerleştirmeyi anlatır', async () => {
   expect(tr.teams.hint).toMatch(/sürükle/i);
 });
 
+describe('kurulu takımda yer değiştirme', () => {
+  const placed: BuilderPlayer[] = players.map((p, i) => ({
+    ...p, team: i < 3 ? 'A' : 'B', slot: ['gk', 'l0-0', 'l0-1'][i % 3],
+  }));
+  const saved = (onSave: jest.Mock) => Object.fromEntries(onSave.mock.calls[0][0].map((a: any) => [a.participant_id, [a.team, a.slot]]));
+
+  test('sahadaki iki oyuncuya sırayla dokununca yer değiştirirler', async () => {
+    const onSave = jest.fn();
+    await render(<TeamBuilder players={placed} playersPerTeam={4} groupMean={6} editable onSave={onSave} />);
+    await fireEvent.press(within(screen.getByTestId('pitch-A')).getByLabelText('slot-gk'));
+    await fireEvent.press(within(screen.getByTestId('pitch-A')).getByLabelText('slot-l0-1'));
+    await fireEvent.press(screen.getByText(tr.common.save));
+    expect(saved(onSave)).toMatchObject({ p1: ['A', 'l0-1'], p3: ['A', 'gk'], p2: ['A', 'l0-0'] });
+  });
+
+  test('iki takımın oyuncuları da birbirleriyle değişir; boş yere dokununca oyuncu oraya geçer', async () => {
+    const onSave = jest.fn();
+    await render(<TeamBuilder players={placed} playersPerTeam={4} groupMean={6} editable onSave={onSave} />);
+    await fireEvent.press(within(screen.getByTestId('pitch-A')).getByLabelText('slot-l0-0'));
+    await fireEvent.press(within(screen.getByTestId('pitch-B')).getByLabelText('slot-l0-0'));
+    await fireEvent.press(within(screen.getByTestId('pitch-A')).getByLabelText('slot-gk'));
+    await fireEvent.press(within(screen.getByTestId('pitch-A')).getByLabelText('slot-l1-0'));
+    await fireEvent.press(screen.getByText(tr.common.save));
+    expect(saved(onSave)).toMatchObject({ p2: ['B', 'l0-0'], p5: ['A', 'l0-0'], p1: ['A', 'l1-0'] });
+  });
+
+  test('serbest dizilişte seçili oyuncu sahada dokunulan noktaya gider', async () => {
+    const onSave = jest.fn();
+    await render(<TeamBuilder players={placed} playersPerTeam={4} groupMean={6} editable onSave={onSave} />);
+    await fireEvent.press(screen.getAllByText(tr.teams.custom)[0]);
+    await fireEvent(screen.getByTestId('pitch-A'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 260 } } });
+    await fireEvent.press(within(screen.getByTestId('pitch-A')).getByText('Berk'));
+    await fireEvent.press(screen.getByTestId('pitch-A-field', { includeHiddenElements: true }), { nativeEvent: { locationX: 150, locationY: 65 } });
+    await fireEvent.press(screen.getByText(tr.common.save));
+    expect(saved(onSave).p2).toEqual(['A', 'c:0.50:0.25']);
+  });
+});
+
 describe('kaptanlar', () => {
   const placed: BuilderPlayer[] = players.map((p, i) => ({ ...p, team: i < 3 ? 'A' : 'B', slot: null, hasAccount: p.id !== 'p6' }));
 
