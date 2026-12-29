@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInDown, interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { initials, type Chip } from '@/domain/groupHub';
 import { makeStyles, radius, useTheme } from '@/theme';
 
@@ -172,6 +172,35 @@ export function PillSwitch<T extends string>({
   );
 }
 
+/** Topuzu kayan aç/kapa satırı; satırın tamamına dokunulabilir. */
+export function ToggleRow({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
+  const { night, glass } = useTheme();
+  const styles = useStyles();
+  const on = useSharedValue(value ? 1 : 0);
+  useEffect(() => {
+    on.value = withTiming(value ? 1 : 0, { duration: 180 });
+  }, [value, on]);
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(on.value, [0, 1], [night.line, night.greenSolid]) }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: on.value * 20 }] }));
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={[glass, styles.toggleRow]}>
+      <View style={styles.toggleTexts}>
+        <Text style={styles.toggleLabel}>{label}</Text>
+        {hint ? <Text style={styles.toggleHint}>{hint}</Text> : null}
+      </View>
+      <Animated.View style={[styles.toggleTrack, track]}>
+        <Animated.View style={[styles.toggleKnob, knob]} />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 const useStyles = makeStyles((night, glass, primaryGlow) => ({
   avatar: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
@@ -183,6 +212,12 @@ const useStyles = makeStyles((night, glass, primaryGlow) => ({
   indicator: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: radius.pill },
   track: { height: 8, borderRadius: 4, backgroundColor: night.line, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.row, paddingHorizontal: 14, paddingVertical: 12 },
+  toggleTexts: { flex: 1, gap: 2 },
+  toggleLabel: { color: night.text, fontSize: 15, fontWeight: '600' },
+  toggleHint: { color: night.textMuted, fontSize: 12 },
+  toggleTrack: { width: 50, height: 30, borderRadius: 15, padding: 3 },
+  toggleKnob: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff', boxShadow: '0px 1px 3px rgba(0,0,0,0.3)' },
   pill: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   pillOnStrong: { backgroundColor: night.greenSolid },
   pillOn: { backgroundColor: night.glassStrong },

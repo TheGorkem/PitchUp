@@ -38,6 +38,8 @@ test('asist golden fazlaysa uyarı çıkar ve gönderilemez', async () => {
 test('kilit pas anahtarı kapatılınca kilit pas sütunu gizlenir', async () => {
   await render(<ScoreEntry players={players} onSubmit={jest.fn()} />);
   expect(screen.getByLabelText(tr.score.plus('Ali', tr.score.keyPasses))).toBeTruthy();
+  expect(screen.getByRole('switch', { name: tr.score.keyPassToggle })).toBeChecked();
   await fireEvent.press(screen.getByText(tr.score.keyPassToggle));
   expect(screen.queryByLabelText(tr.score.plus('Ali', tr.score.keyPasses))).toBeNull();
+  expect(screen.getByRole('switch', { name: tr.score.keyPassToggle })).not.toBeChecked();
 });
