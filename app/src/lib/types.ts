@@ -1100,6 +1100,14 @@ isOneToOne: false
 "delete_goal":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"arcade_leaderboard":
+{ Args: { "p_game": string,"p_group"?: string,"p_weekly"?: boolean }; Returns: {
+              "avatar_url": string | null,"best": number,"name": string,"user_id": string
+            }[]
+                           },
+"submit_arcade_score":
+{ Args: { "p_game": string,"p_played_at": string,"p_score": number }; Returns: undefined
+                           },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },

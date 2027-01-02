@@ -4,6 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSession } from '@/hooks/useSession';
+import { useArcadeSync } from '@/hooks/useArcade';
 import { usePush } from '@/hooks/usePush';
 import { useSignOutRedirect } from '@/hooks/useSignOutRedirect';
 import { useTheme } from '@/theme';
@@ -38,6 +39,7 @@ function Root() {
       <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions} onSuccess={() => queryClient.resumePausedMutations()}>
         <OfflineBanner />
         <SignOutRedirect session={session} />
+        <ArcadeSync session={session} />
         <ThemeProvider value={navTheme}>
           <Stack screenOptions={{ ...stackOptions, headerBackButtonDisplayMode: 'minimal' }}>
             {/* Sekmeler kendi başlıklarını gösteriyor; dış başlık "(tabs)" yazıp içeriği örtüyordu. */}
@@ -47,6 +49,12 @@ function Root() {
       </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Oyun skorlarını gönderir; sıralamayı tazelemek için önbelleğe erişir. */
+function ArcadeSync({ session }: { session: ReturnType<typeof useSession>['session'] }) {
+  useArcadeSync(session);
+  return null;
 }
 
 /** useSignOutRedirect önbelleğe erişmek için PersistQueryClientProvider'ın içinde çalışmalı. */

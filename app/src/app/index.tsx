@@ -9,6 +9,8 @@ export default function Index() {
   const { session, loading } = useSession();
   const profile = useQuery({ queryKey: ['me', session?.user.id], queryFn: fetchMyProfile, enabled: !!session });
 
+  // Profil telefonda kayıtlı değil ve alınamıyor (bağlantı yok): beklemek ya da yeni hesap sanmak yerine internetsiz oynanan oyunlara.
+  if (session && !profile.data && (profile.isError || (profile.isPending && profile.fetchStatus === 'paused'))) return <Redirect href="/play" />;
   if (loading || (session && profile.isPending)) {
     return (
       <View style={{ flex: 1, justifyContent: 'center' }}>
