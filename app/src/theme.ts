@@ -25,7 +25,6 @@ export type Theme = {
     contentStyle: { backgroundColor: string };
     headerStyle: { backgroundColor: string };
     headerShadowVisible: false;
-    statusBarStyle: 'light' | 'dark';
   };
 };
 
@@ -57,6 +56,7 @@ export function buildTheme(id: string, mode: Mode): Theme {
       const [bg, fg] = AVATARS[h % AVATARS.length];
       return dark ? { bg, fg } : { bg: fg, fg: bg };
     },
+    // Durum çubuğunu kök düzendeki <StatusBar> yönetir. Burada statusBarStyle verilirse iOS, Info.plist ayarı yüzünden hata ekranı açar.
     stackOptions: {
       headerTintColor: night.text,
       headerTitleStyle: { color: night.text },
@@ -64,7 +64,6 @@ export function buildTheme(id: string, mode: Mode): Theme {
       contentStyle: { backgroundColor: night.bg },
       headerStyle: { backgroundColor: night.bg },
       headerShadowVisible: false,
-      statusBarStyle: dark ? 'light' : 'dark',
     },
   };
 }

@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
+import { isRunningInExpoGo } from 'expo';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { supabase } from '@/lib/supabase';
 import { AppError } from '@/lib/errors';
 import { tr } from '@/i18n/tr';
@@ -9,10 +9,17 @@ import { tr } from '@/i18n/tr';
 const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
-/** Google kimlikleri girilmemişse düğme gösterilmez; iOS'ta kimliksiz configure uygulamayı hataya düşürür. */
-export const googleAvailable = !!webClientId && (Platform.OS !== 'ios' || !!iosClientId);
+/**
+ * Google kimlikleri girilmemişse düğme gösterilmez; iOS'ta kimliksiz configure uygulamayı hataya düşürür.
+ * Expo Go'da yerel modül bulunmaz, orada da kapalıdır.
+ */
+export const googleAvailable = !isRunningInExpoGo() && !!webClientId && (Platform.OS !== 'ios' || !!iosClientId);
 
-if (googleAvailable) GoogleSignin.configure({ webClientId, iosClientId });
+// Paketi yüklemek bile yerel modülü ister ve yoksa hata fırlatır; bu yüzden yalnızca gerektiğinde yüklenir.
+const googleSignin = () =>
+  (require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin')).GoogleSignin;
+
+if (googleAvailable) googleSignin().configure({ webClientId, iosClientId });
 
 export const appleAvailable = Platform.OS === 'ios';
 
@@ -36,8 +43,9 @@ export async function signInWithApple(): Promise<boolean> {
 }
 
 export async function signInWithGoogle(): Promise<boolean> {
-  await GoogleSignin.hasPlayServices();
-  const res = await GoogleSignin.signIn();
+  const google = googleSignin();
+  await google.hasPlayServices();
+  const res = await google.signIn();
   if (res.type !== 'success') return false;
   if (!res.data.idToken) throw new Error('no_id_token');
   const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: res.data.idToken });
