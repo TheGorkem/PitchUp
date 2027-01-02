@@ -21,6 +21,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="play"
+        options={{
+          title: tr.tabs.play,
+          tabBarIcon: ({ color }) => <SymbolView name="gamecontroller.fill" tintColor={color} size={24} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: tr.tabs.profile,

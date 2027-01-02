@@ -2,7 +2,9 @@ import { supabase } from '@/lib/supabase';
 import type { ProfileInput } from '@/domain/profile';
 
 export async function fetchMyProfile() {
-  const { data: u } = await supabase.auth.getUser();
+  const { data: u, error: authError } = await supabase.auth.getUser();
+  // Bağlantı hatası "profili yok" sayılmasın; yoksa çevrimdışı açılışta profil kurulumu çıkar.
+  if (authError) throw authError;
   if (!u.user) return null;
   const { data, error } = await supabase.from('profiles').select('*').eq('id', u.user.id).maybeSingle();
   if (error) throw error;

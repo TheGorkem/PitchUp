@@ -38,6 +38,9 @@ export default function SignIn() {
           <Text style={nightText}>{tr.auth.google}</Text>
         </Pressable>
       ) : null}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/arcade')} hitSlop={8} style={styles.play}>
+        <Text style={styles.playText}>{tr.arcade.playOffline}</Text>
+      </Pressable>
       {devLoginEnabled() ? (
         <DevLogin disabled={busy} onPick={(email) => run(() => signInAsTestUser(email, DEV_PASSWORD))()} />
       ) : null}
@@ -52,5 +55,7 @@ const useStyles = makeStyles((night, glass, primaryGlow) => ({
   subtitle: { textAlign: 'center', marginBottom: 28, color: night.textMuted, fontSize: 15 },
   button: { ...glass, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
   apple: { backgroundColor: '#fff', borderColor: '#fff' },
+  play: { alignItems: 'center', paddingVertical: 12 },
+  playText: { color: night.green, fontWeight: '600', fontSize: 15 },
   appleText: { color: '#000', fontWeight: '600', fontSize: 16 },
 }));
