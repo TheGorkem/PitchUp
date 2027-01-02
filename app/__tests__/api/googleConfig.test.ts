@@ -1,4 +1,6 @@
 const mockConfigure = jest.fn();
+// jest-expo kendini Expo Go gibi tanıtır; burada gerçek derleme denenir.
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => false }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: mockConfigure } }));
 

@@ -48,6 +48,15 @@ denemek için Profil → Çıkış yap, sonra başka test hesabı seç. Verileri
 sonra `app` klasöründe `npx expo run:ios`. Test hesapları bulutta yoktur; giriş ekranından e-postayla hesap aç
 (Supabase'de Authentication → Sign In / Providers → Email → "Confirm email" kapalıysa onay e-postası beklenmez).
 
+## iPhone'da Expo Go ile deneme
+
+1. App Store'dan Expo Go'yu güncelle (uygulama SDK 58 kullanıyor; telefondaki Expo Go yalnızca bunu açar).
+2. Aynı Expo hesabıyla iki yerde de giriş yap: bilgisayarda `app` klasöründe `npx expo login`, telefonda Expo Go'nun sağ üstündeki hesap simgesi.
+3. `app/.env` bulut değerlerini içersin. `127.0.0.1` telefondan açılmaz.
+4. `app` klasöründe `npx expo start --go --clear`, sonra karekodu iPhone'un Kamera uygulamasıyla okut. Aynı Wi-Fi'da bağlanmıyorsa `--tunnel` ekle.
+
+Google girişi Expo Go'da çalışmaz ve düğmesi görünmez; e-postayla giriş yap.
+
 ## Yayına alma
 
 Bu adımlar hesap gerektirir (Supabase, Expo/EAS, Apple Developer, Google Play Console).
